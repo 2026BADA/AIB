@@ -12,10 +12,10 @@
 ## Summary
 
 - reviewer_label_counts: {'non_phishing': 339, 'phishing': 211}
-- reviewer_type_counts: {'normal_or_social_comment': 60, 'normal_message': 20, 'spam_ad': 95, 'delivery_impersonation': 67, 'payment_notification_impersonation': 45, 'financial_institution_impersonation': 57, 'benign_or_unverified_url': 133, 'credential_theft': 20, 'gift_card_scam': 6, 'personal_information_theft': 15, 'government_impersonation': 1, 'benign_delivery_notice': 31}
-- decision_counts: {'use_as_negative_or_exclude': 60, 'manual_review_needed': 160, 'fix_label_or_keep_phishing': 211, 'fix_type_or_keep_non_phishing': 88, 'keep_non_phishing': 31}
-- confidence_counts: {'high': 200, 'low': 160, 'medium': 190}
-- current_review_mismatch_rows: 298
+- reviewer_type_counts: {'normal_or_social_comment': 60, 'normal_message': 21, 'spam_ad': 96, 'delivery_impersonation': 67, 'payment_notification_impersonation': 45, 'financial_institution_impersonation': 57, 'benign_or_unverified_url': 131, 'credential_theft': 20, 'gift_card_scam': 6, 'personal_information_theft': 15, 'government_impersonation': 1, 'benign_delivery_notice': 31}
+- decision_counts: {'use_as_negative_or_exclude': 60, 'manual_review_needed': 159, 'fix_label_or_keep_phishing': 211, 'fix_type_or_keep_non_phishing': 89, 'keep_non_phishing': 31}
+- confidence_counts: {'high': 200, 'low': 159, 'medium': 191}
+- current_review_mismatch_rows: 297
 
 ## Findings
 

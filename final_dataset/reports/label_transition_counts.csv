@@ -1,6 +1,6 @@
 ﻿original_label,original_type,final_label,final_type,training_status,count
-non_phishing,normal_message,non_phishing,normal_message,include,46183
-non_phishing,normal_message,non_phishing,benign_or_unverified_url,manual_review,3504
+non_phishing,normal_message,non_phishing,normal_message,include,44753
+non_phishing,normal_message,non_phishing,benign_or_unverified_url,manual_review,3499
 non_phishing,benign_delivery_notice,non_phishing,benign_delivery_notice,include,1537
 non_phishing,spam_ad,non_phishing,spam_ad,include,772
 non_phishing,benign_or_unverified_url,non_phishing,benign_or_unverified_url,manual_review,736
@@ -16,8 +16,8 @@ phishing,link_phishing,phishing,link_phishing,include,174
 phishing,government_impersonation,phishing,government_impersonation,include,131
 phishing,payment_notification_impersonation,phishing,payment_notification_impersonation,include,122
 non_phishing,benign_financial_or_payment_notice,phishing,payment_notification_impersonation,include,119
-non_phishing,normal_message,non_phishing,normal_or_social_comment,exclude,115
 phishing,financial_institution_impersonation,phishing,financial_institution_impersonation,include,107
+non_phishing,normal_message,non_phishing,normal_or_social_comment,exclude,101
 phishing,known_bad_url,phishing,known_bad_url,include,87
 non_phishing,benign_or_unverified_url,non_phishing,spam_ad,include,81
 phishing,family_impersonation,phishing,family_impersonation,include,80
@@ -67,6 +67,7 @@ phishing,personal_information_theft,non_phishing,spam_ad,include,1
 non_phishing,benign_financial_or_payment_notice,phishing,financial_institution_impersonation,include,1
 phishing,credential_theft,non_phishing,spam_ad,include,1
 non_phishing,benign_financial_or_payment_notice,non_phishing,normal_or_social_comment,exclude,1
+phishing,personal_information_theft,non_phishing,normal_or_social_comment,exclude,1
 non_phishing,spam_ad,non_phishing,normal_or_social_comment,exclude,1
 phishing,delivery_impersonation,non_phishing,benign_or_unverified_url,manual_review,1
 phishing,financial_institution_impersonation,non_phishing,spam_ad,include,1

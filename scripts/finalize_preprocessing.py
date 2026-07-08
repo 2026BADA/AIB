@@ -88,6 +88,24 @@ def validate() -> dict[str, Any]:
     dedup = read_csv(PREPARED / "clean_messages_dedup.csv")
     review = read_csv(PREPARED / "review_required.csv")
     known_bad = read_csv(PREPARED / "known_bad_urls.csv")
+    sensitive_counts_path = REPORTS / "sensitive_content_filter_counts.csv"
+    sensitive_removed_rows = 0
+    if sensitive_counts_path.exists():
+        sensitive_counts = read_csv(sensitive_counts_path)
+        matched = sensitive_counts.loc[
+            sensitive_counts["sensitive_content_tag"] == "any_sensitive_content", "count"
+        ]
+        if not matched.empty:
+            sensitive_removed_rows = int(matched.iloc[0])
+    duplicate_counts_path = REPORTS / "duplicate_filter_counts.csv"
+    duplicate_removed_rows = 0
+    if duplicate_counts_path.exists():
+        duplicate_counts = read_csv(duplicate_counts_path)
+        matched = duplicate_counts.loc[
+            duplicate_counts["metric"] == "duplicate_removed_rows", "count"
+        ]
+        if not matched.empty:
+            duplicate_removed_rows = int(matched.iloc[0])
 
     missing_columns = [column for column in REQUIRED_COLUMNS if column not in dedup.columns]
     split_counts = dedup["split"].value_counts().to_dict()
@@ -124,6 +142,8 @@ def validate() -> dict[str, Any]:
         "missing_columns": missing_columns,
         "all_rows": len(clean_all),
         "deduplicated_rows": len(dedup),
+        "normal_message_sensitive_content_removed_rows": sensitive_removed_rows,
+        "duplicate_removed_rows": duplicate_removed_rows,
         "review_required_rows": len(review),
         "known_bad_url_rows": len(known_bad),
         "label_counts": label_counts,
@@ -192,6 +212,8 @@ def write_validation_markdown(checks: dict[str, Any]) -> None:
         f"- passed: `{checks['passed']}`",
         f"- all_rows: {checks['all_rows']}",
         f"- deduplicated_rows: {checks['deduplicated_rows']}",
+        f"- normal_message_sensitive_content_removed_rows: {checks['normal_message_sensitive_content_removed_rows']}",
+        f"- duplicate_removed_rows: {checks['duplicate_removed_rows']}",
         f"- review_required_rows: {checks['review_required_rows']}",
         f"- known_bad_url_rows: {checks['known_bad_url_rows']}",
         f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
@@ -240,6 +262,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "",
         f"- all_rows: {checks['all_rows']}",
         f"- deduplicated_rows: {checks['deduplicated_rows']}",
+        f"- normal message sensitive content removed rows: {checks['normal_message_sensitive_content_removed_rows']}",
+        f"- duplicate removed rows: {checks['duplicate_removed_rows']}",
         f"- phishing rows: {checks['label_counts'].get('phishing', 0)}",
         f"- non_phishing rows: {checks['label_counts'].get('non_phishing', 0)}",
         f"- review_required_rows: {checks['review_required_rows']}",
@@ -253,6 +277,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "- `by_category/*.csv`: 피싱/비피싱 세부 유형별 분리 파일",
         "- `review_required.csv`: 라벨 의미가 불확실해 사람 검수가 필요한 행",
         "- `known_bad_urls.csv`: URL 룩업용 보조 사전",
+        "- `reports/sensitive_content_filter_counts.csv`: normal message 정치/선정성 삭제 집계",
+        "- `reports/duplicate_filter_counts.csv`: 중복 제거 집계",
         "",
         "## Schema",
         "",
@@ -285,6 +311,7 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "- 피싱 유형은 규칙 기반 약지도 결과이며 최종 정답 라벨이 아닙니다.",
         "- 학습 전 `review_required.csv`에서 최소 표본 검수를 권장합니다.",
         "- 악성 URL에는 네트워크 요청을 보내지 않고 문자열 룩업만 수행했습니다.",
+        "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 제외했습니다.",
     ]
     (PREPARED / "DATASET_CARD.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -330,6 +357,10 @@ def main() -> None:
         "counts": {
             "all_rows": checks["all_rows"],
             "deduplicated_rows": checks["deduplicated_rows"],
+            "normal_message_sensitive_content_removed_rows": checks[
+                "normal_message_sensitive_content_removed_rows"
+            ],
+            "duplicate_removed_rows": checks["duplicate_removed_rows"],
             "review_required_rows": checks["review_required_rows"],
             "known_bad_url_rows": checks["known_bad_url_rows"],
             "label_counts": checks["label_counts"],

@@ -1,31 +1,34 @@
 {
   "passed": true,
-  "all_rows": 57268,
-  "training_ready_rows": 51997,
-  "manual_review_required_rows": 5154,
-  "excluded_rows": 117,
-  "corrected_label_or_type_rows": 5330,
+  "source_rows": 55820,
+  "normal_message_sensitive_content_deleted_rows": 0,
+  "normal_message_sensitive_content_deleted_counts": {},
+  "all_rows": 55820,
+  "training_ready_rows": 50567,
+  "manual_review_required_rows": 5149,
+  "excluded_rows": 104,
+  "corrected_label_or_type_rows": 5312,
   "training_status_counts": {
-    "include": 51997,
-    "manual_review": 5154,
-    "exclude": 117
+    "include": 50567,
+    "manual_review": 5149,
+    "exclude": 104
   },
   "review_decision_counts": {
-    "not_needed": 48187,
+    "not_needed": 46757,
     "fix_label_or_keep_phishing": 1040,
     "fix_type_or_keep_non_phishing": 1312,
-    "manual_review_needed": 5119,
+    "manual_review_needed": 5114,
     "keep_non_phishing": 1493,
-    "use_as_negative_or_exclude": 117
+    "use_as_negative_or_exclude": 104
   },
   "review_confidence_counts": {
-    "high": 50457,
+    "high": 49014,
     "medium": 1692,
-    "low": 5119
+    "low": 5114
   },
   "label_counts": {
     "phishing": 2270,
-    "non_phishing": 49727
+    "non_phishing": 48297
   },
   "phishing_type_counts": {
     "general_phishing": 516,
@@ -43,35 +46,38 @@
     "malicious_app_install": 2
   },
   "non_phishing_type_counts": {
-    "normal_message": 46183,
+    "normal_message": 44753,
     "benign_financial_or_payment_notice": 306,
     "spam_ad": 1417,
     "benign_delivery_notice": 1540,
     "benign_or_unverified_url": 281
   },
   "split_counts": {
-    "train": 41623,
-    "validation": 5180,
-    "test": 5194
+    "train": 40498,
+    "validation": 5027,
+    "test": 5042
   },
   "jsonl_counts": {
-    "train": 41623,
-    "validation": 5180,
-    "test": 5194
+    "train": 40498,
+    "validation": 5027,
+    "test": 5042
   },
   "jsonl_errors": {
     "train": 0,
     "validation": 0,
     "test": 0
   },
+  "all_duplicate_group_hash_rows": 0,
   "duplicate_group_hash_rows": 0,
   "split_group_leaks": 0,
   "label_type_error_count": 0,
   "low_confidence_included_count": 0,
   "source_label_1_included_count": 0,
   "known_bad_url_non_phishing_included_count": 0,
+  "normal_message_sensitive_content_included_count": 0,
   "label_type_error_examples": [],
   "low_confidence_included_examples": [],
   "source_label_1_included_examples": [],
-  "known_bad_url_non_phishing_included_examples": []
+  "known_bad_url_non_phishing_included_examples": [],
+  "normal_message_sensitive_content_included_examples": []
 }

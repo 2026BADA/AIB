@@ -27,10 +27,13 @@ python scripts/build_final_dataset.py
 - `final_dataset/excluded_from_training.csv`: SMS 도메인과 거리가 있어 학습에서 제외한 행
 - `final_dataset/DATASET_CARD.md`: 최종 데이터셋 설명서
 - `final_dataset/manifest.json`: 최종 파일 해시와 검증 결과
-- `prepared_dataset/clean_messages_dedup.csv`: 중간 중복 제거 정리본
+- `prepared_dataset/clean_messages_dedup.csv`: 중복 제거된 중간 정리본
 - `prepared_dataset/review_required.csv`: 사람이 검수해야 하는 행
 - `prepared_dataset/needs_review_sample_review.csv`: `needs_review=True` 표본 검수 결과
 
 최종 학습셋은 개인정보와 URL을 마스킹한 `masked_text` 중심으로 사용한다.
 표본 검수에서 확인된 혼합 라벨은 피싱 세부 유형, 광고성 스팸, 정상 알림,
 수동 검토 대상으로 분리했으며, 낮은 신뢰도 행은 첫 학습용 SFT에서 제외했다.
+중복 메시지는 `group_hash` 기준으로 제거한다.
+과도하게 정치적이거나 선정적인 내용은 피싱 샘플 보존을 위해
+`non_phishing / normal_message`에서만 삭제한다.

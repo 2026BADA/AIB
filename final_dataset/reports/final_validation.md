@@ -4,31 +4,40 @@
 파인튜닝에 바로 쓰기 어려운 행을 분리했습니다.
 
 - passed: `True`
-- all_rows: 57268
-- training_ready_rows: 51997
-- manual_review_required_rows: 5154
-- excluded_rows: 117
-- corrected_label_or_type_rows: 5330
+- source_rows: 55820
+- normal_message_sensitive_content_deleted_rows: 0
+- all_rows: 55820
+- training_ready_rows: 50567
+- manual_review_required_rows: 5149
+- excluded_rows: 104
+- corrected_label_or_type_rows: 5312
+- all_duplicate_group_hash_rows: 0
 - duplicate_group_hash_rows: 0
 - split_group_leaks: 0
 - label_type_error_count: 0
 - low_confidence_included_count: 0
 - source_label_1_included_count: 0
 - known_bad_url_non_phishing_included_count: 0
+- normal_message_sensitive_content_included_count: 0
 
 ## Training Status
-- include: 51997
-- manual_review: 5154
-- exclude: 117
+- include: 50567
+- manual_review: 5149
+- exclude: 104
+
+## Normal Message Sensitive Content Filter
+- applied only after final label/type resolution
+- deletion target: `non_phishing / normal_message`
+- no additional normal_message sensitive rows found in prepared input
 
 ## Label Counts
 - phishing: 2270
-- non_phishing: 49727
+- non_phishing: 48297
 
 ## Split Counts
-- train: 41623
-- validation: 5180
-- test: 5194
+- train: 40498
+- validation: 5027
+- test: 5042
 
 ## Review Policy
 - `fix_label_or_keep_phishing`, `fix_type_or_keep_non_phishing`, `keep_non_phishing`만 학습 포함
@@ -37,3 +46,4 @@
 - `source_label=2`는 혼합 의심 라벨로 보고 세부 규칙이 확정한 행만 포함
 - `source_label=3`은 URL 유도 배송 사칭과 정상 배송 알림을 분리
 - known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외
+- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제

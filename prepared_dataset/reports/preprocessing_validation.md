@@ -1,9 +1,11 @@
 # Preprocessing Validation
 
 - passed: `True`
-- all_rows: 67792
-- deduplicated_rows: 57268
-- review_required_rows: 9081
+- all_rows: 55820
+- deduplicated_rows: 55820
+- normal_message_sensitive_content_removed_rows: 1850
+- duplicate_removed_rows: 10122
+- review_required_rows: 9063
 - known_bad_url_rows: 27687
 - duplicate_group_hash_rows: 0
 - split_group_leaks: 0
@@ -12,13 +14,13 @@
 - url_prefix_remaining: 0
 
 ## Label Counts
-- non_phishing: 55126
-- phishing: 2142
+- non_phishing: 53677
+- phishing: 2143
 
 ## Split Counts
-- train: 45824
-- validation: 5724
-- test: 5720
+- train: 44684
+- validation: 5570
+- test: 5566
 
 ## JSONL Errors
 - train: 0

@@ -10,6 +10,8 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
+from content_filters import normal_message_sensitive_content_tags
+
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ROOT / "datasets"
 OUT = ROOT / "prepared_dataset"
@@ -510,18 +512,27 @@ def write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:
 
 
 def write_report(
-    rows: list[dict[str, object]],
+    source_rows: list[dict[str, object]],
+    retained_rows: list[dict[str, object]],
     dedup_rows: list[dict[str, object]],
     bad_url_rows: list[dict[str, str]],
+    sensitive_removed_rows: list[dict[str, object]],
 ) -> None:
     report = OUT / "reports" / "dataset_summary.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     label_counts = Counter(str(row["label"]) for row in dedup_rows)
     phishing_counts = Counter(str(row["phishing_type"]) for row in dedup_rows if row["label"] == "phishing")
     non_counts = Counter(str(row["non_phishing_type"]) for row in dedup_rows if row["label"] != "phishing")
-    source_counts = Counter(str(row["source_file"]) for row in rows)
+    source_counts = Counter(str(row["source_file"]) for row in source_rows)
     needs_review = sum(bool(row["needs_review"]) for row in dedup_rows)
     known_bad_matches = sum(bool(row["known_bad_url_match"]) for row in dedup_rows)
+    duplicate_removed_rows = len(retained_rows) - len(dedup_rows)
+    sensitive_removed_counts = Counter(
+        tag
+        for row in sensitive_removed_rows
+        for tag in str(row["sensitive_content_tags"]).split("|")
+        if tag
+    )
 
     lines = [
         "# Prepared Dataset Summary",
@@ -538,8 +549,11 @@ def write_report(
         [
             "",
             "## Output Rows",
-            f"- all_rows: {len(rows)}",
-            f"- deduplicated_rows: {len(dedup_rows)}",
+            f"- source_rows: {len(source_rows)}",
+            f"- rows_after_sensitive_filter: {len(retained_rows)}",
+            f"- duplicate_removed_rows: {duplicate_removed_rows}",
+            f"- output_rows: {len(dedup_rows)}",
+            f"- normal_message_sensitive_content_removed_rows: {len(sensitive_removed_rows)}",
             f"- known_bad_url_entries: {len(bad_url_rows)}",
             f"- known_bad_url_matches_in_messages: {known_bad_matches}",
             f"- needs_review_rows: {needs_review}",
@@ -558,11 +572,17 @@ def write_report(
     for key, count in non_counts.most_common():
         lines.append(f"- {key}: {count}")
     lines.append("")
+    lines.append("## Sensitive Content Filter")
+    lines.append("- applied only to `non_phishing / normal_message` rows")
+    lines.append("- row text is not written for removed rows; only aggregate counts are reported")
+    for key, count in sensitive_removed_counts.most_common():
+        lines.append(f"- {key}: {count}")
+    lines.append("")
     lines.extend(
         [
             "## Files",
-            "- `clean_messages_all.csv`: 중복 포함 전체 정리본",
-            "- `clean_messages_dedup.csv`: `group_hash` 기준 중복 제거 정리본",
+            "- `clean_messages_all.csv`: 민감 normal message와 중복을 제거한 전체 정리본",
+            "- `clean_messages_dedup.csv`: `clean_messages_all.csv`와 동일한 중복 제거 정리본",
             "- `review_required.csv`: 원본 라벨 의미가 불확실해 사람 검수가 필요한 행",
             "- `splits/train.csv`, `splits/validation.csv`, `splits/test.csv`: 학습 분할",
             "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
@@ -607,10 +627,49 @@ def write_report(
     ]
     write_csv(OUT / "reports" / "source_label_audit.csv", audit_rows)
 
+    sensitive_summary_rows = [
+        {"sensitive_content_tag": key, "count": count}
+        for key, count in sensitive_removed_counts.most_common()
+    ]
+    sensitive_summary_rows.insert(
+        0,
+        {
+            "sensitive_content_tag": "any_sensitive_content",
+            "count": len(sensitive_removed_rows),
+        },
+    )
+    write_csv(OUT / "reports" / "sensitive_content_filter_counts.csv", sensitive_summary_rows)
+    duplicate_summary_rows = [
+        {"metric": "source_rows", "count": len(source_rows)},
+        {"metric": "rows_after_sensitive_filter", "count": len(retained_rows)},
+        {"metric": "duplicate_removed_rows", "count": duplicate_removed_rows},
+        {"metric": "output_rows", "count": len(dedup_rows)},
+    ]
+    write_csv(OUT / "reports" / "duplicate_filter_counts.csv", duplicate_summary_rows)
+
 
 def main() -> None:
     known_bad_urls, known_bad_domains, bad_url_rows = load_known_bad_urls()
-    rows = load_message_rows(known_bad_urls, known_bad_domains)
+    raw_rows = load_message_rows(known_bad_urls, known_bad_domains)
+    rows: list[dict[str, object]] = []
+    sensitive_removed_rows: list[dict[str, object]] = []
+    for row in raw_rows:
+        tags = normal_message_sensitive_content_tags(
+            label=row["label"],
+            non_phishing_type=row["non_phishing_type"],
+            text=row["masked_text"],
+        )
+        if tags:
+            removed = {
+                "id": row["id"],
+                "source_file": row["source_file"],
+                "source_row": row["source_row"],
+                "source_label": row["source_label"],
+                "sensitive_content_tags": "|".join(tags),
+            }
+            sensitive_removed_rows.append(removed)
+            continue
+        rows.append(row)
 
     duplicate_counts = Counter(str(row["group_hash"]) for row in rows)
     for row in rows:
@@ -627,7 +686,7 @@ def main() -> None:
         dedup_rows.append(row)
 
     OUT.mkdir(exist_ok=True)
-    write_csv(OUT / "clean_messages_all.csv", rows)
+    write_csv(OUT / "clean_messages_all.csv", dedup_rows)
     write_csv(OUT / "clean_messages_dedup.csv", dedup_rows)
     write_csv(OUT / "known_bad_urls.csv", bad_url_rows)
     write_csv(
@@ -653,12 +712,15 @@ def main() -> None:
         safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", category)
         write_csv(OUT / "by_category" / f"{safe_name}.csv", category_rows)
 
-    write_report(rows, dedup_rows, bad_url_rows)
+    write_report(raw_rows, rows, dedup_rows, bad_url_rows, sensitive_removed_rows)
     print(
         json.dumps(
             {
-                "all_rows": len(rows),
-                "deduplicated_rows": len(dedup_rows),
+                "source_rows": len(raw_rows),
+                "rows_after_sensitive_filter": len(rows),
+                "duplicate_removed_rows": len(rows) - len(dedup_rows),
+                "output_rows": len(dedup_rows),
+                "normal_message_sensitive_content_removed_rows": len(sensitive_removed_rows),
                 "bad_url_rows": len(bad_url_rows),
                 "output_dir": str(OUT),
             },

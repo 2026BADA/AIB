@@ -17,11 +17,13 @@
 
 ## Output Summary
 
-- all_rows: 67792
-- deduplicated_rows: 57268
-- phishing rows: 2142
-- non_phishing rows: 55126
-- review_required_rows: 9081
+- all_rows: 55820
+- deduplicated_rows: 55820
+- normal message sensitive content removed rows: 1850
+- duplicate removed rows: 10122
+- phishing rows: 2143
+- non_phishing rows: 53677
+- review_required_rows: 9063
 - known_bad_url_rows: 27687
 
 ## Main Files
@@ -32,6 +34,8 @@
 - `by_category/*.csv`: 피싱/비피싱 세부 유형별 분리 파일
 - `review_required.csv`: 라벨 의미가 불확실해 사람 검수가 필요한 행
 - `known_bad_urls.csv`: URL 룩업용 보조 사전
+- `reports/sensitive_content_filter_counts.csv`: normal message 정치/선정성 삭제 집계
+- `reports/duplicate_filter_counts.csv`: 중복 제거 집계
 
 ## Schema
 
@@ -60,3 +64,4 @@
 - 피싱 유형은 규칙 기반 약지도 결과이며 최종 정답 라벨이 아닙니다.
 - 학습 전 `review_required.csv`에서 최소 표본 검수를 권장합니다.
 - 악성 URL에는 네트워크 요청을 보내지 않고 문자열 룩업만 수행했습니다.
+- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 제외했습니다.
