@@ -1,0 +1,14 @@
+﻿phishing_type,count
+general_phishing,528
+known_bad_url,411
+delivery_impersonation,299
+government_impersonation,192
+link_phishing,180
+payment_notification_impersonation,123
+family_impersonation,108
+financial_institution_impersonation,108
+credential_theft,97
+personal_information_theft,34
+investment_loan_scam,31
+gift_card_scam,28
+malicious_app_install,3

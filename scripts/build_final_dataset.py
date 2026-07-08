@@ -1,0 +1,592 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import shutil
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from review_needs_review_samples import current_type, review_row
+
+ROOT = Path(__file__).resolve().parents[1]
+PREPARED = ROOT / "prepared_dataset"
+FINAL = ROOT / "final_dataset"
+REPORTS = FINAL / "reports"
+
+INCLUDE_DECISIONS = {
+    "fix_label_or_keep_phishing",
+    "fix_type_or_keep_non_phishing",
+    "keep_non_phishing",
+}
+
+FINAL_COLUMNS = [
+    "id",
+    "source_file",
+    "source_row",
+    "source_label",
+    "source_supervision",
+    "label",
+    "phishing_type",
+    "non_phishing_type",
+    "risk_level",
+    "masked_text",
+    "normalized_text",
+    "evidence_tags",
+    "has_url",
+    "known_bad_url_match",
+    "group_hash",
+    "duplicate_count",
+    "split",
+    "training_status",
+    "review_status",
+    "review_confidence",
+    "review_decision",
+    "review_reason",
+    "training_exclusion_reason",
+    "original_label",
+    "original_type",
+    "original_needs_review",
+]
+
+SFT_REQUIRED_KEYS = {
+    "instruction",
+    "input",
+    "output",
+    "label",
+    "phishing_type",
+    "non_phishing_type",
+}
+
+
+def read_csv(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+
+
+def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = fieldnames or (list(rows[0].keys()) if rows else FINAL_COLUMNS)
+    with path.open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def bool_value(value: Any) -> bool:
+    return str(value).strip().lower() in {"true", "1", "yes"}
+
+
+def resolved_risk_level(label: str, phishing_type: str, non_phishing_type: str) -> str:
+    if label != "phishing":
+        if non_phishing_type == "spam_ad":
+            return "low"
+        return "low"
+    if phishing_type in {
+        "credential_theft",
+        "personal_information_theft",
+        "family_impersonation",
+        "gift_card_scam",
+        "government_impersonation",
+        "known_bad_url",
+        "malicious_app_install",
+    }:
+        return "high"
+    return "medium"
+
+
+def final_types(label: str, review_type: str) -> tuple[str, str]:
+    if label == "phishing":
+        return review_type, "none"
+    return "none", review_type
+
+
+def finalize_row(row: pd.Series) -> dict[str, Any]:
+    original_label = str(row["label"])
+    original_type = current_type(row)
+    needs_review = bool_value(row["needs_review"])
+
+    final_label = original_label
+    final_phishing_type = str(row["phishing_type"])
+    final_non_phishing_type = str(row["non_phishing_type"])
+    review_status = "source_or_rule_confirmed"
+    review_confidence = "high"
+    review_decision = "not_needed"
+    review_reason = "원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다."
+    training_status = "include"
+    training_exclusion_reason = ""
+
+    if needs_review:
+        reviewed = review_row(row)
+        final_label = reviewed["reviewer_label"]
+        final_phishing_type, final_non_phishing_type = final_types(
+            final_label, reviewed["reviewer_type"]
+        )
+        review_confidence = reviewed["confidence"]
+        review_decision = reviewed["decision"]
+        review_reason = reviewed["reason"]
+
+        if review_decision in INCLUDE_DECISIONS:
+            review_status = "rule_reviewed"
+            training_status = "include"
+        elif review_decision == "use_as_negative_or_exclude":
+            review_status = "reviewed_excluded"
+            training_status = "exclude"
+            training_exclusion_reason = "domain_mismatch_social_comment"
+        else:
+            review_status = "manual_review_required"
+            training_status = "manual_review"
+            training_exclusion_reason = "low_confidence_or_unverified_intent"
+
+        if (
+            training_status == "include"
+            and final_label != "phishing"
+            and "known_bad_url" in str(row.get("evidence_tags", ""))
+        ):
+            review_status = "manual_review_required"
+            training_status = "manual_review"
+            training_exclusion_reason = "known_bad_url_conflicts_with_non_phishing_label"
+            review_reason = (
+                f"{review_reason} known-bad URL 근거와 비피싱 결론이 충돌해 학습에서는 제외합니다."
+            )
+
+    risk_level = resolved_risk_level(final_label, final_phishing_type, final_non_phishing_type)
+    output = {column: row.get(column, "") for column in row.index}
+    output.update(
+        {
+            "label": final_label,
+            "phishing_type": final_phishing_type,
+            "non_phishing_type": final_non_phishing_type,
+            "risk_level": risk_level,
+            "training_status": training_status,
+            "review_status": review_status,
+            "review_confidence": review_confidence,
+            "review_decision": review_decision,
+            "review_reason": review_reason,
+            "training_exclusion_reason": training_exclusion_reason,
+            "original_label": original_label,
+            "original_type": original_type,
+            "original_needs_review": str(needs_review),
+        }
+    )
+    return output
+
+
+def sft_record(row: dict[str, Any]) -> dict[str, Any]:
+    label = row["label"]
+    phishing_type = row["phishing_type"]
+    non_phishing_type = row["non_phishing_type"]
+    if label == "phishing":
+        result_label = "위험"
+        reason = f"피싱 유형: {phishing_type}, 근거 태그: {row['evidence_tags']}"
+        action = "링크를 열거나 송금하지 말고, 공식 연락처로 직접 확인하세요."
+    elif non_phishing_type == "spam_ad":
+        result_label = "주의"
+        reason = "광고성 스팸 유형으로 분류되며, 직접적인 피싱 근거는 약합니다."
+        action = "필요하지 않다면 차단하거나 수신거부 절차를 확인하세요."
+    else:
+        result_label = "안전"
+        reason = f"비피싱 유형: {non_phishing_type}, 강한 스미싱 근거가 확인되지 않았습니다."
+        action = "발신자가 낯설거나 개인정보를 요구하면 추가 확인하세요."
+
+    return {
+        "instruction": "다음 문자 메시지가 스미싱인지 판단하고, 위험도와 대응 방법을 쉽게 설명하세요.",
+        "input": row["masked_text"],
+        "output": f"판정: {result_label}\n이유: {reason}\n대응 방법: {action}",
+        "label": label,
+        "phishing_type": phishing_type,
+        "non_phishing_type": non_phishing_type,
+    }
+
+
+def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as file:
+        for row in rows:
+            file.write(json.dumps(sft_record(row), ensure_ascii=False) + "\n")
+
+
+def count_jsonl(path: Path) -> tuple[int, int]:
+    count = 0
+    errors = 0
+    with path.open("r", encoding="utf-8") as file:
+        for line in file:
+            if not line.strip():
+                continue
+            count += 1
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                errors += 1
+                continue
+            if not SFT_REQUIRED_KEYS.issubset(item):
+                errors += 1
+    return count, errors
+
+
+def reset_output_dir() -> None:
+    if FINAL.exists():
+        shutil.rmtree(FINAL)
+    FINAL.mkdir(parents=True, exist_ok=True)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+
+
+def split_rows(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    by_split = {"train": [], "validation": [], "test": []}
+    for row in rows:
+        by_split[str(row["split"])].append(row)
+    return by_split
+
+
+def label_type(row: dict[str, Any]) -> str:
+    if row["label"] == "phishing":
+        return str(row["phishing_type"])
+    return str(row["non_phishing_type"])
+
+
+def validate_outputs(
+    all_rows: list[dict[str, Any]],
+    train_ready: list[dict[str, Any]],
+    manual_review: list[dict[str, Any]],
+    excluded: list[dict[str, Any]],
+) -> dict[str, Any]:
+    split_counts = Counter(str(row["split"]) for row in train_ready)
+    label_counts = Counter(str(row["label"]) for row in train_ready)
+    phishing_counts = Counter(
+        str(row["phishing_type"]) for row in train_ready if row["label"] == "phishing"
+    )
+    non_phishing_counts = Counter(
+        str(row["non_phishing_type"]) for row in train_ready if row["label"] != "phishing"
+    )
+    training_status_counts = Counter(str(row["training_status"]) for row in all_rows)
+    review_decision_counts = Counter(str(row["review_decision"]) for row in all_rows)
+    review_confidence_counts = Counter(str(row["review_confidence"]) for row in all_rows)
+
+    label_type_errors = [
+        row["id"]
+        for row in all_rows
+        if (row["label"] == "phishing" and row["phishing_type"] == "none")
+        or (row["label"] == "phishing" and row["non_phishing_type"] != "none")
+        or (row["label"] != "phishing" and row["phishing_type"] != "none")
+        or (row["label"] != "phishing" and row["non_phishing_type"] == "none")
+    ]
+    low_confidence_included = [
+        row["id"]
+        for row in train_ready
+        if row["review_confidence"] == "low" or row["review_decision"] == "manual_review_needed"
+    ]
+    source_label_1_included = [
+        row["id"]
+        for row in train_ready
+        if str(row["source_file"]) == "lgaidataset.csv" and str(row["source_label"]) == "1"
+    ]
+    known_bad_url_non_phishing_included = [
+        row["id"]
+        for row in train_ready
+        if row["label"] != "phishing" and "known_bad_url" in str(row["evidence_tags"])
+    ]
+
+    split_group_leaks = 0
+    groups: dict[str, set[str]] = {}
+    for row in train_ready:
+        groups.setdefault(str(row["group_hash"]), set()).add(str(row["split"]))
+    split_group_leaks = sum(1 for splits in groups.values() if len(splits) > 1)
+
+    jsonl_counts: dict[str, int] = {}
+    jsonl_errors: dict[str, int] = {}
+    for split in ["train", "validation", "test"]:
+        count, errors = count_jsonl(FINAL / "sft" / f"{split}.jsonl")
+        jsonl_counts[split] = count
+        jsonl_errors[split] = errors
+
+    corrected_rows = [
+        row
+        for row in all_rows
+        if row["original_label"] != row["label"] or row["original_type"] != label_type(row)
+    ]
+    checks = {
+        "passed": False,
+        "all_rows": len(all_rows),
+        "training_ready_rows": len(train_ready),
+        "manual_review_required_rows": len(manual_review),
+        "excluded_rows": len(excluded),
+        "corrected_label_or_type_rows": len(corrected_rows),
+        "training_status_counts": dict(training_status_counts),
+        "review_decision_counts": dict(review_decision_counts),
+        "review_confidence_counts": dict(review_confidence_counts),
+        "label_counts": dict(label_counts),
+        "phishing_type_counts": dict(phishing_counts),
+        "non_phishing_type_counts": dict(non_phishing_counts),
+        "split_counts": dict(split_counts),
+        "jsonl_counts": jsonl_counts,
+        "jsonl_errors": jsonl_errors,
+        "duplicate_group_hash_rows": len(train_ready) - len({row["group_hash"] for row in train_ready}),
+        "split_group_leaks": split_group_leaks,
+        "label_type_error_count": len(label_type_errors),
+        "low_confidence_included_count": len(low_confidence_included),
+        "source_label_1_included_count": len(source_label_1_included),
+        "known_bad_url_non_phishing_included_count": len(known_bad_url_non_phishing_included),
+        "label_type_error_examples": label_type_errors[:20],
+        "low_confidence_included_examples": low_confidence_included[:20],
+        "source_label_1_included_examples": source_label_1_included[:20],
+        "known_bad_url_non_phishing_included_examples": known_bad_url_non_phishing_included[:20],
+    }
+    checks["passed"] = all(
+        [
+            checks["all_rows"] == 57268,
+            checks["training_ready_rows"] + checks["manual_review_required_rows"] + checks["excluded_rows"]
+            == checks["all_rows"],
+            checks["duplicate_group_hash_rows"] == 0,
+            checks["split_group_leaks"] == 0,
+            checks["label_type_error_count"] == 0,
+            checks["low_confidence_included_count"] == 0,
+            checks["source_label_1_included_count"] == 0,
+            checks["known_bad_url_non_phishing_included_count"] == 0,
+            checks["jsonl_counts"] == checks["split_counts"],
+            all(value == 0 for value in checks["jsonl_errors"].values()),
+        ]
+    )
+    return checks
+
+
+def write_reports(
+    checks: dict[str, Any],
+    all_rows: list[dict[str, Any]],
+    train_ready: list[dict[str, Any]],
+    manual_review: list[dict[str, Any]],
+    excluded: list[dict[str, Any]],
+) -> None:
+    label_rows = [{"label": key, "count": value} for key, value in checks["label_counts"].items()]
+    phishing_rows = [
+        {"phishing_type": key, "count": value}
+        for key, value in checks["phishing_type_counts"].items()
+    ]
+    non_phishing_rows = [
+        {"non_phishing_type": key, "count": value}
+        for key, value in checks["non_phishing_type_counts"].items()
+    ]
+    write_csv(REPORTS / "label_counts.csv", label_rows, ["label", "count"])
+    write_csv(REPORTS / "phishing_type_counts.csv", phishing_rows, ["phishing_type", "count"])
+    write_csv(REPORTS / "non_phishing_type_counts.csv", non_phishing_rows, ["non_phishing_type", "count"])
+
+    transition_counts = Counter(
+        (
+            str(row["original_label"]),
+            str(row["original_type"]),
+            str(row["label"]),
+            label_type(row),
+            str(row["training_status"]),
+        )
+        for row in all_rows
+    )
+    transition_rows = [
+        {
+            "original_label": original_label,
+            "original_type": original_type,
+            "final_label": final_label,
+            "final_type": final_type,
+            "training_status": training_status,
+            "count": count,
+        }
+        for (
+            original_label,
+            original_type,
+            final_label,
+            final_type,
+            training_status,
+        ), count in transition_counts.most_common()
+    ]
+    write_csv(
+        REPORTS / "label_transition_counts.csv",
+        transition_rows,
+        [
+            "original_label",
+            "original_type",
+            "final_label",
+            "final_type",
+            "training_status",
+            "count",
+        ],
+    )
+
+    lines = [
+        "# Final Dataset Validation",
+        "",
+        "표본 검수에서 확인한 라벨 정책을 전체 `needs_review=True` 행에 확장 적용해",
+        "파인튜닝에 바로 쓰기 어려운 행을 분리했습니다.",
+        "",
+        f"- passed: `{checks['passed']}`",
+        f"- all_rows: {checks['all_rows']}",
+        f"- training_ready_rows: {checks['training_ready_rows']}",
+        f"- manual_review_required_rows: {checks['manual_review_required_rows']}",
+        f"- excluded_rows: {checks['excluded_rows']}",
+        f"- corrected_label_or_type_rows: {checks['corrected_label_or_type_rows']}",
+        f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
+        f"- split_group_leaks: {checks['split_group_leaks']}",
+        f"- label_type_error_count: {checks['label_type_error_count']}",
+        f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
+        f"- source_label_1_included_count: {checks['source_label_1_included_count']}",
+        f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        "",
+        "## Training Status",
+    ]
+    for key, count in checks["training_status_counts"].items():
+        lines.append(f"- {key}: {count}")
+    lines.extend(["", "## Label Counts"])
+    for key, count in checks["label_counts"].items():
+        lines.append(f"- {key}: {count}")
+    lines.extend(["", "## Split Counts"])
+    for key, count in checks["split_counts"].items():
+        lines.append(f"- {key}: {count}")
+    lines.extend(["", "## Review Policy"])
+    lines.extend(
+        [
+            "- `fix_label_or_keep_phishing`, `fix_type_or_keep_non_phishing`, `keep_non_phishing`만 학습 포함",
+            "- `manual_review_needed`는 `manual_review_required.csv`로 격리",
+            "- `source_label=1`의 일반 댓글/사회문장 계열은 도메인 불일치로 학습 제외",
+            "- `source_label=2`는 혼합 의심 라벨로 보고 세부 규칙이 확정한 행만 포함",
+            "- `source_label=3`은 URL 유도 배송 사칭과 정상 배송 알림을 분리",
+            "- known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외",
+        ]
+    )
+    (REPORTS / "final_validation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_json(REPORTS / "final_validation.json", checks)
+
+    card = [
+        "# AIB Final Fine-Tuning Dataset",
+        "",
+        "`final_dataset/`은 `prepared_dataset/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
+        "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `sft/*.jsonl`을 사용합니다.",
+        "",
+        "## Output Summary",
+        "",
+        f"- total_reviewed_rows: {checks['all_rows']}",
+        f"- training_ready_rows: {checks['training_ready_rows']}",
+        f"- phishing rows: {checks['label_counts'].get('phishing', 0)}",
+        f"- non_phishing rows: {checks['label_counts'].get('non_phishing', 0)}",
+        f"- manual_review_required_rows: {checks['manual_review_required_rows']}",
+        f"- excluded_rows: {checks['excluded_rows']}",
+        f"- corrected_label_or_type_rows: {checks['corrected_label_or_type_rows']}",
+        "",
+        "## Main Files",
+        "",
+        "- `final_messages_train_ready.csv`: 학습 포함 확정 행",
+        "- `manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행",
+        "- `excluded_from_training.csv`: 문자 도메인과 거리가 있어 학습 제외한 행",
+        "- `splits/train.csv`, `splits/validation.csv`, `splits/test.csv`: 그룹 해시 기반 분할",
+        "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
+        "- `by_category/*.csv`: 최종 라벨/유형별 CSV",
+        "- `reports/final_validation.md`: 검증 결과와 적용 정책",
+        "",
+        "## Label Policy",
+        "",
+        "- 피싱 라벨은 사칭/탈취/URL 유도 같은 행동 근거가 명확한 경우에만 유지합니다.",
+        "- 광고성 스팸은 `non_phishing / spam_ad`로 분리해 위험 판정과 혼동하지 않습니다.",
+        "- URL만 있고 사칭/탈취 목적이 불명확한 행은 수동 검토 대상으로 제외했습니다.",
+        "- 일반 댓글/사회문장 계열은 비피싱이더라도 SMS 파인튜닝 음성 예시로는 제외했습니다.",
+        "",
+        "## Validation",
+        "",
+        f"- validation passed: `{checks['passed']}`",
+        f"- split_group_leaks: {checks['split_group_leaks']}",
+        f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
+        f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
+        f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        f"- jsonl_errors: {checks['jsonl_errors']}",
+    ]
+    (FINAL / "DATASET_CARD.md").write_text("\n".join(card) + "\n", encoding="utf-8")
+
+
+def file_manifest() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for path in sorted(FINAL.rglob("*")):
+        if not path.is_file() or path.name == "manifest.json":
+            continue
+        rows.append(
+            {
+                "path": path.relative_to(FINAL).as_posix(),
+                "bytes": path.stat().st_size,
+                "sha256": sha256_file(path),
+            }
+        )
+    return rows
+
+
+def main() -> None:
+    prepared = read_csv(PREPARED / "clean_messages_dedup.csv")
+    reset_output_dir()
+
+    all_rows = [finalize_row(row) for _, row in prepared.iterrows()]
+    train_ready = [row for row in all_rows if row["training_status"] == "include"]
+    manual_review = [row for row in all_rows if row["training_status"] == "manual_review"]
+    excluded = [row for row in all_rows if row["training_status"] == "exclude"]
+
+    write_csv(FINAL / "final_messages_all.csv", all_rows, FINAL_COLUMNS)
+    write_csv(FINAL / "final_messages_train_ready.csv", train_ready, FINAL_COLUMNS)
+    write_csv(FINAL / "manual_review_required.csv", manual_review, FINAL_COLUMNS)
+    write_csv(FINAL / "excluded_from_training.csv", excluded, FINAL_COLUMNS)
+
+    adjustments = [
+        row
+        for row in all_rows
+        if row["original_label"] != row["label"]
+        or row["original_type"] != label_type(row)
+        or row["training_status"] != "include"
+    ]
+    write_csv(FINAL / "reviewed_adjustments.csv", adjustments, FINAL_COLUMNS)
+
+    for split, rows in split_rows(train_ready).items():
+        write_csv(FINAL / "splits" / f"{split}.csv", rows, FINAL_COLUMNS)
+        write_jsonl(FINAL / "sft" / f"{split}.jsonl", rows)
+
+    by_category: dict[str, list[dict[str, Any]]] = {}
+    for row in train_ready:
+        prefix = "phishing" if row["label"] == "phishing" else "non_phishing"
+        category = f"{prefix}_{label_type(row)}"
+        by_category.setdefault(category, []).append(row)
+    for category, rows in sorted(by_category.items()):
+        write_csv(FINAL / "by_category" / f"{category}.csv", rows, FINAL_COLUMNS)
+
+    checks = validate_outputs(all_rows, train_ready, manual_review, excluded)
+    write_reports(checks, all_rows, train_ready, manual_review, excluded)
+    manifest = {
+        "name": "aib-final-fine-tuning-dataset",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generator": "scripts/build_final_dataset.py",
+        "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
+        "validation_passed": checks["passed"],
+        "counts": {
+            "all_rows": checks["all_rows"],
+            "training_ready_rows": checks["training_ready_rows"],
+            "manual_review_required_rows": checks["manual_review_required_rows"],
+            "excluded_rows": checks["excluded_rows"],
+            "label_counts": checks["label_counts"],
+            "split_counts": checks["split_counts"],
+        },
+        "files": file_manifest(),
+    }
+    write_json(FINAL / "manifest.json", manifest)
+
+    print(json.dumps(checks, ensure_ascii=False, indent=2))
+    if not checks["passed"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
