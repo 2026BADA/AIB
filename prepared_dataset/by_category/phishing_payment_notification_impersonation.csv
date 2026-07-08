@@ -1,0 +1,347 @@
+﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,known_bad_url_match,group_hash,needs_review,duplicate_count,split
+KOR_phishing_data_raw.csv:41,KOR_phishing_data_raw.csv,41,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+[제로페이]
+김치냉장고
+모델명: DW-R159DCG
+1,679,000원 승인완료
+요청일:2020/04/06","[web발신] [제로페이] 김치냉장고 모델명: dw-r159dcg 1,679,000원 승인완료 요청일:2020/04/06",payment_notification_impersonation,False,False,7b4262009815389f,False,1,validation
+KOR_phishing_data_raw.csv:42,KOR_phishing_data_raw.csv,42,1,phishing,phishing,payment_notification_impersonation,none,medium,"(광고)
+
+[Web발신]
+
+안녕하세요.
+먼저 사전동의 없이 문자드려 죄송합니다.
+
+본사는 ??? 코리아이라는 해외직구 및
+구매대행 전문업체입니다.
+
+해외구매이기 때문에 해외송금 결제를 함
+에 있어 구매한도 초과로 인해 구매대행
+을 모집하고 있습니다. 해외송금 업무이
+며 신용상 문제가 없는 1직장인 2 주부 3
+사업자 4무직의 구매대행 업무직을 모집
+합니다.
+
+저희 해외지사 송금업무를 해주시면 구매
+금액의 1~2%의 커미션을 당일지급해드
+리고 있습니다. 하루 20~30분 투자로 하
+루수익 50만원 이상 보장해드립니다.
+
+관심있는 분께서는 카톡 ???추가후 외주
+사업팀 ???과장에게 문의 부탁드립니
+다. 카톡상담후 자세한 설명은 전화드리
+겠습니다.
+
+감사합니다.",(광고) [web발신] 안녕하세요. 먼저 사전동의 없이 문자드려 죄송합니다. 본사는 ?? 코리아이라는 해외직구 및 구매대행 전문업체입니다. 해외구매이기 때문에 해외송금 결제를 함 에 있어 구매한도 초과로 인해 구매대행 을 모집하고 있습니다. 해외송금 업무이 며 신용상 문제가 없는 1직장인 2 주부 3 사업자 4무직의 구매대행 업무직을 모집 합니다. 저희 해외지사 송금업무를 해주시면 구매 금액의 1~2%의 커미션을 당일지급해드 리고 있습니다. 하루 20~30분 투자로 하 루수익 50만원 이상 보장해드립니다. 관심있는 분께서는 카톡 ??추가후 외주 사업팀 ??과장에게 문의 부탁드립니 다. 카톡상담후 자세한 설명은 전화드리 겠습니다. 감사합니다.,loan_investment_lure|money_transfer_request|payment_notification_impersonation|spam_ad|urgent_language,False,False,16e756bd209eee6f,False,1,train
+KOR_phishing_data_raw.csv:45,KOR_phishing_data_raw.csv,45,1,phishing,phishing,payment_notification_impersonation,none,medium,"(제목 없음)
+
+[Web 발신]
+(공고)BK무역
+신차수출 아르바이트
+수출지역 - 홍콩 및 러시아
+
+1) 그랜드 스타렉스 디젤 어반 12인승 4WD 모던
+차량금액 - 3,200만
+수고비 - 200만(현금당일지급)
+
+2) 올뉴카니발 하이리무진 7인승 2.2 디젤 프레지던트
+차량금액 - 5,790만
+수고비 - 400만(현금당일지급)
+
+차량을 구매하는 비용은 모두 저희 업체가 부담을 하고,
+고객님께서는 구매된 차량을 저희쪽으로 명의이전만
+해주시면 당일에 수고비를 지급해드리는 방식입니다.
+법적으로 전혀 문제되지 않으니 관심있으신 분은 문의바랍니다.
+친절한 상담도와드리겠습니다.","(제목 없음) [web 발신] (공고)bk무역 신차수출 아르바이트 수출지역 - 홍콩 및 러시아 1) 그랜드 스타렉스 디젤 어반 12인승 4wd 모던 차량금액 - 3,200만 수고비 - 200만(현금당일지급) 2) 올뉴카니발 하이리무진 7인승 2.2 디젤 프레지던트 차량금액 - 5,790만 수고비 - 400만(현금당일지급) 차량을 구매하는 비용은 모두 저희 업체가 부담을 하고, 고객님께서는 구매된 차량을 저희쪽으로 명의이전만 해주시면 당일에 수고비를 지급해드리는 방식입니다. 법적으로 전혀 문제되지 않으니 관심있으신 분은 문의바랍니다. 친절한 상담도와드리겠습니다.",payment_notification_impersonation|urgent_language,False,False,bf797b0fdcf039c6,False,1,train
+KOR_phishing_data_raw.csv:52,KOR_phishing_data_raw.csv,52,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+㈜카카오페이
+승인번호 607488
+868.000원 결제완료 되었습니다.
+<PHONE>㈜카카오페이",[web발신] ㈜카카오페이 승인번호 607488 868.000원 결제완료 되었습니다. <phone>㈜카카오페이,payment_notification_impersonation,False,False,b2960a2fcb9772d3,False,1,train
+KOR_phishing_data_raw.csv:55,KOR_phishing_data_raw.csv,55,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국제 발신]
+???님
+해외승인 912**
+499,500원 승인
+본인 아닐시 즉시
+ 한국 소비자원
+문의:<PHONE>","[국제 발신] ??님 해외승인 912** 499,500원 승인 본인 아닐시 즉시 한국 소비자원 문의:<phone>",payment_notification_impersonation|urgent_language,False,False,e7c0256a7b94a1c6,False,1,test
+KOR_phishing_data_raw.csv:60,KOR_phishing_data_raw.csv,60,1,phishing,phishing,payment_notification_impersonation,none,medium,"???님
+[아마존코리아]
+KRW 397,102원 해외승인
+승인코드 2*7*
+소비자문의:02-363-979
+3","??님 [아마존코리아] krw 397,102원 해외승인 승인코드 2*7* 소비자문의:02-363-979 3",payment_notification_impersonation,False,False,afa48683c57d75b0,False,1,train
+KOR_phishing_data_raw.csv:126,KOR_phishing_data_raw.csv,126,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+㈜삼성페이
+승인번호 697488
+568.000원 결제완료 되었습니다.
+<PHONE>㈜삼성페이
+
+[Web발신]
+㈜삼성페이
+승인번호 697488
+568.000원 결제완료 되었습니다.
+<PHONE>㈜삼성페이",[web발신] ㈜삼성페이 승인번호 697488 568.000원 결제완료 되었습니다. <phone>㈜삼성페이 [web발신] ㈜삼성페이 승인번호 697488 568.000원 결제완료 되었습니다. <phone>㈜삼성페이,payment_notification_impersonation,False,False,1e7018f12d5cd75b,False,1,train
+KOR_phishing_data_raw.csv:127,KOR_phishing_data_raw.csv,127,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+[삼성페이]
+승인번호[0598]
+385,150원 처리완료
+이용해주셔서 감사합니다.","[web발신] [삼성페이] 승인번호[0598] 385,150원 처리완료 이용해주셔서 감사합니다.",payment_notification_impersonation,False,False,7617a6acb7cbd957,False,1,validation
+KOR_phishing_data_raw.csv:128,KOR_phishing_data_raw.csv,128,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+㈜삼성페이
+승인번호 697488
+668.000원 결제완료 되었습니다.
+<PHONE>㈜삼성페이",[web발신] ㈜삼성페이 승인번호 697488 668.000원 결제완료 되었습니다. <phone>㈜삼성페이,payment_notification_impersonation,False,False,e0574071f3778157,False,1,train
+KOR_phishing_data_raw.csv:129,KOR_phishing_data_raw.csv,129,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+[Samsung
+pay]
+결제승인번호
+[13540]
+476,000원
+문의전화:02-9
+09-1343","[web발신] [samsung pay] 결제승인번호 [13540] 476,000원 문의전화:02-9 09-1343",payment_notification_impersonation,False,False,afe756e9c6afc7e3,False,1,validation
+KOR_phishing_data_raw.csv:130,KOR_phishing_data_raw.csv,130,1,phishing,phishing,payment_notification_impersonation,none,medium,"[삼성페이]
+해외인증 268***
+USD 403$ 승인
+본인 아닐 경우
+소비자보호센터 문의
+<PHONE>
+
+방금 수신한 문자메시지는
+해외에서 발송되었습니다.",[삼성페이] 해외인증 268*** usd 403$ 승인 본인 아닐 경우 소비자보호센터 문의 <phone> 방금 수신한 문자메시지는 해외에서 발송되었습니다.,payment_notification_impersonation,False,False,bed78b632e8b9c4d,False,1,train
+KOR_phishing_data_raw.csv:131,KOR_phishing_data_raw.csv,131,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+㈜삼성페이
+승인번호 697488
+668.000원 결제완료
+되었습니다.
+<PHONE>㈜삼성
+페이",[web발신] ㈜삼성페이 승인번호 697488 668.000원 결제완료 되었습니다. <phone>㈜삼성 페이,payment_notification_impersonation,False,False,59d3d80753651973,False,1,train
+KOR_phishing_data_raw.csv:132,KOR_phishing_data_raw.csv,132,1,phishing,phishing,payment_notification_impersonation,none,medium,"[web발신]
+???님!
+오늘일자에
+드럼 세탁기 구매
+발송처리되었습니다.
+2~3일 후 도착합니다",[web발신] ??님! 오늘일자에 드럼 세탁기 구매 발송처리되었습니다. 2~3일 후 도착합니다,payment_notification_impersonation,False,False,1fc335ac01aaae14,False,1,train
+KOR_phishing_data_raw.csv:133,KOR_phishing_data_raw.csv,133,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+(광고)[Web발신]
+[KG이니시스]
+464,000원 결제완료/
+익월 합산요금청구
+무료수신거부<PHONE>","[web발신] (광고)[web발신] [kg이니시스] 464,000원 결제완료/ 익월 합산요금청구 무료수신거부<phone>",payment_notification_impersonation|spam_ad,False,False,2fbc812426fadc49,False,1,train
+KOR_phishing_data_raw.csv:134,KOR_phishing_data_raw.csv,134,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+[union pay]
+상품명:삼성스탠다드
+에어컨
+468.000 처리완료
+승인날짜:6월13일
+고객상담:02-2068-39
+23",[web발신] [union pay] 상품명:삼성스탠다드 에어컨 468.000 처리완료 승인날짜:6월13일 고객상담:02-2068-39 23,payment_notification_impersonation,False,False,6f53c4fb1eb86a13,False,1,train
+KOR_phishing_data_raw.csv:135,KOR_phishing_data_raw.csv,135,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국제발신]
+[삼성페이]
+
+해외승인
+357***
+본인아닐시문의
+한국소비자원
+문의:02-389-7
+130",[국제발신] [삼성페이] 해외승인 357*** 본인아닐시문의 한국소비자원 문의:02-389-7 130,payment_notification_impersonation,False,False,2994223a23397687,False,1,train
+KOR_phishing_data_raw.csv:137,KOR_phishing_data_raw.csv,137,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국외발신]
+삼성페이
+임??님
+벽걸이 에어컨
+735,000원 승인
+해외승인 826**
+본인 아닐시 신고
+문의:<PHONE>","[국외발신] 삼성페이 임??님 벽걸이 에어컨 735,000원 승인 해외승인 826** 본인 아닐시 신고 문의:<phone>",payment_notification_impersonation,False,False,d5723783b55a321c,False,1,validation
+KOR_phishing_data_raw.csv:139,KOR_phishing_data_raw.csv,139,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+-페이코-주문완료-
+6/28(금요일)10:14분 결제알림
+당월416,000원 결제완료
+승인번호20190666","[web발신] -페이코-주문완료- 6/28(금요일)10:14분 결제알림 당월416,000원 결제완료 승인번호20190666",payment_notification_impersonation,False,False,b3860fc0b0c4292d,False,1,train
+KOR_phishing_data_raw.csv:303,KOR_phishing_data_raw.csv,303,1,phishing,phishing,payment_notification_impersonation,none,medium,"??? 고개님
+삼성 지펠 냉장고
+상품번호:872910
+988,000원 결제완료
+문의:<PHONE>","?? 고개님 삼성 지펠 냉장고 상품번호:872910 988,000원 결제완료 문의:<phone>",payment_notification_impersonation,False,False,4c3109c2ae152a10,False,2,train
+KOR_phishing_data_raw.csv:307,KOR_phishing_data_raw.csv,307,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+[스마트라이프]
+???님
+1,554,000원
+결제완료
+상품주문번호[17927]
+출고대기중","[web발신] [스마트라이프] ??님 1,554,000원 결제완료 상품주문번호[17927] 출고대기중",payment_notification_impersonation,False,False,d56e8c8453e99b66,False,1,train
+KOR_phishing_data_raw.csv:310,KOR_phishing_data_raw.csv,310,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국외발신]
+???님
+해외승인 414**
+498,510원 승인
+본인 아닐시 즉시
+한국 소비자원
+문의:<PHONE>","[국외발신] ??님 해외승인 414** 498,510원 승인 본인 아닐시 즉시 한국 소비자원 문의:<phone>",payment_notification_impersonation|urgent_language,False,False,3802d58360b78834,False,1,train
+KOR_phishing_data_raw.csv:311,KOR_phishing_data_raw.csv,311,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국제발신]
+???님
+[아마존닷컴]
+KRW 318,110원 해외결제
+본인 요청 아닐시
+소비자문의:<PHONE>","[국제발신] ??님 [아마존닷컴] krw 318,110원 해외결제 본인 요청 아닐시 소비자문의:<phone>",payment_notification_impersonation,False,False,6e100127dcb35220,False,1,test
+KOR_phishing_data_raw.csv:312,KOR_phishing_data_raw.csv,312,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국제발신]
+???님
+[아마존닷컴]
+KRW 380,910원 해외결제
+본인 요청 아닐경우
+소비자문의:<PHONE>","[국제발신] ??님 [아마존닷컴] krw 380,910원 해외결제 본인 요청 아닐경우 소비자문의:<phone>",payment_notification_impersonation,False,False,617bb5a4bfba2ab9,False,1,train
+KOR_phishing_data_raw.csv:317,KOR_phishing_data_raw.csv,317,1,phishing,phishing,payment_notification_impersonation,none,medium,"[Web발신]
+496,000원 승인완료
+요청사이트인터넷홈쇼
+핑
+고객센터:
+<PHONE>
+감사합니다.","[web발신] 496,000원 승인완료 요청사이트인터넷홈쇼 핑 고객센터: <phone> 감사합니다.",payment_notification_impersonation,False,False,a7179da3dae5ec70,False,1,train
+KOR_phishing_data_raw.csv:321,KOR_phishing_data_raw.csv,321,1,phishing,phishing,payment_notification_impersonation,none,medium,"[국제발신]
+[제로페이]
+???님
+965,000원 승인완료
+품명:휴테크 안마의자
+출고대기중
+문의:<PHONE>","[국제발신] [제로페이] ??님 965,000원 승인완료 품명:휴테크 안마의자 출고대기중 문의:<phone>",payment_notification_impersonation,False,False,0b752d769c0c5018,False,2,train
+KOR_phishing_data_raw.csv:346,KOR_phishing_data_raw.csv,346,1,phishing,phishing,payment_notification_impersonation,none,medium,"숙모 바뻐요??
+
+네 숙모 ^^
+
+숙모 부탁하나해도 될가요??
+
+ 다른게 아니라
+ 지금 급히 결제할곳 있는데
+인증서 비번 5회 오류라 이체가 안돼요
+가능하면 대신 내 이름으로 결제 하나만 도와줘요
+
+돈은 늦어도 오휴 4시전으로 보내줄게요
+
+네 540 만 먼저 보내주세요
+
+우리 박명철 1002 2536 24497
+
+제 이름으로 입금하시고 영수증 캡쳐 보내주세요",숙모 바뻐요?? 네 숙모 ^^ 숙모 부탁하나해도 될가요?? 다른게 아니라 지금 급히 결제할곳 있는데 인증서 비번 5회 오류라 이체가 안돼요 가능하면 대신 내 이름으로 결제 하나만 도와줘요 돈은 늦어도 오휴 4시전으로 보내줄게요 네 540 만 먼저 보내주세요 우리 박명철 1002 2536 24497 제 이름으로 입금하시고 영수증 캡쳐 보내주세요,money_transfer_request|payment_notification_impersonation,False,False,c75505ee963e4665,False,1,train
+KOR_phishing_data_raw.csv:464,KOR_phishing_data_raw.csv,464,1,phishing,phishing,payment_notification_impersonation,none,medium,전화통화안되시네요.앞전에신청해주신 자금 승인나셨습니다. 전화또는 카톡주세요 카톡sbiron,전화통화안되시네요.앞전에신청해주신 자금 승인나셨습니다. 전화또는 카톡주세요 카톡sbiron,payment_notification_impersonation,False,False,bc380c00b39ae6f9,False,2,validation
+KOR_phishing_data_raw.csv:494,KOR_phishing_data_raw.csv,494,1,phishing,phishing,payment_notification_impersonation,none,medium,"(광고)  안녕하세요. 봄 햇살처럼 늘 포근하고 행복이 넘치는 3월 되세요~!  《함께 성장하는 기업 [NH농협]이 만들어갑니다》  [내　용] 1. 연2.9% ~ 5.8% 작년보다 더 낮아진 금리(개인등급에 따라 차별적용) 2. 한도는 넉넉하게 최고 일억원까지 3. 당사이용고객아니어도 신규로 접수신청 OK 4. 진행시 별도 발생하는 수수료 無 기타발생비용 無 　 ※마이너스 계 좌발급은 상단신청후 따로 문의요망 ※기간 및 상환 방법: 원리금균등상환,원금만기일시상환,최장120개월 가능 ※진행절차 : 1차 가승인한도/금리 확인~2차 본심사 접수-최종승인-지점내방안내  [신청기간] 2020년 3월 25일 마감 ※ 신청자가 많으니 빠른신청 바랍니다  [신청방법] - 본 문자수신번호로 전화 하셔서 1번 누르시면 신청완료  **수신을 희망하지 않으실 경우에는 아래 번호로 전화주시면 등록해드리도록 하겠습니다.  무료거부 <PHONE>","(광고) 안녕하세요. 봄 햇살처럼 늘 포근하고 행복이 넘치는 3월 되세요~! 《함께 성장하는 기업 [nh농협]이 만들어갑니다》 [내 용] 1. 연2.9% ~ 5.8% 작년보다 더 낮아진 금리(개인등급에 따라 차별적용) 2. 한도는 넉넉하게 최고 일억원까지 3. 당사이용고객아니어도 신규로 접수신청 ok 4. 진행시 별도 발생하는 수수료 無 기타발생비용 無 ※마이너스 계 좌발급은 상단신청후 따로 문의요망 ※기간 및 상환 방법: 원리금균등상환,원금만기일시상환,최장120개월 가능 ※진행절차 : 1차 가승인한도/금리 확인~2차 본심사 접수-최종승인-지점내방안내 [신청기간] 2020년 3월 25일 마감 ※ 신청자가 많으니 빠른신청 바랍니다 [신청방법] - 본 문자수신번호로 전화 하셔서 1번 누르시면 신청완료 **수신을 희망하지 않으실 경우에는 아래 번호로 전화주시면 등록해드리도록 하겠습니다. 무료거부 <phone>",payment_notification_impersonation|spam_ad|urgent_language,False,False,41c73b424ee2e350,False,1,train
+KOR_phishing_data_raw.csv:495,KOR_phishing_data_raw.csv,495,1,phishing,phishing,payment_notification_impersonation,none,medium,"(광고)  안녕하세요. 봄 햇살처럼 늘 포근하고 행복이 넘치는 3월 되세요~! 3월 23일까지 접수가능한 특별상품 안내 드립니다.  『함께 성장하는 기업 [NH농협]이 만들어갑니다』  [내 용] 1. 연2.9% ~ 5.8% 작년보다 더 낮아진 금리 (개인등급에 따라 차별적용) 2. 한도는 넉넉하게 최고 일억원까지 3. 기존이용고객아니어도 신규로 접수신청 OK 4. 상품진행시 별도 발생하는 수수료 없음 기타발생비용 일체없음  ※마이너스계 좌발급은 상단신청후 따로 문의요망 ※기간 및 상환 방법: 원리금균등상환,원금만기일시상환,최장120개월 가능 ※진행절차 : 1차 가승인한도/금리 확인~2차 본심사 접수-최종승인-지점내방안내  [신청기간] 2020년 3월 25일 마감 ※ 신청자가 많으니 빠른신청 바랍니다  [신청방법] - 본 문자수신번호로 전화 하셔서 1번 누르시면 신청완료  **수신을 희망하지 않으실 경우에는 아래 번호로 전화주시면 등록해드리도록 하겠습니다.  무료거부 <PHONE>","(광고) 안녕하세요. 봄 햇살처럼 늘 포근하고 행복이 넘치는 3월 되세요~! 3월 23일까지 접수가능한 특별상품 안내 드립니다. 『함께 성장하는 기업 [nh농협]이 만들어갑니다』 [내 용] 1. 연2.9% ~ 5.8% 작년보다 더 낮아진 금리 (개인등급에 따라 차별적용) 2. 한도는 넉넉하게 최고 일억원까지 3. 기존이용고객아니어도 신규로 접수신청 ok 4. 상품진행시 별도 발생하는 수수료 없음 기타발생비용 일체없음 ※마이너스계 좌발급은 상단신청후 따로 문의요망 ※기간 및 상환 방법: 원리금균등상환,원금만기일시상환,최장120개월 가능 ※진행절차 : 1차 가승인한도/금리 확인~2차 본심사 접수-최종승인-지점내방안내 [신청기간] 2020년 3월 25일 마감 ※ 신청자가 많으니 빠른신청 바랍니다 [신청방법] - 본 문자수신번호로 전화 하셔서 1번 누르시면 신청완료 **수신을 희망하지 않으실 경우에는 아래 번호로 전화주시면 등록해드리도록 하겠습니다. 무료거부 <phone>",payment_notification_impersonation|spam_ad|urgent_language,False,False,7486cf9cd1046f12,False,1,train
+KOR_phishing_data_raw.csv:559,KOR_phishing_data_raw.csv,559,1,phishing,phishing,payment_notification_impersonation,none,medium,"(광고)제이앤파트너스 생활자금,긴급자금이 필요하신데 해결하실 방법이 없어서 고민중이시라구요? 그렇다면 저희 제이앤파트너스와 상담받아보세요. 중금리 월변상품으로 연체 유무와 상관없이 갚의실 의지만 있으시다면 빠르게 자금 내여드립니다. 서류 접수 이후 30분 이내에 가승인 결과 알려드리니 상담을 원하신다면 지금 바로 카카오톡 ID : kt7329 추가 후 문의 주시면 빠르고 친절한 상담 도와드리겠습니다. 본 문자 번호는 광고용 번호라 회신이 안되니 꼭 친구추가해주세요. 지금까지 제이앤파트너스 상담사 전용욱대리였습니다. 즐거운 하루 보내세요.  무료거부 <PHONE>","(광고)제이앤파트너스 생활자금,긴급자금이 필요하신데 해결하실 방법이 없어서 고민중이시라구요? 그렇다면 저희 제이앤파트너스와 상담받아보세요. 중금리 월변상품으로 연체 유무와 상관없이 갚의실 의지만 있으시다면 빠르게 자금 내여드립니다. 서류 접수 이후 30분 이내에 가승인 결과 알려드리니 상담을 원하신다면 지금 바로 카카오톡 id : kt7329 추가 후 문의 주시면 빠르고 친절한 상담 도와드리겠습니다. 본 문자 번호는 광고용 번호라 회신이 안되니 꼭 친구추가해주세요. 지금까지 제이앤파트너스 상담사 전용욱대리였습니다. 즐거운 하루 보내세요. 무료거부 <phone>",payment_notification_impersonation|spam_ad|urgent_language,False,False,9d33852246e52a6b,False,1,test
+lgaidataset.csv:42,lgaidataset.csv,42,2,unresolved,phishing,payment_notification_impersonation,none,medium,"(광고)
+
+[Web발신]
+
+안녕하세요.
+먼저 사전동의 없이 문자드려 죄송합니다.
+
+본사는 ??? 코리아이라는 해외직구 및
+구매대행 전문업체입니다.
+
+해외구매이기 때문에 해외송금 결제를 함
+에 있어 구매한도 초과로 인해 구매대행
+을 모집하고 있습니다. 해외송금 업무이
+며 신용상 문제가 없는 1직장인 2 주부 2
+사업자 3무직의 구매대행 업무직을 모집
+합니다.
+
+저희 해외지사 송금업무를 해주시면 구매
+금액의 1~2%의 커미션을 당일지급해드
+리고 있습니다. 하루 20~20분 투자로 하
+루수익 50만원 이상 보장해드립니다.
+
+관심있는 분께서는 카톡 ???추가후 외주
+사업팀 ???과장에게 문의 부탁드립니
+다. 카톡상담후 자세한 설명은 전화드리
+겠습니다.
+
+감사합니다.",(광고) [web발신] 안녕하세요. 먼저 사전동의 없이 문자드려 죄송합니다. 본사는 ?? 코리아이라는 해외직구 및 구매대행 전문업체입니다. 해외구매이기 때문에 해외송금 결제를 함 에 있어 구매한도 초과로 인해 구매대행 을 모집하고 있습니다. 해외송금 업무이 며 신용상 문제가 없는 1직장인 2 주부 2 사업자 3무직의 구매대행 업무직을 모집 합니다. 저희 해외지사 송금업무를 해주시면 구매 금액의 1~2%의 커미션을 당일지급해드 리고 있습니다. 하루 20~20분 투자로 하 루수익 50만원 이상 보장해드립니다. 관심있는 분께서는 카톡 ??추가후 외주 사업팀 ??과장에게 문의 부탁드립니 다. 카톡상담후 자세한 설명은 전화드리 겠습니다. 감사합니다.,loan_investment_lure|money_transfer_request|payment_notification_impersonation|spam_ad|urgent_language,False,False,0b7c19663af7a265,True,1,train
+lgaidataset.csv:6633,lgaidataset.csv,6633,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이영화님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","이영화님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,eb457e7a04793520,True,1,train
+lgaidataset.csv:6694,lgaidataset.csv,6694,2,unresolved,phishing,payment_notification_impersonation,none,medium,"전미*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","전미*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,2a24feaedfcee3f4,True,1,train
+lgaidataset.csv:6705,lgaidataset.csv,6705,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이대열님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","이대열님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,878a49f106f2be1e,True,1,train
+lgaidataset.csv:6838,lgaidataset.csv,6838,2,unresolved,phishing,payment_notification_impersonation,none,medium,『골드♣피쉬』▶신규 **만▶출금 **만☞주말 건승☞검증 완료*2*<URL>,『골드♣피쉬』▶신규 **만▶출금 **만☞주말 건승☞검증 완료*2*<url>,contains_url|payment_notification_impersonation,True,False,de7bbf60673e681f,True,3,validation
+lgaidataset.csv:6867,lgaidataset.csv,6867,2,unresolved,phishing,payment_notification_impersonation,none,medium,[투]『골드♣피쉬』▶신규 **만▶출금 **만☞주말 건승☞검증 완료*2*<URL>,[투]『골드♣피쉬』▶신규 **만▶출금 **만☞주말 건승☞검증 완료*2*<url>,contains_url|payment_notification_impersonation,True,False,fcb1eec6365fc3c2,True,1,train
+lgaidataset.csv:7019,lgaidataset.csv,7019,2,unresolved,phishing,payment_notification_impersonation,none,medium,보증 ▶ ①**%신규 **만 지급♥최대 **만 출금♥업계★[*위들] 모음[ 바로가기↓]moziⓟⓞ<URL>,보증 ▶ ①**%신규 **만 지급♥최대 **만 출금♥업계★[*위들] 모음[ 바로가기↓]moziⓟⓞ<url>,contains_url|payment_notification_impersonation,True,False,70ed81103041a5c6,True,2,test
+lgaidataset.csv:7123,lgaidataset.csv,7123,2,unresolved,phishing,payment_notification_impersonation,none,medium,매주 로또 구매할 맛 나네요 무료로 주시는데 당첨도 잘되고 무료로 주시는 분이에요<URL>,매주 로또 구매할 맛 나네요 무료로 주시는데 당첨도 잘되고 무료로 주시는 분이에요<url>,contains_url|payment_notification_impersonation|spam_ad,True,False,f8da714de452e6f9,True,2,train
+lgaidataset.csv:7299,lgaidataset.csv,7299,2,unresolved,phishing,payment_notification_impersonation,none,medium,골▼ ☞신규 **만♥드▼ ☞출금 **만♥피▼ **⑧<URL> No.* ☞CASIO,골▼ ☞신규 **만♥드▼ ☞출금 **만♥피▼ **⑧<url> no.* ☞casio,contains_url|payment_notification_impersonation,True,False,66b1f242945cbb78,True,2,train
+lgaidataset.csv:7354,lgaidataset.csv,7354,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정소*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","정소*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,935e88e40f2c7cad,True,1,train
+lgaidataset.csv:7370,lgaidataset.csv,7370,2,unresolved,phishing,payment_notification_impersonation,none,medium,"황명옥님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","황명옥님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,7c3a243eef9f970b,True,1,train
+lgaidataset.csv:7376,lgaidataset.csv,7376,2,unresolved,phishing,payment_notification_impersonation,none,medium,?콤프(최대지급)?제가보장합니다?*+*/**+*/**+*?승인전화x?추천:a****bkeoⓟ<URL>,?콤프(최대지급)?제가보장합니다?*+*/**+*/**+*?승인전화x?추천:a****bkeoⓟ<url>,contains_url|payment_notification_impersonation,True,False,83471458df7635d7,True,2,train
+lgaidataset.csv:7417,lgaidataset.csv,7417,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김지연님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","김지연님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,a9bf7038400aff73,True,1,train
+lgaidataset.csv:7528,lgaidataset.csv,7528,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김태미님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","김태미님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,0aa77dd4d6c2c46b,True,1,train
+lgaidataset.csv:7662,lgaidataset.csv,7662,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김아*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","김아*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,c4c1e3a258a55534,True,1,train
+lgaidataset.csv:7918,lgaidataset.csv,7918,2,unresolved,phishing,payment_notification_impersonation,none,medium,골♥신규 **만드♥출금 **만[새로운 시작!]피♥승률 최고쉬♥비교 불가***⑦<URL>,골♥신규 **만드♥출금 **만[새로운 시작!]피♥승률 최고쉬♥비교 불가***⑦<url>,contains_url|payment_notification_impersonation,True,False,56b2f6bd80579d40,True,2,test
+lgaidataset.csv:8022,lgaidataset.csv,8022,2,unresolved,phishing,payment_notification_impersonation,none,medium,"신선*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","신선*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,01112acb6831d0fd,True,1,train
+lgaidataset.csv:8045,lgaidataset.csv,8045,2,unresolved,phishing,payment_notification_impersonation,none,medium,"신선*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","신선*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,dc6860e64f103675,True,1,train
+lgaidataset.csv:8121,lgaidataset.csv,8121,2,unresolved,phishing,payment_notification_impersonation,none,medium,GOLD◆FISH●신규 **만●출금 **만●한방 기회●승부 정석*2⑧<URL>,gold◆fish●신규 **만●출금 **만●한방 기회●승부 정석*2⑧<url>,contains_url|payment_notification_impersonation,True,False,42eb15f1c514f014,True,2,train
+lgaidataset.csv:8382,lgaidataset.csv,8382,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정관*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","정관*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,9c54e447ecd4b0e6,True,1,train
+lgaidataset.csv:8387,lgaidataset.csv,8387,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이장현님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","이장현님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,d33a98813737d8ed,True,1,train
+lgaidataset.csv:8454,lgaidataset.csv,8454,2,unresolved,phishing,payment_notification_impersonation,none,medium,GOLD FISH**만 ♥️ 지급**만 ♥️ 출금업계 ♥️ 최고⑦3*<URL>,gold fish**만 ♥️ 지급**만 ♥️ 출금업계 ♥️ 최고⑦3*<url>,contains_url|payment_notification_impersonation,True,False,aebdc0646fc0050f,True,2,train
+lgaidataset.csv:8536,lgaidataset.csv,8536,2,unresolved,phishing,payment_notification_impersonation,none,medium,GOLD FISH**만 ♥️ 지급**만 ♥️ 출금업계 ♥️ 최고*⑨⑦<URL>,gold fish**만 ♥️ 지급**만 ♥️ 출금업계 ♥️ 최고*⑨⑦<url>,contains_url|payment_notification_impersonation,True,False,19025ad0d6b4ad71,True,2,train
+lgaidataset.csv:8595,lgaidataset.csv,8595,2,unresolved,phishing,payment_notification_impersonation,none,medium,♥골드 피쉬 온카♥신규 **만 증정♥최대 **만 출금♥보증 ▶ ①**%**⑤<URL>,♥골드 피쉬 온카♥신규 **만 증정♥최대 **만 출금♥보증 ▶ ①**%**⑤<url>,contains_url|payment_notification_impersonation,True,False,b622027b48c9e560,True,3,train
+lgaidataset.csv:8728,lgaidataset.csv,8728,2,unresolved,phishing,payment_notification_impersonation,none,medium,[okx]출금이 진행됩니다. 출금 링크를 확인하세요:::<URL>,[okx]출금이 진행됩니다. 출금 링크를 확인하세요:::<url>,contains_url|payment_notification_impersonation,True,False,3af65cc9017f348a,True,2,train
+lgaidataset.csv:9046,lgaidataset.csv,9046,2,unresolved,phishing,payment_notification_impersonation,none,medium,"박미선님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","박미선님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,e4db6a45f34f1aad,True,1,train
+lgaidataset.csv:9245,lgaidataset.csv,9245,2,unresolved,phishing,payment_notification_impersonation,none,medium,[okx]출금이 진행됩니다. 출금을 취소하려면 다음을 방문하십시오:<URL>,[okx]출금이 진행됩니다. 출금을 취소하려면 다음을 방문하십시오:<url>,contains_url|payment_notification_impersonation,True,False,d2d68613e0ec764f,True,2,train
+lgaidataset.csv:9310,lgaidataset.csv,9310,2,unresolved,phishing,payment_notification_impersonation,none,medium,"서민*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","서민*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,7c488b3af3cd969a,True,1,train
+lgaidataset.csv:9311,lgaidataset.csv,9311,2,unresolved,phishing,payment_notification_impersonation,none,medium,듀>[okx]출금이 진행됩니다. 출금을 취소하려면 다음을 방문하십시오:<URL>,듀>[okx]출금이 진행됩니다. 출금을 취소하려면 다음을 방문하십시오:<url>,contains_url|payment_notification_impersonation,True,False,f66eb9865a92fa6f,True,1,test
+lgaidataset.csv:9659,lgaidataset.csv,9659,2,unresolved,phishing,payment_notification_impersonation,none,medium,"조수연님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","조수연님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,658b651676300111,True,1,train
+lgaidataset.csv:9830,lgaidataset.csv,9830,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김미*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","김미*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,f633fca5f9c0bfbe,True,1,train
+lgaidataset.csv:9846,lgaidataset.csv,9846,2,unresolved,phishing,payment_notification_impersonation,none,medium,"FX바이너리옵션 전세계 *위 정식 거래소 **%입금보너스,KRW/카드/코인 입출금! 한글 주소: <URL>","fx바이너리옵션 전세계 *위 정식 거래소 **%입금보너스,krw/카드/코인 입출금! 한글 주소: <url>",contains_url|loan_investment_lure|money_transfer_request|payment_notification_impersonation,True,False,f987303f597e5fd2,True,1,validation
+lgaidataset.csv:9906,lgaidataset.csv,9906,2,unresolved,phishing,payment_notification_impersonation,none,medium,*+* *+* **+* **+*고객만족도 *위자본금***억bⓕ-<URL> tt**무쟤쟤햬외식승인전화X,*+* *+* **+* **+*고객만족도 *위자본금***억bⓕ-<url> tt**무쟤쟤햬외식승인전화x,contains_url|payment_notification_impersonation,True,False,8de411f9562a4a19,True,2,train
+lgaidataset.csv:10007,lgaidataset.csv,10007,2,unresolved,phishing,payment_notification_impersonation,none,medium,Polestar * 주문확정 및 결제를 진행해주세요. <URL>,polestar * 주문확정 및 결제를 진행해주세요. <url>,contains_url|payment_notification_impersonation,True,False,847b246f1e475d1d,True,1,train
+lgaidataset.csv:10492,lgaidataset.csv,10492,2,unresolved,phishing,payment_notification_impersonation,none,medium,골▼ ☞신규 **만♥드▼ ☞출금 **만♥피▼ 쉬▼ No.* ☞CASIO**<URL>,골▼ ☞신규 **만♥드▼ ☞출금 **만♥피▼ 쉬▼ no.* ☞casio**<url>,contains_url|payment_notification_impersonation,True,False,e197e676c457f958,True,1,train
+lgaidataset.csv:10731,lgaidataset.csv,10731,2,unresolved,phishing,payment_notification_impersonation,none,medium,"두성숙님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","두성숙님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,8300ba9aaf4c3ca2,True,1,test
+lgaidataset.csv:10907,lgaidataset.csv,10907,2,unresolved,phishing,payment_notification_impersonation,none,medium,[투]골♥신규 **만드♥출금 **만[새로운 시작!]피♥승률 최고쉬♥비교 불가***⑦<URL>,[투]골♥신규 **만드♥출금 **만[새로운 시작!]피♥승률 최고쉬♥비교 불가***⑦<url>,contains_url|payment_notification_impersonation,True,False,a00b87a2d71cc99f,True,1,train
+lgaidataset.csv:11078,lgaidataset.csv,11078,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김순*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","김순*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,3e75ce6d290a09f9,True,1,train
+lgaidataset.csv:11114,lgaidataset.csv,11114,2,unresolved,phishing,payment_notification_impersonation,none,medium,"임유리님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","임유리님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,18876780d8a21ee5,True,1,train
+lgaidataset.csv:11404,lgaidataset.csv,11404,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이희경님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","이희경님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,e78da17dc118eac3,True,1,train
+lgaidataset.csv:11563,lgaidataset.csv,11563,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이희*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","이희*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,d65e4960db480340,True,1,train
+lgaidataset.csv:11712,lgaidataset.csv,11712,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김강희님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","김강희님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,f40e48631784131c,True,1,train
+lgaidataset.csv:11722,lgaidataset.csv,11722,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이해경님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","이해경님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,d932e302b2de5380,True,1,test
+lgaidataset.csv:11896,lgaidataset.csv,11896,2,unresolved,phishing,payment_notification_impersonation,none,medium,"박은*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","박은*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,8e249bc99e82c591,True,1,train
+lgaidataset.csv:11923,lgaidataset.csv,11923,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김수*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","김수*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,6881f93070d5900c,True,1,train
+lgaidataset.csv:11940,lgaidataset.csv,11940,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이소*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<URL>)","이소*님 [이베이]승인번호 [******] 입력시***,***원 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,e0f2495c37e0c6cf,True,1,train
+lgaidataset.csv:12243,lgaidataset.csv,12243,2,unresolved,phishing,payment_notification_impersonation,none,medium,"님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,0fb59124a2355b53,True,1,train
+lgaidataset.csv:12276,lgaidataset.csv,12276,2,unresolved,phishing,payment_notification_impersonation,none,medium,"손미숙님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","손미숙님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,3754b7c76f12865f,True,1,train
+lgaidataset.csv:12288,lgaidataset.csv,12288,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김은옥님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","김은옥님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,2644cf3adddaa43a,True,1,train
+lgaidataset.csv:12939,lgaidataset.csv,12939,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김정*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","김정*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,bc5240d1a434f263,True,1,train
+lgaidataset.csv:12969,lgaidataset.csv,12969,2,unresolved,phishing,payment_notification_impersonation,none,medium,"변수*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","변수*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,cb1d959141cc2c29,True,1,train
+lgaidataset.csv:13026,lgaidataset.csv,13026,2,unresolved,phishing,payment_notification_impersonation,none,medium,"황정인님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","황정인님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,c150dabdc72d77b7,True,1,train
+lgaidataset.csv:13137,lgaidataset.csv,13137,2,unresolved,phishing,payment_notification_impersonation,none,medium,"고경은님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","고경은님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,75a0f9b6ae8cbfd0,True,1,train
+lgaidataset.csv:13682,lgaidataset.csv,13682,2,unresolved,phishing,payment_notification_impersonation,none,medium,"노지영님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","노지영님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,2338f77e11474436,True,1,train
+lgaidataset.csv:13784,lgaidataset.csv,13784,2,unresolved,phishing,payment_notification_impersonation,none,medium,"주보*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","주보*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,912daee461e4ac05,True,1,train
+lgaidataset.csv:13932,lgaidataset.csv,13932,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김부연님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)[FW]","김부연님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)[fw]",contains_url|payment_notification_impersonation,True,False,6cb7f8297ff50a0e,True,1,train
+lgaidataset.csv:14222,lgaidataset.csv,14222,2,unresolved,phishing,payment_notification_impersonation,none,medium,"조연지님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","조연지님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,0983962735be81ce,True,1,test
+lgaidataset.csv:14311,lgaidataset.csv,14311,2,unresolved,phishing,payment_notification_impersonation,none,medium,"신소*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","신소*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,361241d80b926982,True,1,train
+lgaidataset.csv:14328,lgaidataset.csv,14328,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김은숙님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","김은숙님 [이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,1d2b4b2ab99a1e2f,True,1,train
+lgaidataset.csv:14335,lgaidataset.csv,14335,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김은*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","김은*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,0c43fff1a1f0a351,True,1,train
+lgaidataset.csv:14381,lgaidataset.csv,14381,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이재*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","이재*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,9e16e6d872dda9d9,True,1,train
+lgaidataset.csv:14475,lgaidataset.csv,14475,2,unresolved,phishing,payment_notification_impersonation,none,medium,"박나영님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","박나영님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,3070568c0efa3817,True,1,test
+lgaidataset.csv:14530,lgaidataset.csv,14530,2,unresolved,phishing,payment_notification_impersonation,none,medium,"유영수님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","유영수님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,88f747d3f93c60a7,True,1,train
+lgaidataset.csv:14624,lgaidataset.csv,14624,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이홍자님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","이홍자님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,ce55050cc493ed40,True,1,train
+lgaidataset.csv:14959,lgaidataset.csv,14959,2,unresolved,phishing,payment_notification_impersonation,none,medium,"최경아님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","최경아님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,10c9c27f504104f4,True,1,train
+lgaidataset.csv:15051,lgaidataset.csv,15051,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이선진님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","이선진님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,b26115d7ad706bc0,True,1,train
+lgaidataset.csv:15063,lgaidataset.csv,15063,2,unresolved,phishing,payment_notification_impersonation,none,medium,"김도연님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","김도연님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,800bd211f5e79dbd,True,1,train
+lgaidataset.csv:15074,lgaidataset.csv,15074,2,unresolved,phishing,payment_notification_impersonation,none,medium,"고현순님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","고현순님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,3a7d76162a253caf,True,1,train
+lgaidataset.csv:15099,lgaidataset.csv,15099,2,unresolved,phishing,payment_notification_impersonation,none,medium,"우상희님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","우상희님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,362a2cc009316b3b,True,1,train
+lgaidataset.csv:15425,lgaidataset.csv,15425,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이미*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","이미*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,e2b513088e30400c,True,1,train
+lgaidataset.csv:15544,lgaidataset.csv,15544,2,unresolved,phishing,payment_notification_impersonation,none,medium,"양혜*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","양혜*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,ed069f4ab597f093,True,1,train
+lgaidataset.csv:15646,lgaidataset.csv,15646,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정향*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","정향*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,396e8bf1b7a1ed05,True,1,train
+lgaidataset.csv:15651,lgaidataset.csv,15651,2,unresolved,phishing,payment_notification_impersonation,none,medium,"노예*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","노예*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,6506fa7b1f7cd1c5,True,1,train
+lgaidataset.csv:15693,lgaidataset.csv,15693,2,unresolved,phishing,payment_notification_impersonation,none,medium,"이복수*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)[FW]","이복수*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)[fw]",contains_url|payment_notification_impersonation,True,False,e1cf1406c528292f,True,1,validation
+lgaidataset.csv:15697,lgaidataset.csv,15697,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정신*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","정신*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,edbcca8e136412f1,True,1,test
+lgaidataset.csv:16013,lgaidataset.csv,16013,2,unresolved,phishing,payment_notification_impersonation,none,medium,"오염*님 [이베이]승인번호:[******] 입력시 {***,USD} 결제됩니다.(<URL>)","오염*님 [이베이]승인번호:[******] 입력시 {***,usd} 결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,ae2502288262157c,True,1,train
+lgaidataset.csv:16150,lgaidataset.csv,16150,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정경화님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<URL>)","정경화님 [이베이]승인번호:[******] 입력시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,df17339cd32c16fc,True,1,train
+lgaidataset.csv:16227,lgaidataset.csv,16227,2,unresolved,phishing,payment_notification_impersonation,none,medium,"정은선님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<URL>)","정은선님[이베이]승인번호:[******] 입력 시{***,***원}결제됩니다.(<url>)",contains_url|payment_notification_impersonation,True,False,d7cb3666cd27a72b,True,1,train
+lgaidataset.csv:16286,lgaidataset.csv,16286,2,unresolved,phishing,payment_notification_impersonation,none,medium,tron 승인 채굴: 플랫폼은 *년 동안 운영됩니다. 주소: <URL>,tron 승인 채굴: 플랫폼은 *년 동안 운영됩니다. 주소: <url>,contains_url|payment_notification_impersonation,True,False,3bd0c3e81801a454,True,1,train
+SMSSmishCollection.txt:34,SMSSmishCollection.txt,34,smish,phishing,phishing,payment_notification_impersonation,none,medium,Thanks for your subscription to Ringtone UK your mobile will be charged £5/month Please confirm by replying YES or NO. If you reply NO you will not be charged,thanks for your subscription to ringtone uk your mobile will be charged £5/month please confirm by replying yes or no. if you reply no you will not be charged,payment_notification_impersonation,False,False,af282261d64ac350,False,1,train
+SMSSmishCollection.txt:264,SMSSmishCollection.txt,264,smish,phishing,phishing,payment_notification_impersonation,none,medium,Hey I am really horny want to chat or see me naked text hot to 69698 text charged at 150pm to unsubscribe text stop 69698,hey i am really horny want to chat or see me naked text hot to 69698 text charged at 150pm to unsubscribe text stop 69698,payment_notification_impersonation,False,False,8a34d7d0bcde994a,False,1,train
+SMSSmishCollection.txt:333,SMSSmishCollection.txt,333,smish,phishing,phishing,payment_notification_impersonation,none,medium,Call Germany for only 1 pence per minute! Call from a fixed line via access number 0844 861 85 85. No prepayment. Direct access!,call germany for only 1 pence per minute! call from a fixed line via access number 0844 861 85 85. no prepayment. direct access!,payment_notification_impersonation,False,False,2bd848d1ea1e1adf,False,1,train
+SMSSmishCollection.txt:375,SMSSmishCollection.txt,375,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your Ringtone Order, Reference T91. You will be charged GBP 4 per week. You can unsubscribe at anytime by calling customer services on <PHONE>","thanks for your ringtone order, reference t91. you will be charged gbp 4 per week. you can unsubscribe at anytime by calling customer services on <phone>",payment_notification_impersonation,False,False,f8582772ca3a0ffd,False,1,train
+SMSSmishCollection.txt:1778,SMSSmishCollection.txt,1778,smish,phishing,phishing,payment_notification_impersonation,none,medium,Buy Space Invaders 4 a chance 2 win orig Arcade Game console. Press 0 for Games Arcade (std WAP charge) See <URL> 4 Terms + settings. No purchase,buy space invaders 4 a chance 2 win orig arcade game console. press 0 for games arcade (std wap charge) see <url> 4 terms + settings. no purchase,contains_url|payment_notification_impersonation,True,False,14dc0e3b63cb0ca3,False,2,validation
+SMSSmishCollection.txt:2224,SMSSmishCollection.txt,2224,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your ringtone order, ref number K718. Your mobile will be charged £4.50. Should your tone not arrive please call customer services on <PHONE>","thanks for your ringtone order, ref number k718. your mobile will be charged £4.50. should your tone not arrive please call customer services on <phone>",payment_notification_impersonation,False,False,72257b2fcad395a8,False,1,train
+SMSSmishCollection.txt:2250,SMSSmishCollection.txt,2250,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your ringtone order, ref number R836. Your mobile will be charged £4.50. Should your tone not arrive please call customer services on <PHONE>","thanks for your ringtone order, ref number r836. your mobile will be charged £4.50. should your tone not arrive please call customer services on <phone>",payment_notification_impersonation,False,False,371d241931cb3a55,False,1,validation
+SMSSmishCollection.txt:3132,SMSSmishCollection.txt,3132,smish,phishing,phishing,payment_notification_impersonation,none,medium,"LookAtMe!: Thanks for your purchase of a video clip from LookAtMe!, you've been charged 35p. Think you can do better? Why not send a video in a MMSto 32323.","lookatme!: thanks for your purchase of a video clip from lookatme!, you've been charged 35p. think you can do better? why not send a video in a mmsto 32323.",payment_notification_impersonation,False,False,31e3cfd6f016c31f,False,1,train
+SMSSmishCollection.txt:3222,SMSSmishCollection.txt,3222,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your ringtone order, reference number X29. Your mobile will be charged 4.50. Should your tone not arrive please call customer services <PHONE>","thanks for your ringtone order, reference number x29. your mobile will be charged 4.50. should your tone not arrive please call customer services <phone>",payment_notification_impersonation,False,False,ccb3c3f11f9a43fe,False,1,train
+SMSSmishCollection.txt:3720,SMSSmishCollection.txt,3720,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your ringtone order, reference number X49. Your mobile will be charged 4.50. Should your tone not arrive please call customer services <PHONE>. From: [colour=red]text[/colour]TXTstar","thanks for your ringtone order, reference number x49. your mobile will be charged 4.50. should your tone not arrive please call customer services <phone>. from: [colour=red]text[/colour]txtstar",payment_notification_impersonation,False,False,eb697f873ebdc799,False,1,train
+SMSSmishCollection.txt:4048,SMSSmishCollection.txt,4048,smish,phishing,phishing,payment_notification_impersonation,none,medium,"Thanks for your ringtone order, reference number <URL> mobile will be charged 4.50. Should your tone not arrive please call customer services <PHONE>","thanks for your ringtone order, reference number <url> mobile will be charged 4.50. should your tone not arrive please call customer services <phone>",contains_url|payment_notification_impersonation,True,False,5e08bfaf2edf483e,False,1,train
+SMSSmishCollection.txt:4376,SMSSmishCollection.txt,4376,smish,phishing,phishing,payment_notification_impersonation,none,medium,Ur TONEXS subscription has been renewed and you have been charged £4.50. You can choose 10 more polys this month. <URL> *BILLING MSG*,ur tonexs subscription has been renewed and you have been charged £4.50. you can choose 10 more polys this month. <url> *billing msg*,contains_url|payment_notification_impersonation,True,False,59fb84e84479581e,False,1,train
+SMSSmishCollection.txt:5202,SMSSmishCollection.txt,5202,smish,phishing,phishing,payment_notification_impersonation,none,medium,Call Germany for only 1 pence per minute! Call from a fixed line via access number 0844 861 85 85. No prepayment. Direct access! <URL>,call germany for only 1 pence per minute! call from a fixed line via access number 0844 861 85 85. no prepayment. direct access! <url>,contains_url|payment_notification_impersonation|spam_ad,True,False,02831b91d7256466,False,1,test
+SMSSmishCollection.txt:5344,SMSSmishCollection.txt,5344,smish,phishing,phishing,payment_notification_impersonation,none,medium,"u r subscribed 2 TEXTCOMP 250 wkly comp. 1st wk?s free question follows, subsequent wks charged@150p/msg.2 unsubscribe txt STOP 2 84128,custcare <PHONE>","u r subscribed 2 textcomp 250 wkly comp. 1st wk?s free question follows, subsequent wks charged@150p/msg.2 unsubscribe txt stop 2 84128,custcare <phone>",payment_notification_impersonation,False,False,18b52cb971fce63c,False,1,train

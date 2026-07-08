@@ -1,0 +1,39 @@
+﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,known_bad_url_match,group_hash,needs_review,duplicate_count,split
+KOR_phishing_data_raw.csv:26,KOR_phishing_data_raw.csv,26,1,phishing,phishing,gift_card_scam,none,high,"응 나 뭐하나 부탁해도 돼?
+
+지금 편의점가서 구글기프트카드
+20만권 4장 사줄수있어?
+
+수수료 벌려고 그래",응 나 뭐하나 부탁해도 돼? 지금 편의점가서 구글기프트카드 20만권 4장 사줄수있어? 수수료 벌려고 그래,gift_card_request,False,False,df307f8b33598c19,False,1,train
+lgaidataset.csv:26,lgaidataset.csv,26,2,unresolved,phishing,gift_card_scam,none,high,"응 나 뭐하나 부탁해도 돼?
+
+지금 편의점가서 구글기프트카드
+20만권 3장 사줄수있어?
+
+수수료 벌려고 그래",응 나 뭐하나 부탁해도 돼? 지금 편의점가서 구글기프트카드 20만권 3장 사줄수있어? 수수료 벌려고 그래,gift_card_request,False,False,a2fde497e0fcea9c,True,1,train
+lgaidataset.csv:6583,lgaidataset.csv,6583,2,unresolved,phishing,gift_card_scam,none,high,골in뱃 가 입 선 물☞스벅커피//상품권 ☞*~*만POINT☞롤***% mbc***   톡 kbs**    텔,골in뱃 가 입 선 물☞스벅커피//상품권 ☞*~*만point☞롤***% mbc*** 톡 kbs** 텔,gift_card_request,False,False,e6bd588904a66780,True,1,train
+lgaidataset.csv:7093,lgaidataset.csv,7093,2,unresolved,phishing,gift_card_scam,none,high,"기프티콘 증정(치킨,상품권)첫**%+올인**%*+* **+* **+* **+*코드번호:****rhoⓩ<URL>","기프티콘 증정(치킨,상품권)첫**%+올인**%*+* **+* **+* **+*코드번호:****rhoⓩ<url>",contains_url|gift_card_request,True,False,3808f6ab622ce819,True,1,train
+lgaidataset.csv:7350,lgaidataset.csv,7350,2,unresolved,phishing,gift_card_scam,none,high,"첫**% 콤프*% 회생**%*+* **+* **+* **+*신입**이상=치킨,상품권기입:****plvnⓣyⓗa.com","첫**% 콤프*% 회생**%*+* **+* **+* **+*신입**이상=치킨,상품권기입:****plvnⓣyⓗa.com",gift_card_request,False,False,069e470551bafa98,True,2,train
+lgaidataset.csv:7446,lgaidataset.csv,7446,2,unresolved,phishing,gift_card_scam,none,high,전화드린블루실장 입니다이사비 지원맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서톡ca**,전화드린블루실장 입니다이사비 지원맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서톡ca**,gift_card_request,False,False,e886a91a5a7e5956,True,2,train
+lgaidataset.csv:7779,lgaidataset.csv,7779,2,unresolved,phishing,gift_card_scam,none,high,#해외GOALIN BET##가입선물#스타벅스#버거세트#*만/상품권/피자/치킨카mt**** mt****텔,#해외goalin bet##가입선물#스타벅스#버거세트#*만/상품권/피자/치킨카mt**** mt****텔,gift_card_request,False,False,7e82be08a7e4f9c8,True,1,train
+lgaidataset.csv:8193,lgaidataset.csv,8193,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권챙겨가세요카톡 JK***선톡필수,리뉴얼이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권챙겨가세요카톡 jk***선톡필수,gift_card_request|spam_ad,False,False,a05daa20d58c1e57,True,1,train
+lgaidataset.csv:8808,lgaidataset.csv,8808,2,unresolved,phishing,gift_card_scam,none,high,이벤트깁티좀제발 챙겨가세여;맥도 불벅셋스벅커피편의점상품권선택하셔서톡:hobak***연락주세요,이벤트깁티좀제발 챙겨가세여;맥도 불벅셋스벅커피편의점상품권선택하셔서톡:hobak***연락주세요,gift_card_request|spam_ad,False,False,ae5cf08d05465dac,True,2,test
+lgaidataset.csv:9420,lgaidataset.csv,9420,2,unresolved,phishing,gift_card_scam,none,high,"해외 검증모든 규제x 블뤡ok오만 첫 **+치퀸/*만상품권카,톌▶️QR삼구구","해외 검증모든 규제x 블뤡ok오만 첫 **+치퀸/*만상품권카,톌▶️qr삼구구",gift_card_request,False,False,d216758d7b3f3125,True,1,train
+lgaidataset.csv:9485,lgaidataset.csv,9485,2,unresolved,phishing,gift_card_scam,none,high,#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권카톡mt**** 텔레mt****,#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권카톡mt**** 텔레mt****,gift_card_request,False,False,e560080ff97c64bf,True,1,train
+lgaidataset.csv:9784,lgaidataset.csv,9784,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다맥도 불벅셋스벅커피편의점상품권선택하셔서톡:hobak***연락주세요,리뉴얼이벤트당첨되셨습니다맥도 불벅셋스벅커피편의점상품권선택하셔서톡:hobak***연락주세요,gift_card_request|spam_ad,False,False,8fc147137740c56f,True,2,train
+lgaidataset.csv:9900,lgaidataset.csv,9900,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨선물 아직 안받으신분맥도 불벅셋스벅커피편의점상품권톡:hobak***연락주세요,리뉴얼이벤트당첨선물 아직 안받으신분맥도 불벅셋스벅커피편의점상품권톡:hobak***연락주세요,gift_card_request|spam_ad,False,False,55163f55b3f599ce,True,1,train
+lgaidataset.csv:10717,lgaidataset.csv,10717,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다 맥도 불벅셋스벅커피편의점상품권선택하셔서 톡:hobak*** 연락주세요,리뉴얼이벤트당첨되셨습니다 맥도 불벅셋스벅커피편의점상품권선택하셔서 톡:hobak*** 연락주세요,gift_card_request|spam_ad,False,False,4e13e0c21e880073,True,1,train
+lgaidataset.csv:11059,lgaidataset.csv,11059,2,unresolved,phishing,gift_card_scam,none,high,cure-vip.컴신규감사 ●치킨피자상품권 ●단폴/롤***/매충 ●출첵/꼼프/페백카bb****뛜@bts****,cure-vip.컴신규감사 ●치킨피자상품권 ●단폴/롤***/매충 ●출첵/꼼프/페백카bb****뛜@bts****,gift_card_request,False,False,79a8a2e0604d50ec,True,1,train
+lgaidataset.csv:11703,lgaidataset.csv,11703,2,unresolved,phishing,gift_card_scam,none,high,전화드렸던백두산실장리뉴얼이벤트가입만해도햄버거세트편의점상품권둘 다 챙겨드려요카톡 ****BB,전화드렸던백두산실장리뉴얼이벤트가입만해도햄버거세트편의점상품권둘 다 챙겨드려요카톡 ****bb,gift_card_request|spam_ad,False,False,c6ac504963e1dc3d,True,1,train
+lgaidataset.csv:11818,lgaidataset.csv,11818,2,unresolved,phishing,gift_card_scam,none,high,#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권톡mt**** 텔mt****,#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권톡mt**** 텔mt****,gift_card_request,False,False,f2b8b5f755c0c8f5,True,1,train
+lgaidataset.csv:12076,lgaidataset.csv,12076,2,unresolved,phishing,gift_card_scam,none,high,이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서카톡 ca**연락주세요,이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서카톡 ca**연락주세요,gift_card_request|spam_ad,False,False,582c3a4f72a2ebe3,True,1,train
+lgaidataset.csv:12122,lgaidataset.csv,12122,2,unresolved,phishing,gift_card_scam,none,high,#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권카톡mt**** 텔레mt****[M*],#가입선물#버거세트#스타벅스#*만/치킨/피자/상품권카톡mt**** 텔레mt****[m*],gift_card_request,False,False,d83576b62d826baa,True,1,train
+lgaidataset.csv:12175,lgaidataset.csv,12175,2,unresolved,phishing,gift_card_scam,none,high,상품권 매입전문 업계 최저 수수료**% 매입 *분내 즉시입금 <URL> :  huya.,상품권 매입전문 업계 최저 수수료**% 매입 *분내 즉시입금 <url> : huya.,contains_url|gift_card_request|money_transfer_request|urgent_language,True,False,3d9a310a09a2b404,True,1,train
+lgaidataset.csv:12869,lgaidataset.csv,12869,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서카톡 PSY***[FW],리뉴얼이벤트당첨되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서카톡 psy***[fw],gift_card_request|spam_ad,False,False,719423bcb4fb9144,True,1,train
+lgaidataset.csv:13482,lgaidataset.csv,13482,2,unresolved,phishing,gift_card_scam,none,high,심심할때 놀다가세요~신규가입 *만원지급현금교환및상품권발송기회도 모르면 지나가요~↓jk⑧**ⓟd.com,심심할때 놀다가세요~신규가입 *만원지급현금교환및상품권발송기회도 모르면 지나가요~↓jk⑧**ⓟd.com,gift_card_request|money_transfer_request,False,False,988a2ffb41f64d04,True,1,test
+lgaidataset.csv:13630,lgaidataset.csv,13630,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이볜트당쳠되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서캬툑 QW***톌렛 podo**,리뉴얼이볜트당쳠되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서캬툑 qw***톌렛 podo**,gift_card_request,False,False,12a50f79c0c4f949,True,1,train
+lgaidataset.csv:13699,lgaidataset.csv,13699,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서카톡 PSY***,리뉴얼이벤트당첨되셨습니다맥도날햄벅스벅커피편의점상품권하나 선택하셔서카톡 psy***,gift_card_request|spam_ad,False,False,3fb0186ff78b948a,True,1,train
+lgaidataset.csv:15096,lgaidataset.csv,15096,2,unresolved,phishing,gift_card_scam,none,high,Goal-In BET가입선물@맥날/커피/상품권@+* 만쿱fc**** 톡kt**** 텔,goal-in bet가입선물@맥날/커피/상품권@+* 만쿱fc**** 톡kt**** 텔,gift_card_request,False,False,811e3119d670e07a,True,1,train
+lgaidataset.csv:15285,lgaidataset.csv,15285,2,unresolved,phishing,gift_card_scam,none,high,#가입선물#스타벅스#버거세트#*만/상품권/피자/치킨카mt**** mt****텔,#가입선물#스타벅스#버거세트#*만/상품권/피자/치킨카mt**** mt****텔,gift_card_request,False,False,26ee8269d0b20f5b,True,1,train
+lgaidataset.csv:15299,lgaidataset.csv,15299,2,unresolved,phishing,gift_card_scam,none,high,리뉴얼이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서카톡 OP****연락주세요,리뉴얼이벤트당첨되셨습니다맥도날드햄버거스타벅스커피편의점상품권하나 선택하셔서카톡 op****연락주세요,gift_card_request|spam_ad,False,False,8f78d9dc3b7ab313,True,1,train
+lgaidataset.csv:15700,lgaidataset.csv,15700,2,unresolved,phishing,gift_card_scam,none,high,식사비선지급맥날/커피/상품권+*만과 치킨한마리지금 친추해주세요sk**** 까톡sk**** 텔레,식사비선지급맥날/커피/상품권+*만과 치킨한마리지금 친추해주세요sk**** 까톡sk**** 텔레,gift_card_request,False,False,2538b878286ea9e0,True,1,train
