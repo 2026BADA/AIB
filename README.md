@@ -14,6 +14,7 @@ python scripts/prepare_clean_dataset.py
 python scripts/finalize_preprocessing.py
 python scripts/review_needs_review_samples.py
 python scripts/build_final_dataset.py
+python scripts/audit_final_dataset.py
 ```
 
 주요 파일:
@@ -27,6 +28,7 @@ python scripts/build_final_dataset.py
 - `final_dataset/excluded_from_training.csv`: SMS 도메인과 거리가 있어 학습에서 제외한 행
 - `final_dataset/DATASET_CARD.md`: 최종 데이터셋 설명서
 - `final_dataset/manifest.json`: 최종 파일 해시와 검증 결과
+- `final_dataset/reports/comprehensive_audit.md`: 전체 데이터셋 교차 검증 결과
 - `prepared_dataset/clean_messages_dedup.csv`: 중복 제거된 중간 정리본
 - `prepared_dataset/review_required.csv`: 사람이 검수해야 하는 행
 - `prepared_dataset/needs_review_sample_review.csv`: `needs_review=True` 표본 검수 결과

@@ -564,6 +564,7 @@ def write_reports(
         "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
         "- `by_category/*.csv`: 최종 라벨/유형별 CSV",
         "- `reports/final_validation.md`: 검증 결과와 적용 정책",
+        "- `reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과",
         "",
         "## Label Policy",
         "",

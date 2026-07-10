@@ -1,0 +1,42 @@
+# Comprehensive Dataset Audit
+
+- passed: `True`
+- audited_at: `2026-07-10T08:22:13.498851+00:00`
+
+## Counts
+- prepared_rows: 55820
+- final_all_rows: 55820
+- training_ready_rows: 50567
+- manual_review_rows: 5149
+- excluded_rows: 104
+- phishing_rows: 2270
+- non_phishing_rows: 48297
+- rows_with_url: 1194
+- rows_with_phone: 1674
+- split_group_overlap: 0
+
+## Checks
+- prepared_validation_passed: `True`
+- final_validation_passed: `True`
+- prepared_manifest_integrity: `True`
+- final_manifest_integrity_before_audit: `True`
+- prepared_id_unique: `True`
+- final_all_id_unique: `True`
+- train_ready_id_unique: `True`
+- prepared_group_hash_unique: `True`
+- final_group_hash_unique: `True`
+- partition_disjoint: `True`
+- partition_complete: `True`
+- split_group_overlap_zero: `True`
+- label_type_consistent: `True`
+- contact_features_consistent: `True`
+- normal_message_sensitive_content_absent: `True`
+- raw_email_absent: `True`
+- raw_phone_absent: `True`
+- raw_url_prefix_absent: `True`
+- prepared_sft_consistent: `True`
+- final_sft_consistent: `True`
+- category_files_consistent: `True`
+
+## Failures
+- none

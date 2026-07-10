@@ -1,6 +1,6 @@
 {
   "name": "aib-final-fine-tuning-dataset",
-  "generated_at": "2026-07-10T08:12:56.234067+00:00",
+  "generated_at": "2026-07-10T08:21:38.660178+00:00",
   "generator": "scripts/build_final_dataset.py",
   "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
   "validation_passed": true,
@@ -114,8 +114,8 @@
     },
     {
       "path": "DATASET_CARD.md",
-      "bytes": 2170,
-      "sha256": "68ed685cf5cd65f5dea29d649150b9b756a0157d2b1ec8fb737daa073b23126a"
+      "bytes": 2246,
+      "sha256": "7ab475b8f446ad98125f99d10a66c1d2973deb420c93a143357ad7223215e0ef"
     },
     {
       "path": "excluded_from_training.csv",
@@ -136,6 +136,16 @@
       "path": "manual_review_required.csv",
       "bytes": 3028245,
       "sha256": "5ff98d051fd6fac3837a0627331feaf8d66dfe64d88a8d5b2a7dce4f3cb86799"
+    },
+    {
+      "path": "reports/comprehensive_audit.json",
+      "bytes": 2162,
+      "sha256": "7331f79a69ac9ed1ee77249a88706d5978b4788c58add8b881f0b8246f84b6c7"
+    },
+    {
+      "path": "reports/comprehensive_audit.md",
+      "bytes": 1144,
+      "sha256": "04e9f7ee7b3336bf21739a5d882a36c64ea384d0866b0c9658fb96a1211428e3"
     },
     {
       "path": "reports/final_validation.json",
@@ -202,5 +212,7 @@
       "bytes": 3006543,
       "sha256": "4ac9adf87ed6a7b4ecfd1cdacc012082a0cf3d46492ac462acfa63b8c854e714"
     }
-  ]
+  ],
+  "comprehensive_audit_passed": true,
+  "audited_at": "2026-07-10T08:22:13.498851+00:00"
 }
