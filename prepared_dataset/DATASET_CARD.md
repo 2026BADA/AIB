@@ -47,6 +47,8 @@
 | `risk_level` | `low`, `medium`, `high` |
 | `masked_text` | 개인정보/URL을 플레이스홀더로 치환한 텍스트 |
 | `evidence_tags` | 규칙 기반 위험 신호 태그 |
+| `has_url`, `url_count` | URL 원문은 마스킹하고 존재 여부와 개수만 보존 |
+| `has_phone`, `phone_count` | 전화번호 원문은 마스킹하고 존재 여부와 개수만 보존 |
 | `group_hash` | 중복 제거와 split 누수 방지를 위한 해시 |
 | `needs_review` | 사람이 확인해야 하는 약지도 행 여부 |
 
@@ -57,6 +59,7 @@
 - duplicate_group_hash_rows: 0
 - remaining email/phone/url prefixes: 0/0/0
 - jsonl_errors: {'train': 0, 'validation': 0, 'test': 0}
+- URL/phone feature mismatch rows: 0/0
 
 ## Caveats
 
@@ -64,4 +67,5 @@
 - 피싱 유형은 규칙 기반 약지도 결과이며 최종 정답 라벨이 아닙니다.
 - 학습 전 `review_required.csv`에서 최소 표본 검수를 권장합니다.
 - 악성 URL에는 네트워크 요청을 보내지 않고 문자열 룩업만 수행했습니다.
+- URL과 전화번호가 포함된 메시지는 삭제하지 않고 원문 값만 플레이스홀더로 치환합니다.
 - 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 제외했습니다.

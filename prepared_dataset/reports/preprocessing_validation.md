@@ -12,6 +12,10 @@
 - email_like_remaining: 0
 - phone_like_remaining: 0
 - url_prefix_remaining: 0
+- url_feature_mismatch_rows: 0
+- phone_feature_mismatch_rows: 0
+- rows_with_url: 2265
+- rows_with_phone: 1689
 
 ## Label Counts
 - non_phishing: 53677

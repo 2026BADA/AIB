@@ -394,6 +394,10 @@ def make_row(
     known_bad_domains: set[str],
 ) -> dict[str, object]:
     text = clean_message_text(text)
+    urls = extract_urls(text)
+    url_count = len(urls)
+    text_without_urls = URL_RE.sub("<URL>", text)
+    phone_count = len(PHONE_RE.findall(text_without_urls))
     tags = tags_for_text(text, known_bad_urls, known_bad_domains)
     label, source_supervision, needs_review = infer_label(source_file, source_label, tags)
     masked = mask_text(text, known_bad_urls, known_bad_domains)
@@ -412,7 +416,10 @@ def make_row(
         "masked_text": masked,
         "normalized_text": normalize_text(masked),
         "evidence_tags": "|".join(tags),
-        "has_url": "contains_url" in tags,
+        "has_url": url_count > 0,
+        "url_count": url_count,
+        "has_phone": phone_count > 0,
+        "phone_count": phone_count,
         "known_bad_url_match": "known_bad_url" in tags,
         "group_hash": group_hash(masked),
         "needs_review": needs_review,
@@ -501,6 +508,11 @@ def sft_record(row: dict[str, object]) -> dict[str, object]:
         "label": label,
         "phishing_type": phishing_type,
         "non_phishing_type": row["non_phishing_type"],
+        "has_url": row["has_url"],
+        "url_count": row["url_count"],
+        "has_phone": row["has_phone"],
+        "phone_count": row["phone_count"],
+        "known_bad_url_match": row["known_bad_url_match"],
     }
 
 

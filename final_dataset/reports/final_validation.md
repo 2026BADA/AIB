@@ -18,6 +18,7 @@
 - low_confidence_included_count: 0
 - source_label_1_included_count: 0
 - known_bad_url_non_phishing_included_count: 0
+- contact_feature_error_count: 0
 - normal_message_sensitive_content_included_count: 0
 
 ## Training Status
@@ -46,4 +47,5 @@
 - `source_label=2`는 혼합 의심 라벨로 보고 세부 규칙이 확정한 행만 포함
 - `source_label=3`은 URL 유도 배송 사칭과 정상 배송 알림을 분리
 - known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외
+- URL과 전화번호 메시지는 보존하고 원문 값만 마스킹하며 존재 여부와 개수를 유지
 - 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제

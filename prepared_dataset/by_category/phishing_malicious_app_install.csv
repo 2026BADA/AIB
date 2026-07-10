@@ -1,9 +1,9 @@
-﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,known_bad_url_match,group_hash,needs_review,duplicate_count,split
+﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,url_count,has_phone,phone_count,known_bad_url_match,group_hash,needs_review,duplicate_count,split
 KOR_phishing_data_raw.csv:280,KOR_phishing_data_raw.csv,280,1,phishing,phishing,malicious_app_install,none,high,"[국외발신]
 귀하에 google 계정이 해외에서
 로그인 감지되었습니다.
 원격 차단 요청하기
-<URL>",[국외발신] 귀하에 google 계정이 해외에서 로그인 감지되었습니다. 원격 차단 요청하기 <url>,contains_url|credential_request|remote_access_app_request,True,False,81d3142d7a737db2,False,2,train
+<URL>",[국외발신] 귀하에 google 계정이 해외에서 로그인 감지되었습니다. 원격 차단 요청하기 <url>,contains_url|credential_request|remote_access_app_request,True,1,False,0,False,81d3142d7a737db2,False,2,train
 KOR_phishing_data_raw.csv:299,KOR_phishing_data_raw.csv,299,1,phishing,phishing,malicious_app_install,none,high,"내 TeamViewer ID
 <URL>
 <URL>
@@ -15,7 +15,7 @@ KOR_phishing_data_raw.csv:299,KOR_phishing_data_raw.csv,299,1,phishing,phishing,
 <ACCOUNT>을(를) 입력할
 수 있습니다.
 
-10자리야",내 teamviewer id <url> <url> 4460051 을 열어 기기에 10연결하십시오.또는 https:/ /<url> 방문해 teamviewer id <account>을(를) 입력할 수 있습니다. 10자리야,contains_url|remote_access_app_request,True,False,fd29bd4ef5581ff9,False,1,train
+10자리야",내 teamviewer id <url> <url> 4460051 을 열어 기기에 10연결하십시오.또는 https:/ /<url> 방문해 teamviewer id <account>을(를) 입력할 수 있습니다. 10자리야,contains_url|remote_access_app_request,True,3,False,0,False,fd29bd4ef5581ff9,False,1,train
 lgaidataset.csv:299,lgaidataset.csv,299,2,unresolved,phishing,malicious_app_install,none,high,"내 TeamViewer ID
 <URL>
 <URL>
@@ -27,4 +27,4 @@ lgaidataset.csv:299,lgaidataset.csv,299,2,unresolved,phishing,malicious_app_inst
 <ACCOUNT>을(를) 입력할
 수 있습니다.
 
-10자리야",내 teamviewer id <url> <url> 3360051 을 열어 기기에 10연결하십시오.또는 https:/ /<url> 방문해 teamviewer id <account>을(를) 입력할 수 있습니다. 10자리야,contains_url|remote_access_app_request,True,False,7ae2e960a478b666,True,1,train
+10자리야",내 teamviewer id <url> <url> 3360051 을 열어 기기에 10연결하십시오.또는 https:/ /<url> 방문해 teamviewer id <account>을(를) 입력할 수 있습니다. 10자리야,contains_url|remote_access_app_request,True,3,False,0,False,7ae2e960a478b666,True,1,train

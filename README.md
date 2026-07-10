@@ -32,6 +32,9 @@ python scripts/build_final_dataset.py
 - `prepared_dataset/needs_review_sample_review.csv`: `needs_review=True` 표본 검수 결과
 
 최종 학습셋은 개인정보와 URL을 마스킹한 `masked_text` 중심으로 사용한다.
+URL이나 전화번호가 포함된 메시지는 삭제하지 않는다. 실제 값만 `<URL>`,
+`<KNOWN_BAD_URL>`, `<PHONE>`으로 치환하고 `has_url`, `url_count`,
+`has_phone`, `phone_count`, `known_bad_url_match` 특징을 보존한다.
 표본 검수에서 확인된 혼합 라벨은 피싱 세부 유형, 광고성 스팸, 정상 알림,
 수동 검토 대상으로 분리했으며, 낮은 신뢰도 행은 첫 학습용 SFT에서 제외했다.
 중복 메시지는 `group_hash` 기준으로 제거한다.

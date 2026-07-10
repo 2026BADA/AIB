@@ -1,10 +1,10 @@
-﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,known_bad_url_match,group_hash,duplicate_count,split,training_status,review_status,review_confidence,review_decision,review_reason,training_exclusion_reason,original_label,original_type,original_needs_review
+﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,url_count,has_phone,phone_count,known_bad_url_match,group_hash,duplicate_count,split,training_status,review_status,review_confidence,review_decision,review_reason,training_exclusion_reason,original_label,original_type,original_needs_review
 KOR_phishing_data_raw.csv:26,KOR_phishing_data_raw.csv,26,1,phishing,phishing,gift_card_scam,none,high,"응 나 뭐하나 부탁해도 돼?
 
 지금 편의점가서 구글기프트카드
 20만권 4장 사줄수있어?
 
-수수료 벌려고 그래",응 나 뭐하나 부탁해도 돼? 지금 편의점가서 구글기프트카드 20만권 4장 사줄수있어? 수수료 벌려고 그래,gift_card_request,False,False,df307f8b33598c19,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,gift_card_scam,False
+수수료 벌려고 그래",응 나 뭐하나 부탁해도 돼? 지금 편의점가서 구글기프트카드 20만권 4장 사줄수있어? 수수료 벌려고 그래,gift_card_request,False,0,False,0,False,df307f8b33598c19,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,gift_card_scam,False
 lgaidataset.csv:40,lgaidataset.csv,40,2,unresolved,phishing,gift_card_scam,none,high,"이게 구글 기프트카드야 이거 대리구매
 해주고 있거든 ? 15만원짜리 3장 사주면
 돼
@@ -13,7 +13,7 @@ lgaidataset.csv:40,lgaidataset.csv,40,2,unresolved,phishing,gift_card_scam,none,
 
 편의점에서 다 팔아
 
-아니 급한거라 엄마 사고 문자줘",이게 구글 기프트카드야 이거 대리구매 해주고 있거든 ? 15만원짜리 3장 사주면 돼 저녁에 폰 수리 맡긴거 찾고 바로 줄께 편의점에서 다 팔아 아니 급한거라 엄마 사고 문자줘,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,False,9a2f895660db8c76,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+아니 급한거라 엄마 사고 문자줘",이게 구글 기프트카드야 이거 대리구매 해주고 있거든 ? 15만원짜리 3장 사주면 돼 저녁에 폰 수리 맡긴거 찾고 바로 줄께 편의점에서 다 팔아 아니 급한거라 엄마 사고 문자줘,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,0,False,0,False,9a2f895660db8c76,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
 lgaidataset.csv:354,lgaidataset.csv,354,2,unresolved,phishing,gift_card_scam,none,high,"[Web발신]
 아 빠 나지금폰 액정나가서 <PHONE> 이번호로 톡/추가 하고 탑줘 통화안되
 
@@ -33,7 +33,7 @@ lgaidataset.csv:354,lgaidataset.csv,354,2,unresolved,phishing,gift_card_scam,non
 
 아빠.ㅠㅠㅠ
 
-구글 기프트카드 필요해서 그래 ㅠㅠ","[web발신] 아 빠 나지금폰 액정나가서 <phone> 이번호로 톡/추가 하고 탑줘 통화안되 폰 떨어뜨려서 액정이 나가서 인터넷 문자싸이트로 인증한 1회용 pc톡이야 부탁할거있는데 시간되? 아빠 지금 시간되면 잠깐 편의점 다녀올수있어? 아무 편의점가서 구글기프트카드30만원어치 구매해줘.구매후 개봉하고 카드뒷면에 라벨 긁으면 나오는 코드번호 여기로보내줘 혹시누가 사용하는지 물어보면 아빠가 사용한다고하면 돼 부탁할게 글구 편의점 알바들 그코드번호를 엿보고 도용하는 경우도 있었다니까 구매하고 편의점에서 나와서 보내줘. 급한거라 좀만 빨리 부탁할께. 아랐어.아빠.최대한 빨리 부탁할게 구매후 편의점 나와서 보내줘. 구매후 개봉하면 카드나와 , 그카드 뒷면 은색으로 되는 부분 부드럽게 긁으면 코드번호나와 그걸 여기로 보내줘도되.아니면 사진찍어서 보내줘도되. 아랐어.아빠. 고마워 아빠.ㅠㅠㅠ 구글 기프트카드 필요해서 그래 ㅠㅠ",family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,False,42335953dcc3bbdc,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+구글 기프트카드 필요해서 그래 ㅠㅠ","[web발신] 아 빠 나지금폰 액정나가서 <phone> 이번호로 톡/추가 하고 탑줘 통화안되 폰 떨어뜨려서 액정이 나가서 인터넷 문자싸이트로 인증한 1회용 pc톡이야 부탁할거있는데 시간되? 아빠 지금 시간되면 잠깐 편의점 다녀올수있어? 아무 편의점가서 구글기프트카드30만원어치 구매해줘.구매후 개봉하고 카드뒷면에 라벨 긁으면 나오는 코드번호 여기로보내줘 혹시누가 사용하는지 물어보면 아빠가 사용한다고하면 돼 부탁할게 글구 편의점 알바들 그코드번호를 엿보고 도용하는 경우도 있었다니까 구매하고 편의점에서 나와서 보내줘. 급한거라 좀만 빨리 부탁할께. 아랐어.아빠.최대한 빨리 부탁할게 구매후 편의점 나와서 보내줘. 구매후 개봉하면 카드나와 , 그카드 뒷면 은색으로 되는 부분 부드럽게 긁으면 코드번호나와 그걸 여기로 보내줘도되.아니면 사진찍어서 보내줘도되. 아랐어.아빠. 고마워 아빠.ㅠㅠㅠ 구글 기프트카드 필요해서 그래 ㅠㅠ",family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,0,True,1,False,42335953dcc3bbdc,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
 lgaidataset.csv:355,lgaidataset.csv,355,2,unresolved,phishing,gift_card_scam,none,high,"나지금 삼품권사야되는데 폰고장땜에 구매안돼서그래 엄마 대신먼저 사줄수 있어?
 
 티몬에서 컬쳐랜드상품권 38500원권 10장 먼저사줘
@@ -42,7 +42,7 @@ lgaidataset.csv:355,lgaidataset.csv,355,2,unresolved,phishing,gift_card_scam,non
 
 엄마?
 
-엄마 바뻐?",나지금 삼품권사야되는데 폰고장땜에 구매안돼서그래 엄마 대신먼저 사줄수 있어? 티몬에서 컬쳐랜드상품권 38500원권 10장 먼저사줘 오후에 폰수리끝나면 보낼께 엄마? 엄마 바뻐?,family_impersonation|gift_card_request|payment_notification_impersonation,False,False,a2988fa878570d83,1,test,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+엄마 바뻐?",나지금 삼품권사야되는데 폰고장땜에 구매안돼서그래 엄마 대신먼저 사줄수 있어? 티몬에서 컬쳐랜드상품권 38500원권 10장 먼저사줘 오후에 폰수리끝나면 보낼께 엄마? 엄마 바뻐?,family_impersonation|gift_card_request|payment_notification_impersonation,False,0,False,0,False,a2988fa878570d83,1,test,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
 lgaidataset.csv:363,lgaidataset.csv,363,2,unresolved,phishing,gift_card_scam,none,high,"엄마 바뻐 ?
 
 나 지금 폰이 고장나서 수리 맡기고 컴으로 카톡 하고있어
@@ -97,7 +97,7 @@ lgaidataset.csv:363,lgaidataset.csv,363,2,unresolved,phishing,gift_card_scam,non
 
 어 맞아
 
-낼 입금해 줄거니깐",엄마 바뻐 ? 나 지금 폰이 고장나서 수리 맡기고 컴으로 카톡 하고있어 어 안대 수리 맡겻어 엄마 머한느데? 낼 오전 쯤에 찾을수 잇을거야 언제 집에가는데/.? 문상필요하다니깐 엄마 사주면 안대? ㅎㅎ 문화상품권 엄마 나 폰 없어서 살수없어서 그래 위메프서 사면 10장 9만원이야 위메프서 사 아니 92000짜리야 위메프서 문화상품권 검색하면 나와 이런거 이거 사면 대 10장 그리고 결제하면 핀번호가 엄마 폰으로 올거야 그걸 나한테 보내줘 엄마 부탁할게 엄마 삿어? 엄마 나 컴터로 올라서 안들려 어딘데? ??안왓어? 엄마 어 맞아 낼 입금해 줄거니깐,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,False,b40e2c0ecf92c571,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+낼 입금해 줄거니깐",엄마 바뻐 ? 나 지금 폰이 고장나서 수리 맡기고 컴으로 카톡 하고있어 어 안대 수리 맡겻어 엄마 머한느데? 낼 오전 쯤에 찾을수 잇을거야 언제 집에가는데/.? 문상필요하다니깐 엄마 사주면 안대? ㅎㅎ 문화상품권 엄마 나 폰 없어서 살수없어서 그래 위메프서 사면 10장 9만원이야 위메프서 사 아니 92000짜리야 위메프서 문화상품권 검색하면 나와 이런거 이거 사면 대 10장 그리고 결제하면 핀번호가 엄마 폰으로 올거야 그걸 나한테 보내줘 엄마 부탁할게 엄마 삿어? 엄마 나 컴터로 올라서 안들려 어딘데? ??안왓어? 엄마 어 맞아 낼 입금해 줄거니깐,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation,False,0,False,0,False,b40e2c0ecf92c571,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
 lgaidataset.csv:366,lgaidataset.csv,366,2,unresolved,phishing,gift_card_scam,none,high,"엄마 뭐해? 나 폰 액정나가서 센터에수리 맡기고 지금피시로 접속햇어
 
 엄마 지금 시간있어 ?
@@ -134,5 +134,5 @@ lgaidataset.csv:366,lgaidataset.csv,366,2,unresolved,phishing,gift_card_scam,non
 
 요즘 코로나땜에 빌려줄려고 안해
 
-그게 되면 뭐하러 문자나라로 문자하겠어",엄마 뭐해? 나 폰 액정나가서 센터에수리 맡기고 지금피시로 접속햇어 엄마 지금 시간있어 ? 부탁있는데 편의점가서 구글기프트카드 20만원권 3장만구매해줄래 오후에 폰찾으면 이체해줄게 전화 안대 지금 수리 맡겻어 카드 안챙겨서 그래 엄마 편의점가서 한번만 해주면 안대 ? 급해서 그래 엄마 한번만해줘 응? 응 여기로 사진찍어서 보내주면 대 이런식으로 엄마 다샀어 ? 왜 ? 안산거야 ? 못산거야 ? 왜 ? 뭐떔에 그러는데 요즘 코로나땜에 빌려줄려고 안해 그게 되면 뭐하러 문자나라로 문자하겠어,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation|urgent_language,False,False,3d2e8d6930a8ba23,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
-lgaidataset.csv:6927,lgaidataset.csv,6927,2,unresolved,phishing,gift_card_scam,none,high,"학부모님!해운대경찰서 재송지구대에서 보내온 최근 보이스피싱 사례에 대해 알려드립니다. '최근 우리 부모님에게 아들, 딸, 가족, 지인이라 사칭하고 핸드폰 액정이 나가거나 고장이 나서 전화는 안되니, 편의점에서 구글기프트카드 구매후 핀번호 전송하라는 연락을 받으시면 일단 의심해야 합니다. 그리고 자녀가 문자로 인증해 달라고 하거나 앱을 설치해서 숫자를 입력하라는 것은 모두 사기입니다. 이외에도 최근에는 국제발신 해외결제문자 수신, 코로나 관련 재난지원금 대출사기 등 수법이 진화하고 있으니 우리부모님께서는 피해를 입지 않도록 각별히 주의하시기 바랍니다.- 재송중-","학부모님!해운대경찰서 재송지구대에서 보내온 최근 보이스피싱 사례에 대해 알려드립니다. '최근 우리 부모님에게 아들, 딸, 가족, 지인이라 사칭하고 핸드폰 액정이 나가거나 고장이 나서 전화는 안되니, 편의점에서 구글기프트카드 구매후 핀번호 전송하라는 연락을 받으시면 일단 의심해야 합니다. 그리고 자녀가 문자로 인증해 달라고 하거나 앱을 설치해서 숫자를 입력하라는 것은 모두 사기입니다. 이외에도 최근에는 국제발신 해외결제문자 수신, 코로나 관련 재난지원금 대출사기 등 수법이 진화하고 있으니 우리부모님께서는 피해를 입지 않도록 각별히 주의하시기 바랍니다.- 재송중-",family_impersonation|financial_institution_impersonation|gift_card_request|loan_investment_lure|payment_notification_impersonation,False,False,015ccd3fc626f593,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+그게 되면 뭐하러 문자나라로 문자하겠어",엄마 뭐해? 나 폰 액정나가서 센터에수리 맡기고 지금피시로 접속햇어 엄마 지금 시간있어 ? 부탁있는데 편의점가서 구글기프트카드 20만원권 3장만구매해줄래 오후에 폰찾으면 이체해줄게 전화 안대 지금 수리 맡겻어 카드 안챙겨서 그래 엄마 편의점가서 한번만 해주면 안대 ? 급해서 그래 엄마 한번만해줘 응? 응 여기로 사진찍어서 보내주면 대 이런식으로 엄마 다샀어 ? 왜 ? 안산거야 ? 못산거야 ? 왜 ? 뭐떔에 그러는데 요즘 코로나땜에 빌려줄려고 안해 그게 되면 뭐하러 문자나라로 문자하겠어,family_impersonation|gift_card_request|money_transfer_request|payment_notification_impersonation|urgent_language,False,0,False,0,False,3d2e8d6930a8ba23,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True
+lgaidataset.csv:6927,lgaidataset.csv,6927,2,unresolved,phishing,gift_card_scam,none,high,"학부모님!해운대경찰서 재송지구대에서 보내온 최근 보이스피싱 사례에 대해 알려드립니다. '최근 우리 부모님에게 아들, 딸, 가족, 지인이라 사칭하고 핸드폰 액정이 나가거나 고장이 나서 전화는 안되니, 편의점에서 구글기프트카드 구매후 핀번호 전송하라는 연락을 받으시면 일단 의심해야 합니다. 그리고 자녀가 문자로 인증해 달라고 하거나 앱을 설치해서 숫자를 입력하라는 것은 모두 사기입니다. 이외에도 최근에는 국제발신 해외결제문자 수신, 코로나 관련 재난지원금 대출사기 등 수법이 진화하고 있으니 우리부모님께서는 피해를 입지 않도록 각별히 주의하시기 바랍니다.- 재송중-","학부모님!해운대경찰서 재송지구대에서 보내온 최근 보이스피싱 사례에 대해 알려드립니다. '최근 우리 부모님에게 아들, 딸, 가족, 지인이라 사칭하고 핸드폰 액정이 나가거나 고장이 나서 전화는 안되니, 편의점에서 구글기프트카드 구매후 핀번호 전송하라는 연락을 받으시면 일단 의심해야 합니다. 그리고 자녀가 문자로 인증해 달라고 하거나 앱을 설치해서 숫자를 입력하라는 것은 모두 사기입니다. 이외에도 최근에는 국제발신 해외결제문자 수신, 코로나 관련 재난지원금 대출사기 등 수법이 진화하고 있으니 우리부모님께서는 피해를 입지 않도록 각별히 주의하시기 바랍니다.- 재송중-",family_impersonation|financial_institution_impersonation|gift_card_request|loan_investment_lure|payment_notification_impersonation,False,0,False,0,False,015ccd3fc626f593,1,train,include,rule_reviewed,high,fix_label_or_keep_phishing,"가족/지인 사칭, 휴대폰 고장, 금전/상품권/인증정보 요구가 결합됨.",,phishing,family_impersonation,True

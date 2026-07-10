@@ -39,6 +39,9 @@ FINAL_COLUMNS = [
     "normalized_text",
     "evidence_tags",
     "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
     "known_bad_url_match",
     "group_hash",
     "duplicate_count",
@@ -61,6 +64,11 @@ SFT_REQUIRED_KEYS = {
     "label",
     "phishing_type",
     "non_phishing_type",
+    "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
+    "known_bad_url_match",
 }
 
 
@@ -213,6 +221,11 @@ def sft_record(row: dict[str, Any]) -> dict[str, Any]:
         "label": label,
         "phishing_type": phishing_type,
         "non_phishing_type": non_phishing_type,
+        "has_url": row["has_url"],
+        "url_count": row["url_count"],
+        "has_phone": row["has_phone"],
+        "phone_count": row["phone_count"],
+        "known_bad_url_match": row["known_bad_url_match"],
     }
 
 
@@ -310,6 +323,12 @@ def validate_outputs(
         for row in train_ready
         if row["label"] != "phishing" and "known_bad_url" in str(row["evidence_tags"])
     ]
+    contact_feature_errors = [
+        row["id"]
+        for row in all_rows
+        if bool_value(row["has_url"]) != (int(row["url_count"]) > 0)
+        or bool_value(row["has_phone"]) != (int(row["phone_count"]) > 0)
+    ]
     normal_message_sensitive_content_included = [
         row["id"]
         for row in train_ready
@@ -365,6 +384,7 @@ def validate_outputs(
         "low_confidence_included_count": len(low_confidence_included),
         "source_label_1_included_count": len(source_label_1_included),
         "known_bad_url_non_phishing_included_count": len(known_bad_url_non_phishing_included),
+        "contact_feature_error_count": len(contact_feature_errors),
         "normal_message_sensitive_content_included_count": len(
             normal_message_sensitive_content_included
         ),
@@ -372,6 +392,7 @@ def validate_outputs(
         "low_confidence_included_examples": low_confidence_included[:20],
         "source_label_1_included_examples": source_label_1_included[:20],
         "known_bad_url_non_phishing_included_examples": known_bad_url_non_phishing_included[:20],
+        "contact_feature_error_examples": contact_feature_errors[:20],
         "normal_message_sensitive_content_included_examples": normal_message_sensitive_content_included[
             :20
         ],
@@ -389,6 +410,7 @@ def validate_outputs(
             checks["low_confidence_included_count"] == 0,
             checks["source_label_1_included_count"] == 0,
             checks["known_bad_url_non_phishing_included_count"] == 0,
+            checks["contact_feature_error_count"] == 0,
             checks["normal_message_sensitive_content_included_count"] == 0,
             checks["jsonl_counts"] == checks["split_counts"],
             all(value == 0 for value in checks["jsonl_errors"].values()),
@@ -478,6 +500,7 @@ def write_reports(
         f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
         f"- source_label_1_included_count: {checks['source_label_1_included_count']}",
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
         f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
         "",
         "## Training Status",
@@ -507,6 +530,7 @@ def write_reports(
             "- `source_label=2`는 혼합 의심 라벨로 보고 세부 규칙이 확정한 행만 포함",
             "- `source_label=3`은 URL 유도 배송 사칭과 정상 배송 알림을 분리",
             "- known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외",
+            "- URL과 전화번호 메시지는 보존하고 원문 값만 마스킹하며 존재 여부와 개수를 유지",
             "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제",
         ]
     )
@@ -548,6 +572,7 @@ def write_reports(
         "- URL만 있고 사칭/탈취 목적이 불명확한 행은 수동 검토 대상으로 제외했습니다.",
         "- 일반 댓글/사회문장 계열은 비피싱이더라도 SMS 파인튜닝 음성 예시로는 제외했습니다.",
         "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제했습니다.",
+        "- URL과 전화번호가 포함된 메시지는 삭제하지 않고 마스킹된 신호로 보존했습니다.",
         "",
         "## Validation",
         "",
@@ -557,6 +582,7 @@ def write_reports(
         f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
         f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
         f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
         f"- jsonl_errors: {checks['jsonl_errors']}",
     ]

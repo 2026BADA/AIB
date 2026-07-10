@@ -29,6 +29,9 @@ REQUIRED_COLUMNS = [
     "normalized_text",
     "evidence_tags",
     "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
     "known_bad_url_match",
     "group_hash",
     "needs_review",
@@ -43,6 +46,11 @@ SFT_REQUIRED_KEYS = {
     "label",
     "phishing_type",
     "non_phishing_type",
+    "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
+    "known_bad_url_match",
 }
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -137,6 +145,20 @@ def validate() -> dict[str, Any]:
         category_counts[path.stem] = len(read_csv(path))
 
     masked_text = dedup["masked_text"].fillna("")
+    url_count = pd.to_numeric(dedup["url_count"], errors="coerce")
+    phone_count = pd.to_numeric(dedup["phone_count"], errors="coerce")
+    url_placeholder_count = masked_text.str.count(r"<(?:KNOWN_BAD_)?URL>")
+    phone_placeholder_count = masked_text.str.count(r"<PHONE>")
+    url_feature_mismatch = (
+        url_count.isna()
+        | (bool_series(dedup["has_url"]) != url_count.gt(0))
+        | url_placeholder_count.ne(url_count)
+    )
+    phone_feature_mismatch = (
+        phone_count.isna()
+        | (bool_series(dedup["has_phone"]) != phone_count.gt(0))
+        | phone_placeholder_count.ne(phone_count)
+    )
     checks = {
         "required_columns_present": not missing_columns,
         "missing_columns": missing_columns,
@@ -158,6 +180,10 @@ def validate() -> dict[str, Any]:
         "email_like_remaining": int(masked_text.str.contains(EMAIL_RE).sum()),
         "phone_like_remaining": int(masked_text.str.contains(PHONE_RE).sum()),
         "url_prefix_remaining": int(masked_text.str.contains(URL_PREFIX_RE).sum()),
+        "url_feature_mismatch_rows": int(url_feature_mismatch.sum()),
+        "phone_feature_mismatch_rows": int(phone_feature_mismatch.sum()),
+        "rows_with_url": int(bool_series(dedup["has_url"]).sum()),
+        "rows_with_phone": int(bool_series(dedup["has_phone"]).sum()),
         "category_file_count": len(category_counts),
         "category_rows_total": sum(category_counts.values()),
         "needs_review_rows_from_flag": int(bool_series(dedup["needs_review"]).sum()),
@@ -171,6 +197,8 @@ def validate() -> dict[str, Any]:
             checks["email_like_remaining"] == 0,
             checks["phone_like_remaining"] == 0,
             checks["url_prefix_remaining"] == 0,
+            checks["url_feature_mismatch_rows"] == 0,
+            checks["phone_feature_mismatch_rows"] == 0,
             sum(split_csv_counts.values()) == len(dedup),
             split_csv_counts == jsonl_counts,
             all(value == 0 for value in jsonl_errors.values()),
@@ -221,6 +249,10 @@ def write_validation_markdown(checks: dict[str, Any]) -> None:
         f"- email_like_remaining: {checks['email_like_remaining']}",
         f"- phone_like_remaining: {checks['phone_like_remaining']}",
         f"- url_prefix_remaining: {checks['url_prefix_remaining']}",
+        f"- url_feature_mismatch_rows: {checks['url_feature_mismatch_rows']}",
+        f"- phone_feature_mismatch_rows: {checks['phone_feature_mismatch_rows']}",
+        f"- rows_with_url: {checks['rows_with_url']}",
+        f"- rows_with_phone: {checks['rows_with_phone']}",
         "",
         "## Label Counts",
     ]
@@ -290,6 +322,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "| `risk_level` | `low`, `medium`, `high` |",
         "| `masked_text` | 개인정보/URL을 플레이스홀더로 치환한 텍스트 |",
         "| `evidence_tags` | 규칙 기반 위험 신호 태그 |",
+        "| `has_url`, `url_count` | URL 원문은 마스킹하고 존재 여부와 개수만 보존 |",
+        "| `has_phone`, `phone_count` | 전화번호 원문은 마스킹하고 존재 여부와 개수만 보존 |",
         "| `group_hash` | 중복 제거와 split 누수 방지를 위한 해시 |",
         "| `needs_review` | 사람이 확인해야 하는 약지도 행 여부 |",
         "",
@@ -303,6 +337,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         f"{checks['phone_like_remaining']}/"
         f"{checks['url_prefix_remaining']}",
         f"- jsonl_errors: {checks['jsonl_errors']}",
+        f"- URL/phone feature mismatch rows: "
+        f"{checks['url_feature_mismatch_rows']}/{checks['phone_feature_mismatch_rows']}",
         "",
         "## Caveats",
         "",
@@ -311,6 +347,7 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "- 피싱 유형은 규칙 기반 약지도 결과이며 최종 정답 라벨이 아닙니다.",
         "- 학습 전 `review_required.csv`에서 최소 표본 검수를 권장합니다.",
         "- 악성 URL에는 네트워크 요청을 보내지 않고 문자열 룩업만 수행했습니다.",
+        "- URL과 전화번호가 포함된 메시지는 삭제하지 않고 원문 값만 플레이스홀더로 치환합니다.",
         "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 제외했습니다.",
     ]
     (PREPARED / "DATASET_CARD.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
