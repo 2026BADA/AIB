@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "audited_at": "2026-07-10T08:22:13.498851+00:00",
+  "audited_at": "2026-07-11T10:22:20.976313+00:00",
   "counts": {
     "prepared_rows": 55820,
     "final_all_rows": 55820,
@@ -11,7 +11,8 @@
     "non_phishing_rows": 48297,
     "rows_with_url": 1194,
     "rows_with_phone": 1674,
-    "split_group_overlap": 0
+    "split_group_overlap": 0,
+    "manual_review_triage_rows": 5149
   },
   "checks": {
     "prepared_validation_passed": true,
@@ -34,7 +35,9 @@
     "raw_url_prefix_absent": true,
     "prepared_sft_consistent": true,
     "final_sft_consistent": true,
-    "category_files_consistent": true
+    "category_files_consistent": true,
+    "manual_review_triage_consistent": true,
+    "manual_review_queues_partition_manual": true
   },
   "failures": [],
   "details": {

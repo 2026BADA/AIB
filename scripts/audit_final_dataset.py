@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PREPARED = ROOT / "prepared_dataset"
 FINAL = ROOT / "final_dataset"
 REPORTS = FINAL / "reports"
+QUEUE_DIR = FINAL / "review_queues"
 
 RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RAW_PHONE_RE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
@@ -66,7 +67,7 @@ def file_manifest(base: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def verify_manifest(base: Path) -> dict[str, Any]:
+def verify_manifest(base: Path, allowed_unlisted: set[str] | None = None) -> dict[str, Any]:
     manifest_path = base / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     entries = {item["path"]: item for item in manifest.get("files", [])}
@@ -76,7 +77,8 @@ def verify_manifest(base: Path) -> dict[str, Any]:
         if path.is_file() and path.name != "manifest.json"
     }
     missing = sorted(set(entries) - set(actual))
-    unlisted = sorted(set(actual) - set(entries))
+    allowed_unlisted = allowed_unlisted or set()
+    unlisted = sorted((set(actual) - set(entries)) - allowed_unlisted)
     mismatched = sorted(
         rel
         for rel in set(entries) & set(actual)
@@ -202,7 +204,21 @@ def audit() -> dict[str, Any]:
         (FINAL / "reports" / "final_validation.json").read_text(encoding="utf-8")
     )
     prepared_manifest = verify_manifest(PREPARED)
-    final_manifest = verify_manifest(FINAL)
+    triage_generated_paths = {
+        path.relative_to(FINAL).as_posix()
+        for path in [
+            FINAL / "manual_review_triage.csv",
+            REPORTS / "manual_review_triage.json",
+            REPORTS / "manual_review_triage.md",
+        ]
+        if path.exists()
+    }
+    triage_generated_paths.update(
+        path.relative_to(FINAL).as_posix()
+        for path in QUEUE_DIR.glob("*.csv")
+        if path.is_file()
+    )
+    final_manifest = verify_manifest(FINAL, allowed_unlisted=triage_generated_paths)
 
     partition_ids = [set(frame["id"]) for frame in [train_ready, manual_review, excluded]]
     partition_disjoint = all(
@@ -227,6 +243,32 @@ def audit() -> dict[str, Any]:
     prepared_sft = validate_sft(PREPARED, prepared)
     final_sft = validate_sft(FINAL, train_ready)
     categories = validate_categories(train_ready)
+    triage_path = FINAL / "manual_review_triage.csv"
+    triage_present = triage_path.exists()
+    triage_ids_match = True
+    triage_queues_partition_manual = True
+    if triage_present:
+        triage_frame = read_csv(triage_path)
+        triage_ids_match = set(triage_frame["id"]) == set(manual_review["id"])
+        queue_sets = []
+        for priority in ["P0", "P1", "P2"]:
+            queue_path = QUEUE_DIR / f"{priority}_queue.csv"
+            if not queue_path.exists():
+                triage_queues_partition_manual = False
+                continue
+            queue_sets.append(set(read_csv(queue_path)["id"]))
+        if len(queue_sets) == 3:
+            queue_union = set().union(*queue_sets)
+            queue_overlap = sum(
+                len(queue_sets[left] & queue_sets[right])
+                for left in range(len(queue_sets))
+                for right in range(left + 1, len(queue_sets))
+            )
+            triage_queues_partition_manual = (
+                triage_queues_partition_manual
+                and queue_union == set(manual_review["id"])
+                and queue_overlap == 0
+            )
 
     split_sets = {
         split: set(train_ready.loc[train_ready["split"] == split, "group_hash"])
@@ -259,6 +301,8 @@ def audit() -> dict[str, Any]:
         "prepared_sft_consistent": prepared_sft["passed"],
         "final_sft_consistent": final_sft["passed"],
         "category_files_consistent": categories["passed"],
+        "manual_review_triage_consistent": triage_ids_match,
+        "manual_review_queues_partition_manual": triage_queues_partition_manual,
     }
     failures = [name for name, passed in checks.items() if not passed]
     return {
@@ -275,6 +319,7 @@ def audit() -> dict[str, Any]:
             "rows_with_url": int(train_ready["has_url"].map(bool_value).sum()),
             "rows_with_phone": int(train_ready["has_phone"].map(bool_value).sum()),
             "split_group_overlap": split_overlap,
+            "manual_review_triage_rows": len(read_csv(triage_path)) if triage_present else 0,
         },
         "checks": checks,
         "failures": failures,

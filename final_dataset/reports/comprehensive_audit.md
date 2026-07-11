@@ -1,7 +1,7 @@
 # Comprehensive Dataset Audit
 
 - passed: `True`
-- audited_at: `2026-07-10T08:22:13.498851+00:00`
+- audited_at: `2026-07-11T10:22:20.976313+00:00`
 
 ## Counts
 - prepared_rows: 55820
@@ -14,6 +14,7 @@
 - rows_with_url: 1194
 - rows_with_phone: 1674
 - split_group_overlap: 0
+- manual_review_triage_rows: 5149
 
 ## Checks
 - prepared_validation_passed: `True`
@@ -37,6 +38,8 @@
 - prepared_sft_consistent: `True`
 - final_sft_consistent: `True`
 - category_files_consistent: `True`
+- manual_review_triage_consistent: `True`
+- manual_review_queues_partition_manual: `True`
 
 ## Failures
 - none

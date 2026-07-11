@@ -13,6 +13,7 @@ python scripts/prepare_clean_dataset.py
 python scripts/finalize_preprocessing.py
 python scripts/review_needs_review_samples.py
 python scripts/build_final_dataset.py
+python scripts/triage_manual_review.py
 python scripts/audit_final_dataset.py
 ```
 
@@ -31,7 +32,8 @@ python scripts/audit_final_dataset.py
 | one-time final evaluation | `final_dataset/sft/test.jsonl` |
 
 `prepared_dataset/`은 추적과 검수용 중간 산출물입니다. `manual_review_required.csv`와
-`excluded_from_training.csv`는 첫 학습에 섞지 않습니다.
+`excluded_from_training.csv`는 첫 학습에 섞지 않습니다. 수동 검토는
+`manual_review_triage.csv`와 `review_queues/P0_queue.csv`부터 처리합니다.
 
 각 JSONL 행은 `instruction`, `input`, `output`과 라벨 메타데이터를 포함합니다.
 `input`의 URL과 전화번호는 각각 `<URL>`, `<KNOWN_BAD_URL>`, `<PHONE>`으로

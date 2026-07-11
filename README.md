@@ -16,6 +16,7 @@ python scripts/prepare_clean_dataset.py
 python scripts/finalize_preprocessing.py
 python scripts/review_needs_review_samples.py
 python scripts/build_final_dataset.py
+python scripts/triage_manual_review.py
 python scripts/audit_final_dataset.py
 ```
 
@@ -27,6 +28,7 @@ python scripts/audit_final_dataset.py
 - `final_dataset/sft/test.jsonl`: 평가용 test JSONL
 - `final_dataset/by_category/`: 최종 피싱/비피싱 유형별 CSV
 - `final_dataset/manual_review_required.csv`: 신뢰도가 낮거나 의도 판정이 불명확해 학습에서 제외한 행
+- `final_dataset/manual_review_triage.csv`: 수동 검토 행의 우선순위와 권장 결정
 - `final_dataset/excluded_from_training.csv`: SMS 도메인과 거리가 있어 학습에서 제외한 행
 - `final_dataset/DATASET_CARD.md`: 최종 데이터셋 설명서
 - `final_dataset/manifest.json`: 최종 파일 해시와 검증 결과
