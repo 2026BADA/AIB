@@ -12,8 +12,25 @@ __pycache__/
 # AI Hub 원본 (재배포 금지, 용량 과다)
 *.zip
 
-# 전처리 산출물 (원본에서 재생성 가능, seed 고정)
-dataset_core/processed/train.jsonl
-dataset_core/processed/valid.jsonl
-dataset_core/processed/train_final.jsonl
-dataset_core/processed/valid_final.jsonl
+# dataset/core: BuildCoreDataset.py / MergeNaturalized.py로 재생성 가능한 산출물.
+# naturalize_input/output.jsonl은 Runpod GPU 추론 결과라 재생성 비용이 커서 예외로 추적한다.
+dataset/core/processed/*.jsonl
+!dataset/core/processed/naturalize_input.jsonl
+!dataset/core/processed/naturalize_output.jsonl
+
+# dataset/security: prepare_clean_dataset.py -> build_final_dataset.py ->
+# triage_manual_review.py -> audit_final_dataset.py 파이프라인으로 initial/에서 재생성 가능한 산출물.
+# 사람이 직접 확인/판단하는 수동 검토 CSV(review_queues/, manual_review_*, reviewed_adjustments.csv)는
+# 재생성해도 다시 검토해야 하므로 예외로 추적한다.
+dataset/security/prepared_dataset/
+dataset/security/processed/final_messages_all.csv
+dataset/security/processed/final_messages_train_ready.csv
+dataset/security/processed/excluded_from_training.csv
+dataset/security/processed/manifest.json
+dataset/security/processed/DATASET_CARD.md
+dataset/security/processed/by_category/*.csv
+dataset/security/processed/splits/*.csv
+dataset/security/processed/sft/*.jsonl
+dataset/security/processed/reports/*.csv
+dataset/security/processed/reports/*.json
+dataset/security/processed/reports/*.md
