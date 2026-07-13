@@ -10,7 +10,7 @@
 - training_ready_rows: 50567
 - manual_review_required_rows: 5149
 - excluded_rows: 104
-- corrected_label_or_type_rows: 5312
+- corrected_label_or_type_rows: 1391
 - all_duplicate_group_hash_rows: 0
 - duplicate_group_hash_rows: 0
 - split_group_leaks: 0
@@ -41,6 +41,7 @@
 - test: 5042
 
 ## Review Policy
+- manual review rows keep the base label/type in canonical fields; rule suggestions are stored in `review_recommended_label` and `review_recommended_type`
 - `fix_label_or_keep_phishing`, `fix_type_or_keep_non_phishing`, `keep_non_phishing`만 학습 포함
 - `manual_review_needed`는 `manual_review_required.csv`로 격리
 - `source_label=1`의 일반 댓글/사회문장 계열은 도메인 불일치로 학습 제외

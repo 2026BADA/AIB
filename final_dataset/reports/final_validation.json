@@ -7,7 +7,7 @@
   "training_ready_rows": 50567,
   "manual_review_required_rows": 5149,
   "excluded_rows": 104,
-  "corrected_label_or_type_rows": 5312,
+  "corrected_label_or_type_rows": 1391,
   "training_status_counts": {
     "include": 50567,
     "manual_review": 5149,

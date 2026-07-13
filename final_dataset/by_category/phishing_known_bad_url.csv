@@ -1,80 +1,80 @@
-﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,url_count,has_phone,phone_count,known_bad_url_match,group_hash,duplicate_count,split,training_status,review_status,review_confidence,review_decision,review_reason,training_exclusion_reason,original_label,original_type,original_needs_review
+﻿id,source_file,source_row,source_label,source_supervision,label,phishing_type,non_phishing_type,risk_level,masked_text,normalized_text,evidence_tags,has_url,url_count,has_phone,phone_count,known_bad_url_match,group_hash,duplicate_count,split,training_status,review_status,review_confidence,review_decision,review_reason,review_recommended_label,review_recommended_type,training_exclusion_reason,original_label,original_type,original_needs_review
 KOR_phishing_data_raw.csv:29,KOR_phishing_data_raw.csv,29,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 여분백신 화이자 예약안내
 코르나 19 백신 접종 예약을
 확인하세요
-<KNOWN_BAD_URL>",[web발신] 여분백신 화이자 예약안내 코르나 19 백신 접종 예약을 확인하세요 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,2f8c791d1560905e,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 여분백신 화이자 예약안내 코르나 19 백신 접종 예약을 확인하세요 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,2f8c791d1560905e,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:31,KOR_phishing_data_raw.csv,31,1,phishing,phishing,known_bad_url,none,high,"[Web발신]국민 건강 검진
 통지서 입 니 다. 자세 한
 내용 을 확인???
-<KNOWN_BAD_URL>",[web발신]국민 건강 검진 통지서 입 니 다. 자세 한 내용 을 확인?? <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3926743b6332fecf,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신]국민 건강 검진 통지서 입 니 다. 자세 한 내용 을 확인?? <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3926743b6332fecf,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:35,KOR_phishing_data_raw.csv,35,1,phishing,phishing,known_bad_url,none,high,"[국제발신]
 (국세청)
 2차 재난지원금
 신속지급 즉시확인▼
-<KNOWN_BAD_URL>",[국제발신] (국세청) 2차 재난지원금 신속지급 즉시확인▼ <known_bad_url>,contains_url|government_impersonation|known_bad_url|urgent_language,True,1,False,0,True,9dceb0560b6fc0af,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국제발신] (국세청) 2차 재난지원금 신속지급 즉시확인▼ <known_bad_url>,contains_url|government_impersonation|known_bad_url|urgent_language,True,1,False,0,True,9dceb0560b6fc0af,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:61,KOR_phishing_data_raw.csv,61,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
  {질 병 관 리청}  코로나19
 전자예방접종증명서 본인확인
-<KNOWN_BAD_URL>",[web발신] {질 병 관 리청} 코로나19 전자예방접종증명서 본인확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,25268b007d102567,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] {질 병 관 리청} 코로나19 전자예방접종증명서 본인확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,25268b007d102567,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:64,KOR_phishing_data_raw.csv,64,1,phishing,phishing,known_bad_url,none,high,"상품이 배송되었습니다. 자세한 내용을 보려면 아래 URL을 클릭하세요.
-<KNOWN_BAD_URL>",상품이 배송되었습니다. 자세한 내용을 보려면 아래 url을 클릭하세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,eca456f36ec2e04d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",상품이 배송되었습니다. 자세한 내용을 보려면 아래 url을 클릭하세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,eca456f36ec2e04d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:66,KOR_phishing_data_raw.csv,66,1,phishing,phishing,known_bad_url,none,high,"[Web 발신]
 {경찰청교통민원24(이파인)}
 교통법규 통지서 발송 완료 https:/
-/<KNOWN_BAD_URL>",[web 발신] {경찰청교통민원24(이파인)} 교통법규 통지서 발송 완료 https:/ /<known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,db72fc5dcdd7fbff,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+/<KNOWN_BAD_URL>",[web 발신] {경찰청교통민원24(이파인)} 교통법규 통지서 발송 완료 https:/ /<known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,db72fc5dcdd7fbff,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:68,KOR_phishing_data_raw.csv,68,1,phishing,phishing,known_bad_url,none,high,"[국제발신]
 [CJ대한통운]
 안녕하세요 고객님
 물류창고 보관중
 배송지 수정해주세요
-▶<KNOWN_BAD_URL>",[국제발신] [cj대한통운] 안녕하세요 고객님 물류창고 보관중 배송지 수정해주세요 ▶<known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f38e1e70d6735652,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+▶<KNOWN_BAD_URL>",[국제발신] [cj대한통운] 안녕하세요 고객님 물류창고 보관중 배송지 수정해주세요 ▶<known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f38e1e70d6735652,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:70,KOR_phishing_data_raw.csv,70,1,phishing,phishing,known_bad_url,none,high,"구매하신 선물이 배송되었습니다
 자세한 내용을 보려면 아래 URL
 을 클릭하세요 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",구매하신 선물이 배송되었습니다 자세한 내용을 보려면 아래 url 을 클릭하세요 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url|payment_notification_impersonation,True,2,False,0,True,c2e09bcc376ab81f,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",구매하신 선물이 배송되었습니다 자세한 내용을 보려면 아래 url 을 클릭하세요 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url|payment_notification_impersonation,True,2,False,0,True,c2e09bcc376ab81f,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:75,KOR_phishing_data_raw.csv,75,1,phishing,phishing,known_bad_url,none,high,"[대한통운](알림문자)07/21
 배송예정물품주소확인바랍니
-다:▶ <KNOWN_BAD_URL>",[대한통운](알림문자)07/21 배송예정물품주소확인바랍니 다:▶ <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,58ad770bb2184c05,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+다:▶ <KNOWN_BAD_URL>",[대한통운](알림문자)07/21 배송예정물품주소확인바랍니 다:▶ <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,58ad770bb2184c05,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:78,KOR_phishing_data_raw.csv,78,1,phishing,phishing,known_bad_url,none,high,"[질병관리청]안녕하세요
 …코로나19 백신 예약
 인증 본인확인 <URL>
-<KNOWN_BAD_URL>",[질병관리청]안녕하세요 …코로나19 백신 예약 인증 본인확인 <url> <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,2,False,0,True,bb68b8fd90237f84,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[질병관리청]안녕하세요 …코로나19 백신 예약 인증 본인확인 <url> <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,2,False,0,True,bb68b8fd90237f84,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:80,KOR_phishing_data_raw.csv,80,1,phishing,phishing,known_bad_url,none,high,"[국제발신]
 [CJ대한통운]
 안녕하세요 고객님
 CJ대한통운 양대석 기사입니다
 주소지오류 확인바랍니다
-<KNOWN_BAD_URL>",[국제발신] [cj대한통운] 안녕하세요 고객님 cj대한통운 양대석 기사입니다 주소지오류 확인바랍니다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,1efe9de6b215aa7d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국제발신] [cj대한통운] 안녕하세요 고객님 cj대한통운 양대석 기사입니다 주소지오류 확인바랍니다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,1efe9de6b215aa7d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:83,KOR_phishing_data_raw.csv,83,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 <경찰청교통민원24(이파인)>도
 로교통위반정보통지서 발송 완료
-<KNOWN_BAD_URL>",[web발신] <경찰청교통민원24(이파인)>도 로교통위반정보통지서 발송 완료 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,9aac43caf1f781db,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] <경찰청교통민원24(이파인)>도 로교통위반정보통지서 발송 완료 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,9aac43caf1f781db,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:91,KOR_phishing_data_raw.csv,91,1,phishing,phishing,known_bad_url,none,high,"반송처리중 주소지 확인부탁드립니
 다(우체국 물류) <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",반송처리중 주소지 확인부탁드립니 다(우체국 물류) <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,863c4da512e74dd0,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",반송처리중 주소지 확인부탁드립니 다(우체국 물류) <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,863c4da512e74dd0,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:93,KOR_phishing_data_raw.csv,93,1,phishing,phishing,known_bad_url,none,high,"상품이 배송되었습니다 자세한 내용
 을 보려면 아래 URL을 클릭하세요.
-<KNOWN_BAD_URL>",상품이 배송되었습니다 자세한 내용 을 보려면 아래 url을 클릭하세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,4add7e059f9e152c,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",상품이 배송되었습니다 자세한 내용 을 보려면 아래 url을 클릭하세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,4add7e059f9e152c,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:94,KOR_phishing_data_raw.csv,94,1,phishing,phishing,known_bad_url,none,high,"반송처리중 주소지 확인부탁드립니
 다(대한통운) <KNOWN_BAD_URL>
-yxqobtr7",반송처리중 주소지 확인부탁드립니 다(대한통운) <known_bad_url> yxqobtr7,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,91466d2f68c0a6f2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+yxqobtr7",반송처리중 주소지 확인부탁드립니 다(대한통운) <known_bad_url> yxqobtr7,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,91466d2f68c0a6f2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:95,KOR_phishing_data_raw.csv,95,1,phishing,phishing,known_bad_url,none,high,"송장번호 [566******8]미확인입니다
-반송처리 하오니 주소 확인 <KNOWN_BAD_URL>",송장번호 [566******8]미확인입니다 반송처리 하오니 주소 확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,5427682a66fb086a,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+반송처리 하오니 주소 확인 <KNOWN_BAD_URL>",송장번호 [566******8]미확인입니다 반송처리 하오니 주소 확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,5427682a66fb086a,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:96,KOR_phishing_data_raw.csv,96,1,phishing,phishing,known_bad_url,none,high,"농협택배 배송했습니다 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",농협택배 배송했습니다 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,fd37a99b9f684a8f,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",농협택배 배송했습니다 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,fd37a99b9f684a8f,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:99,KOR_phishing_data_raw.csv,99,1,phishing,phishing,known_bad_url,none,high,"한진택배 확인부탁합니다 <KNOWN_BAD_URL>
-NHtE1H?gbowgs",한진택배 확인부탁합니다 <known_bad_url> nhte1h?gbowgs,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,73d27ba80d1b420b,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+NHtE1H?gbowgs",한진택배 확인부탁합니다 <known_bad_url> nhte1h?gbowgs,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,73d27ba80d1b420b,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:101,KOR_phishing_data_raw.csv,101,1,phishing,phishing,known_bad_url,none,high,"[CJ대한통운]화 물 은현 관에:보관 완료고
-객 사 진보기,<<KNOWN_BAD_URL>>","[cj대한통운]화 물 은현 관에:보관 완료고 객 사 진보기,<<known_bad_url>>",contains_url|known_bad_url,True,1,False,0,True,91b478b275139855,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+객 사 진보기,<<KNOWN_BAD_URL>>","[cj대한통운]화 물 은현 관에:보관 완료고 객 사 진보기,<<known_bad_url>>",contains_url|known_bad_url,True,1,False,0,True,91b478b275139855,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:105,KOR_phishing_data_raw.csv,105,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [CJ대한통운]고객님 택배 주소가 잘못되었습니
-다 주소 수정해주세요 <KNOWN_BAD_URL>",[web발신] [cj대한통운]고객님 택배 주소가 잘못되었습니 다 주소 수정해주세요 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,bf7ea42533eb2f0e,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+다 주소 수정해주세요 <KNOWN_BAD_URL>",[web발신] [cj대한통운]고객님 택배 주소가 잘못되었습니 다 주소 수정해주세요 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,bf7ea42533eb2f0e,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:106,KOR_phishing_data_raw.csv,106,1,phishing,phishing,known_bad_url,none,high,"상품이 해당 위치로 발/송됩니다
-<KNOWN_BAD_URL>",상품이 해당 위치로 발/송됩니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,f223119cc561470f,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",상품이 해당 위치로 발/송됩니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,f223119cc561470f,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:109,KOR_phishing_data_raw.csv,109,1,phishing,phishing,known_bad_url,none,high,"고객님 주문하신물품 주소잘못확인되어
 확인/부탁드립니다 <KNOWN_BAD_URL>
-yhqcbym3",고객님 주문하신물품 주소잘못확인되어 확인/부탁드립니다 <known_bad_url> yhqcbym3,contains_url|known_bad_url,True,1,False,0,True,cdd04e344e155ebf,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+yhqcbym3",고객님 주문하신물품 주소잘못확인되어 확인/부탁드립니다 <known_bad_url> yhqcbym3,contains_url|known_bad_url,True,1,False,0,True,cdd04e344e155ebf,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:111,KOR_phishing_data_raw.csv,111,1,phishing,phishing,known_bad_url,none,high,"고객님.. 쿠팡맨 서지훈이라고합니다
 제가 오늘 새벽배송중 다쳐서 입원하는 바람에
 택배가 늦어질 것 같아서요 다행히 우체국택배
@@ -84,118 +84,118 @@ KOR_phishing_data_raw.csv:111,KOR_phishing_data_raw.csv,111,1,phishing,phishing,
 불편을 드려 죄송합니다! (다행히 택배는
 무사합니다ㅠㅠ)
 
-<KNOWN_BAD_URL>",고객님.. 쿠팡맨 서지훈이라고합니다 제가 오늘 새벽배송중 다쳐서 입원하는 바람에 택배가 늦어질 것 같아서요 다행히 우체국택배 일하는 동료가 배송해주기로 했습니다만 주소입력이 다시 필요해서 문자드립니다. 아래 링크 들어가셔서 간단히 입력만 해주시면 돼요 불편을 드려 죄송합니다! (다행히 택배는 무사합니다ㅠㅠ) <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,8eb6027872049a77,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",고객님.. 쿠팡맨 서지훈이라고합니다 제가 오늘 새벽배송중 다쳐서 입원하는 바람에 택배가 늦어질 것 같아서요 다행히 우체국택배 일하는 동료가 배송해주기로 했습니다만 주소입력이 다시 필요해서 문자드립니다. 아래 링크 들어가셔서 간단히 입력만 해주시면 돼요 불편을 드려 죄송합니다! (다행히 택배는 무사합니다ㅠㅠ) <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,8eb6027872049a77,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:115,KOR_phishing_data_raw.csv,115,1,phishing,phishing,known_bad_url,none,high,"11 월에 추가 보조금이 지급 되었으
 니 시간 내에 철회하십시오 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",11 월에 추가 보조금이 지급 되었으 니 시간 내에 철회하십시오 <known_bad_url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,dd2a0091e631a70a,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",11 월에 추가 보조금이 지급 되었으 니 시간 내에 철회하십시오 <known_bad_url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,dd2a0091e631a70a,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:119,KOR_phishing_data_raw.csv,119,1,phishing,phishing,known_bad_url,none,high,"[CJ대한통운]
 배송지를 선택해주시기바랍니다
 1:현관앞 2.경비실 3:본인수령
 <KNOWN_BAD_URL>
 
-방금 수신한 문자메시지는 해외에서 발송되었습니다.",[cj대한통운] 배송지를 선택해주시기바랍니다 1:현관앞 2.경비실 3:본인수령 <known_bad_url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,39c8046d05e6a8c9,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+방금 수신한 문자메시지는 해외에서 발송되었습니다.",[cj대한통운] 배송지를 선택해주시기바랍니다 1:현관앞 2.경비실 3:본인수령 <known_bad_url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,39c8046d05e6a8c9,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:122,KOR_phishing_data_raw.csv,122,1,phishing,phishing,known_bad_url,none,high,"[국제발신]
 ""9월""전기누진세 환급
 확인바랍니다
 <KNOWN_BAD_URL>
-friend","[국제발신] ""9월""전기누진세 환급 확인바랍니다 <known_bad_url> friend",contains_url|known_bad_url,True,1,False,0,True,f86bd0726c2c4677,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+friend","[국제발신] ""9월""전기누진세 환급 확인바랍니다 <known_bad_url> friend",contains_url|known_bad_url,True,1,False,0,True,f86bd0726c2c4677,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:140,KOR_phishing_data_raw.csv,140,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 [쿠팡] 로켓배송 2박스 오늘
 18:00~20:00 도착 예정입니다.
-확인: <KNOWN_BAD_URL>",[국외발신] [쿠팡] 로켓배송 2박스 오늘 18:00~20:00 도착 예정입니다. 확인: <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,aaa20ef5f8ccae0c,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+확인: <KNOWN_BAD_URL>",[국외발신] [쿠팡] 로켓배송 2박스 오늘 18:00~20:00 도착 예정입니다. 확인: <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,aaa20ef5f8ccae0c,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:141,KOR_phishing_data_raw.csv,141,1,phishing,phishing,known_bad_url,none,high,"[CJ대한통운]고객님
 [Web발신]
 [CJ대한통운]고객님 안녕하세여. 배
 송주소 오류로 배송이 지연되고 있습
 니다. 정확한 주소 수정해주세요.
-<KNOWN_BAD_URL>",[cj대한통운]고객님 [web발신] [cj대한통운]고객님 안녕하세여. 배 송주소 오류로 배송이 지연되고 있습 니다. 정확한 주소 수정해주세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,364ecbc95d923099,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[cj대한통운]고객님 [web발신] [cj대한통운]고객님 안녕하세여. 배 송주소 오류로 배송이 지연되고 있습 니다. 정확한 주소 수정해주세요. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,364ecbc95d923099,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:146,KOR_phishing_data_raw.csv,146,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [한진택`배]???님
 주`소가 배달되지 않습니다
-변경요청 <KNOWN_BAD_URL>",[web발신] [한진택`배]??님 주`소가 배달되지 않습니다 변경요청 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,6f91ab17c1a6cf2b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+변경요청 <KNOWN_BAD_URL>",[web발신] [한진택`배]??님 주`소가 배달되지 않습니다 변경요청 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,6f91ab17c1a6cf2b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:151,KOR_phishing_data_raw.csv,151,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 배달물예상배송일:04월16일(목요일)입니
 다.주소확인부탁드립니다 <KNOWN_BAD_URL>
-2Vx9Zj4",[web발신] 배달물예상배송일:04월16일(목요일)입니 다.주소확인부탁드립니다 <known_bad_url> 2vx9zj4,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f7aa5b3ef556d0f9,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+2Vx9Zj4",[web발신] 배달물예상배송일:04월16일(목요일)입니 다.주소확인부탁드립니다 <known_bad_url> 2vx9zj4,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f7aa5b3ef556d0f9,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:152,KOR_phishing_data_raw.csv,152,1,phishing,phishing,known_bad_url,none,high,"<PHONE>
 [Web발신]
 [긴급재난자금]
 상품권이
 도착했읍니다.확인해
 주세요. <URL>
-<KNOWN_BAD_URL>",<phone> [web발신] [긴급재난자금] 상품권이 도착했읍니다.확인해 주세요. <url> <known_bad_url>,contains_url|gift_card_request|known_bad_url|urgent_language,True,2,True,1,True,d388e9b7d74da34a,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",<phone> [web발신] [긴급재난자금] 상품권이 도착했읍니다.확인해 주세요. <url> <known_bad_url>,contains_url|gift_card_request|known_bad_url|urgent_language,True,2,True,1,True,d388e9b7d74da34a,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:153,KOR_phishing_data_raw.csv,153,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [한진택배]???고객 자료가
 명확하지 않으니 사진을 보세요
-<KNOWN_BAD_URL>",[web발신] [한진택배]??고객 자료가 명확하지 않으니 사진을 보세요 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,b4907374fa75b714,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] [한진택배]??고객 자료가 명확하지 않으니 사진을 보세요 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,b4907374fa75b714,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:157,KOR_phishing_data_raw.csv,157,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
   {질병관리청}
 코로나19 백신 예약 인증
 본인확인 <KNOWN_BAD_URL>
-psSO",[web발신] {질병관리청} 코로나19 백신 예약 인증 본인확인 <known_bad_url> psso,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,2a2d263c103c5808,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+psSO",[web발신] {질병관리청} 코로나19 백신 예약 인증 본인확인 <known_bad_url> psso,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,2a2d263c103c5808,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:159,KOR_phishing_data_raw.csv,159,1,phishing,phishing,known_bad_url,none,high,"물.품이 우편으로 발송되었으므로 분실을 방지하기
 위해 제 시간에 픽업하십시.오 <KNOWN_BAD_URL>
-yb2njqwj",물.품이 우편으로 발송되었으므로 분실을 방지하기 위해 제 시간에 픽업하십시.오 <known_bad_url> yb2njqwj,contains_url|known_bad_url,True,1,False,0,True,19445f87fe730177,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+yb2njqwj",물.품이 우편으로 발송되었으므로 분실을 방지하기 위해 제 시간에 픽업하십시.오 <known_bad_url> yb2njqwj,contains_url|known_bad_url,True,1,False,0,True,19445f87fe730177,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:160,KOR_phishing_data_raw.csv,160,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [질병관리청]코로나19 디지털 예방
 접종증명서의 발급 및 저장 본인확인
-<KNOWN_BAD_URL>",[web발신] [질병관리청]코로나19 디지털 예방 접종증명서의 발급 및 저장 본인확인 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,6899c59408a0fda7,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] [질병관리청]코로나19 디지털 예방 접종증명서의 발급 및 저장 본인확인 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,6899c59408a0fda7,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:161,KOR_phishing_data_raw.csv,161,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 해외수량 화이자 현황안내
 코로나 19 백신 확인세요
-<KNOWN_BAD_URL>",[국외발신] 해외수량 화이자 현황안내 코로나 19 백신 확인세요 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,b2af10e9fd9bada8,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국외발신] 해외수량 화이자 현황안내 코로나 19 백신 확인세요 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,b2af10e9fd9bada8,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:163,KOR_phishing_data_raw.csv,163,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020년11월 【건강검진】 내용
 이 발송◑되었습니다
 진단서보기
-<KNOWN_BAD_URL>",[web발신] 2020년11월 【건강검진】 내용 이 발송◑되었습니다 진단서보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,237d63867c57f52d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 2020년11월 【건강검진】 내용 이 발송◑되었습니다 진단서보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,237d63867c57f52d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:165,KOR_phishing_data_raw.csv,165,1,phishing,phishing,known_bad_url,none,high,"건강검진 발송 완료'(진단보고)'내용
-<KNOWN_BAD_URL>",건강검진 발송 완료'(진단보고)'내용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,5a5e0c16cd3f543c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",건강검진 발송 완료'(진단보고)'내용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,5a5e0c16cd3f543c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:166,KOR_phishing_data_raw.csv,166,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 건강검진(고지서) 발송 완료..진단서 내
-용 <KNOWN_BAD_URL>",[web발신] 건강검진(고지서) 발송 완료..진단서 내 용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,319d28905a3d33da,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+용 <KNOWN_BAD_URL>",[web발신] 건강검진(고지서) 발송 완료..진단서 내 용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,319d28905a3d33da,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:167,KOR_phishing_data_raw.csv,167,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 진단서가 발송되었습니다 [건강검
-진]: <KNOWN_BAD_URL>",[web발신] 진단서가 발송되었습니다 [건강검 진]: <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,d61bb5795cada01c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+진]: <KNOWN_BAD_URL>",[web발신] 진단서가 발송되었습니다 [건강검 진]: <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,d61bb5795cada01c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:169,KOR_phishing_data_raw.csv,169,1,phishing,phishing,known_bad_url,none,high,"""국민 건강 보험 공단 알리미""
 ""귀하""께서는 2021년 건강검진 대상자
 입니다.
 <KNOWN_BAD_URL>
 
 방금 수신한 문자메시지는 해외에서
-발송되었습니다.","""국민 건강 보험 공단 알리미"" ""귀하""께서는 2021년 건강검진 대상자 입니다. <known_bad_url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.",contains_url|known_bad_url,True,1,False,0,True,02a4979bb20e504d,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+발송되었습니다.","""국민 건강 보험 공단 알리미"" ""귀하""께서는 2021년 건강검진 대상자 입니다. <known_bad_url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.",contains_url|known_bad_url,True,1,False,0,True,02a4979bb20e504d,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:173,KOR_phishing_data_raw.csv,173,1,phishing,phishing,known_bad_url,none,high,"[web발신]
 건강검진 안내가
 발송되었습니다.(진단서 내용)
-조회 <KNOWN_BAD_URL>",[web발신] 건강검진 안내가 발송되었습니다.(진단서 내용) 조회 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,a9beaeb6b647f8a2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+조회 <KNOWN_BAD_URL>",[web발신] 건강검진 안내가 발송되었습니다.(진단서 내용) 조회 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,a9beaeb6b647f8a2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:181,KOR_phishing_data_raw.csv,181,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020 건강검진 (보고서)
-내 용 <KNOWN_BAD_URL>",[web발신] 2020 건강검진 (보고서) 내 용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,ecab2b702ebf1319,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+내 용 <KNOWN_BAD_URL>",[web발신] 2020 건강검진 (보고서) 내 용 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,ecab2b702ebf1319,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:183,KOR_phishing_data_raw.csv,183,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 <건강보험공단>
 
 ""건강보험"" ""환급금"" 확인바랍니다.
-<KNOWN_BAD_URL>","[국외발신] <건강보험공단> ""건강보험"" ""환급금"" 확인바랍니다. <known_bad_url>",contains_url|government_impersonation|known_bad_url,True,1,False,0,True,7169f62e490975d3,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>","[국외발신] <건강보험공단> ""건강보험"" ""환급금"" 확인바랍니다. <known_bad_url>",contains_url|government_impersonation|known_bad_url,True,1,False,0,True,7169f62e490975d3,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:190,KOR_phishing_data_raw.csv,190,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 건강검진내용이 발송되었습니다.진
-단서 보기 <KNOWN_BAD_URL>",[web발신] 건강검진내용이 발송되었습니다.진 단서 보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,fac9e75bc4a822ed,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+단서 보기 <KNOWN_BAD_URL>",[web발신] 건강검진내용이 발송되었습니다.진 단서 보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,fac9e75bc4a822ed,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:191,KOR_phishing_data_raw.csv,191,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020년 11월 【건강검진】 내용
 이 발송되●었습니다 진단
-서보기 <KNOWN_BAD_URL>",[web발신] 2020년 11월 【건강검진】 내용 이 발송되●었습니다 진단 서보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,ce62ed002f20547c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+서보기 <KNOWN_BAD_URL>",[web발신] 2020년 11월 【건강검진】 내용 이 발송되●었습니다 진단 서보기 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,ce62ed002f20547c,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:193,KOR_phishing_data_raw.csv,193,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020 건강검진 (보고서)  내 용 https:/
-/<KNOWN_BAD_URL>",[web발신] 2020 건강검진 (보고서) 내 용 https:/ /<known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,c401f29935b9a8f9,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+/<KNOWN_BAD_URL>",[web발신] 2020 건강검진 (보고서) 내 용 https:/ /<known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,c401f29935b9a8f9,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:199,KOR_phishing_data_raw.csv,199,1,phishing,phishing,known_bad_url,none,high,"상품이 배송되었습니다. 자세한
 내용을 보려면 아래 URL을 클릭
 하세요. <KNOWN_BAD_URL>
-ya5msabu",상품이 배송되었습니다. 자세한 내용을 보려면 아래 url을 클릭 하세요. <known_bad_url> ya5msabu,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,9ba34e044e3e46b3,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+ya5msabu",상품이 배송되었습니다. 자세한 내용을 보려면 아래 url을 클릭 하세요. <known_bad_url> ya5msabu,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,9ba34e044e3e46b3,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:223,KOR_phishing_data_raw.csv,223,1,phishing,phishing,known_bad_url,none,high,"[국제발신]
 [중기부에서알려드립니다.]
 2차버팀목자금 플러스 지원
 대상자입니다.절차 확인바랍니다
 
-<KNOWN_BAD_URL>",[국제발신] [중기부에서알려드립니다.] 2차버팀목자금 플러스 지원 대상자입니다.절차 확인바랍니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,bb68cc330204d615,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국제발신] [중기부에서알려드립니다.] 2차버팀목자금 플러스 지원 대상자입니다.절차 확인바랍니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,bb68cc330204d615,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:224,KOR_phishing_data_raw.csv,224,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 변경된 결혼식 일정
 알려드립니다.
@@ -203,138 +203,138 @@ KOR_phishing_data_raw.csv:224,KOR_phishing_data_raw.csv,224,1,phishing,phishing,
 뵙고 싶습니다.
 <KNOWN_BAD_URL>
 
-청첩장 확인",[web발신] 변경된 결혼식 일정 알려드립니다. 건강한 모습으로 뵙고 싶습니다. <known_bad_url> 청첩장 확인,contains_url|known_bad_url,True,1,False,0,True,20e035c17865d495,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+청첩장 확인",[web발신] 변경된 결혼식 일정 알려드립니다. 건강한 모습으로 뵙고 싶습니다. <known_bad_url> 청첩장 확인,contains_url|known_bad_url,True,1,False,0,True,20e035c17865d495,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:225,KOR_phishing_data_raw.csv,225,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 카카오톡 선물하기 교환내역 조회
-<KNOWN_BAD_URL>",[web발신] 카카오톡 선물하기 교환내역 조회 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,eb7bfd180b1c3a76,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 카카오톡 선물하기 교환내역 조회 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,eb7bfd180b1c3a76,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:230,KOR_phishing_data_raw.csv,230,1,phishing,phishing,known_bad_url,none,high,"우체국택배 확인부탁합니다..
-<KNOWN_BAD_URL>",우체국택배 확인부탁합니다.. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,39b621a0760e87c4,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",우체국택배 확인부탁합니다.. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,39b621a0760e87c4,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:232,KOR_phishing_data_raw.csv,232,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 국민연금 모바일 통지서
 건강보험공단
-<KNOWN_BAD_URL>",[국외발신] 국민연금 모바일 통지서 건강보험공단 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,2ae83d0ec49f6e24,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국외발신] 국민연금 모바일 통지서 건강보험공단 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,2ae83d0ec49f6e24,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:234,KOR_phishing_data_raw.csv,234,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 [국내발신]
 환급금조회/환급신청
 국민건강보험공단
-<KNOWN_BAD_URL>",[국외발신] [국내발신] 환급금조회/환급신청 국민건강보험공단 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,586e85fc47c96003,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국외발신] [국내발신] 환급금조회/환급신청 국민건강보험공단 <known_bad_url>,contains_url|government_impersonation|known_bad_url,True,1,False,0,True,586e85fc47c96003,2,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:236,KOR_phishing_data_raw.csv,236,1,phishing,phishing,known_bad_url,none,high,"귀하의 Google 계정이
 해외에서 로그인시도 되었습니다
 본인이 아니라면 확인후 차단하세요
-http:://<KNOWN_BAD_URL>",귀하의 google 계정이 해외에서 로그인시도 되었습니다 본인이 아니라면 확인후 차단하세요 http:://<known_bad_url>,contains_url|credential_request|known_bad_url,True,1,False,0,True,4c69299e44ae5ba9,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+http:://<KNOWN_BAD_URL>",귀하의 google 계정이 해외에서 로그인시도 되었습니다 본인이 아니라면 확인후 차단하세요 http:://<known_bad_url>,contains_url|credential_request|known_bad_url,True,1,False,0,True,4c69299e44ae5ba9,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:237,KOR_phishing_data_raw.csv,237,1,phishing,phishing,known_bad_url,none,high,"[국외발신]
 귀하의 google 계정이 해외에서 로그인시
 도 되었습니다 본인이 아니면 확인해주세
 요.
-<KNOWN_BAD_URL>",[국외발신] 귀하의 google 계정이 해외에서 로그인시 도 되었습니다 본인이 아니면 확인해주세 요. <known_bad_url>,contains_url|credential_request|known_bad_url,True,1,False,0,True,de5ae9896bcc44d3,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[국외발신] 귀하의 google 계정이 해외에서 로그인시 도 되었습니다 본인이 아니면 확인해주세 요. <known_bad_url>,contains_url|credential_request|known_bad_url,True,1,False,0,True,de5ae9896bcc44d3,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:238,KOR_phishing_data_raw.csv,238,1,phishing,phishing,known_bad_url,none,high,"상품이 배송되었는지 확인하십시오.
-<KNOWN_BAD_URL>",상품이 배송되었는지 확인하십시오. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,cddfb4405e5af3b4,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",상품이 배송되었는지 확인하십시오. <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,cddfb4405e5af3b4,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:240,KOR_phishing_data_raw.csv,240,1,phishing,phishing,known_bad_url,none,high,"구매 한 선물은 CJ택배에서 배송되었으며
 배송 시간은 다음과 같습니다 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",구매 한 선물은 cj택배에서 배송되었으며 배송 시간은 다음과 같습니다 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url|payment_notification_impersonation,True,2,False,0,True,8477cf113a11a925,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",구매 한 선물은 cj택배에서 배송되었으며 배송 시간은 다음과 같습니다 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url|payment_notification_impersonation,True,2,False,0,True,8477cf113a11a925,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:241,KOR_phishing_data_raw.csv,241,1,phishing,phishing,known_bad_url,none,high,"로젠택배 확인부탁합니다 <KNOWN_BAD_URL>
-0w1XEgs?piuaxs",로젠택배 확인부탁합니다 <known_bad_url> 0w1xegs?piuaxs,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f79626562fd099ed,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+0w1XEgs?piuaxs",로젠택배 확인부탁합니다 <known_bad_url> 0w1xegs?piuaxs,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,f79626562fd099ed,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:243,KOR_phishing_data_raw.csv,243,1,phishing,phishing,known_bad_url,none,high,"상품이 발송되었 습니다 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",상품이 발송되었 습니다 <known_bad_url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,185d318b01bec8e7,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",상품이 발송되었 습니다 <known_bad_url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,185d318b01bec8e7,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:244,KOR_phishing_data_raw.csv,244,1,phishing,phishing,known_bad_url,none,high,"[CJ대한통운] 9/03
 [Web발신]
 [CJ대한통운] 9/03 택배 주소가
 구체적이지 않습니다 상세 주소
-확인<KNOWN_BAD_URL>",[cj대한통운] 9/03 [web발신] [cj대한통운] 9/03 택배 주소가 구체적이지 않습니다 상세 주소 확인<known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,d7cc8ef9e6fdae60,1,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+확인<KNOWN_BAD_URL>",[cj대한통운] 9/03 [web발신] [cj대한통운] 9/03 택배 주소가 구체적이지 않습니다 상세 주소 확인<known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,d7cc8ef9e6fdae60,1,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:245,KOR_phishing_data_raw.csv,245,1,phishing,phishing,known_bad_url,none,high,"[C J대한통운]택 배배송 불
 가""주""소불완 전함,즉시변경 부탁드
-립 니 다.{ <KNOWN_BAD_URL> }","[c j대한통운]택 배배송 불 가""주""소불완 전함,즉시변경 부탁드 립 니 다.{ <known_bad_url> }",contains_url|delivery_impersonation|known_bad_url|urgent_language,True,1,False,0,True,e3ab451d70ac9764,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+립 니 다.{ <KNOWN_BAD_URL> }","[c j대한통운]택 배배송 불 가""주""소불완 전함,즉시변경 부탁드 립 니 다.{ <known_bad_url> }",contains_url|delivery_impersonation|known_bad_url|urgent_language,True,1,False,0,True,e3ab451d70ac9764,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:247,KOR_phishing_data_raw.csv,247,1,phishing,phishing,known_bad_url,none,high,"[미국직구 5T] ???
 [Web발신]
 [미국직구 5T] ??? 고객님 제품이
 발송 됐습니다. 통관 및 배송조회
 ( <KNOWN_BAD_URL> ) 감
-사합니다",[미국직구 5t] ?? [web발신] [미국직구 5t] ?? 고객님 제품이 발송 됐습니다. 통관 및 배송조회 ( <known_bad_url> ) 감 사합니다,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,758ce57d2301765b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+사합니다",[미국직구 5t] ?? [web발신] [미국직구 5t] ?? 고객님 제품이 발송 됐습니다. 통관 및 배송조회 ( <known_bad_url> ) 감 사합니다,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,758ce57d2301765b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:250,KOR_phishing_data_raw.csv,250,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [CJ대한통운] ??? 4/23물품주소
 모호해주소변경부탁드립.<URL>
-<KNOWN_BAD_URL>",[web발신] [cj대한통운] ?? 4/23물품주소 모호해주소변경부탁드립.<url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,c2677bdda12b5c8d,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] [cj대한통운] ?? 4/23물품주소 모호해주소변경부탁드립.<url> <known_bad_url>,contains_url|known_bad_url,True,2,False,0,True,c2677bdda12b5c8d,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:253,KOR_phishing_data_raw.csv,253,1,phishing,phishing,known_bad_url,none,high,"[한진택배]???.4/24고객님배송 재확
 인바람.주소지확인. <KNOWN_BAD_URL>
-<URL>",[한진택배]??.4/24고객님배송 재확 인바람.주소지확인. <known_bad_url> <url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,536104cdd76a8b9a,1,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<URL>",[한진택배]??.4/24고객님배송 재확 인바람.주소지확인. <known_bad_url> <url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,536104cdd76a8b9a,1,test,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:255,KOR_phishing_data_raw.csv,255,1,phishing,phishing,known_bad_url,none,high,"cu 편의점 택배 확인부탁합니다
 ---------
-<KNOWN_BAD_URL>",cu 편의점 택배 확인부탁합니다 --------- <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,3ac3d214a8c53f15,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",cu 편의점 택배 확인부탁합니다 --------- <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,3ac3d214a8c53f15,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:257,KOR_phishing_data_raw.csv,257,1,phishing,phishing,known_bad_url,none,high,"[로젠택배]등기소포 수취불
 가상태입니다.주소지확인/
 변경요망:<KNOWN_BAD_URL>
-xPj3atQN",[로젠택배]등기소포 수취불 가상태입니다.주소지확인/ 변경요망:<known_bad_url> xpj3atqn,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,a49f8a8233b65641,1,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+xPj3atQN",[로젠택배]등기소포 수취불 가상태입니다.주소지확인/ 변경요망:<known_bad_url> xpj3atqn,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,a49f8a8233b65641,1,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:261,KOR_phishing_data_raw.csv,261,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [CJ대한통운] ???주소가 틀려서
 물건 배송이 안돼요.주소 재확 <KNOWN_BAD_URL>
-2VAF6bL",[web발신] [cj대한통운] ??주소가 틀려서 물건 배송이 안돼요.주소 재확 <known_bad_url> 2vaf6bl,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,ebe33c58dd6ee97b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+2VAF6bL",[web발신] [cj대한통운] ??주소가 틀려서 물건 배송이 안돼요.주소 재확 <known_bad_url> 2vaf6bl,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,ebe33c58dd6ee97b,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:262,KOR_phishing_data_raw.csv,262,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [CJ대한통운]고객님 주소 오류로 인
 한 배송이 실패 주소 확인 <KNOWN_BAD_URL>
-2JRTMz0",[web발신] [cj대한통운]고객님 주소 오류로 인 한 배송이 실패 주소 확인 <known_bad_url> 2jrtmz0,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,b236db12fc492eb7,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+2JRTMz0",[web발신] [cj대한통운]고객님 주소 오류로 인 한 배송이 실패 주소 확인 <known_bad_url> 2jrtmz0,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,b236db12fc492eb7,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:263,KOR_phishing_data_raw.csv,263,1,phishing,phishing,known_bad_url,none,high,"배송 업체에서 배송을 준비했으며 오
 늘 17:08에 배송 될 예정입니다 자세
 히보기 <KNOWN_BAD_URL>
-yeh8245q",배송 업체에서 배송을 준비했으며 오 늘 17:08에 배송 될 예정입니다 자세 히보기 <known_bad_url> yeh8245q,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,575f15d8124359a4,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+yeh8245q",배송 업체에서 배송을 준비했으며 오 늘 17:08에 배송 될 예정입니다 자세 히보기 <known_bad_url> yeh8245q,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,575f15d8124359a4,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:266,KOR_phishing_data_raw.csv,266,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [대한통운] 발송보류 주소확인
 
-<KNOWN_BAD_URL>",[web발신] [대한통운] 발송보류 주소확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,a81d5ee193402033,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] [대한통운] 발송보류 주소확인 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,a81d5ee193402033,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:271,KOR_phishing_data_raw.csv,271,1,phishing,phishing,known_bad_url,none,high,"[CJ대한통운]??? 7월 ?일 택배송달할수
 없으니주소를변경요망 <KNOWN_BAD_URL>
-<KNOWN_BAD_URL>",[cj대한통운]?? 7월 ?일 택배송달할수 없으니주소를변경요망 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,9828593aca048481,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[cj대한통운]?? 7월 ?일 택배송달할수 없으니주소를변경요망 <known_bad_url> <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,9828593aca048481,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:272,KOR_phishing_data_raw.csv,272,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 [한진택배]박주현05/06 택배
 주.소 모호해 주.소 변경부탁드
-립니다 <KNOWN_BAD_URL>",[web발신] [한진택배]박주현05/06 택배 주.소 모호해 주.소 변경부탁드 립니다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,45ab07e054ca8ebc,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+립니다 <KNOWN_BAD_URL>",[web발신] [한진택배]박주현05/06 택배 주.소 모호해 주.소 변경부탁드 립니다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,45ab07e054ca8ebc,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:282,KOR_phishing_data_raw.csv,282,1,phishing,phishing,known_bad_url,none,high,"로켓배송 1박스 오늘 13:00~15:00
 도착 예정입니다.
 사진: <KNOWN_BAD_URL>
 <URL>
 
-방금 수신한 문자메시지는 해외에서 발송되었습니다.",로켓배송 1박스 오늘 13:00~15:00 도착 예정입니다. 사진: <known_bad_url> <url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,9ade0e77dc24de35,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+방금 수신한 문자메시지는 해외에서 발송되었습니다.",로켓배송 1박스 오늘 13:00~15:00 도착 예정입니다. 사진: <known_bad_url> <url> 방금 수신한 문자메시지는 해외에서 발송되었습니다.,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,9ade0e77dc24de35,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:285,KOR_phishing_data_raw.csv,285,1,phishing,phishing,known_bad_url,none,high,"법우너 민사처벌내용입니다
-<KNOWN_BAD_URL>",법우너 민사처벌내용입니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3743e4b1462f34d3,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",법우너 민사처벌내용입니다 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3743e4b1462f34d3,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:288,KOR_phishing_data_raw.csv,288,1,phishing,phishing,known_bad_url,none,high,"고객님 택배 배송2~3일도착예
 정 배송조회▶ <KNOWN_BAD_URL>
 <URL>
-88/ <우체국택배>",고객님 택배 배송2~3일도착예 정 배송조회▶ <known_bad_url> <url> 88/ <우체국택배>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,b4eb1c9e3846501f,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+88/ <우체국택배>",고객님 택배 배송2~3일도착예 정 배송조회▶ <known_bad_url> <url> 88/ <우체국택배>,contains_url|delivery_impersonation|known_bad_url,True,2,False,0,True,b4eb1c9e3846501f,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:292,KOR_phishing_data_raw.csv,292,1,phishing,phishing,known_bad_url,none,high,"선물 보냈어 확인해봐<KNOWN_BAD_URL>
 <URL>
 
 선물 보냈어 확인해봐<KNOWN_BAD_URL>
-<URL>",선물 보냈어 확인해봐<known_bad_url> <url> 선물 보냈어 확인해봐<known_bad_url> <url>,contains_url|known_bad_url,True,4,False,0,True,5ddfefecc57acdf2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<URL>",선물 보냈어 확인해봐<known_bad_url> <url> 선물 보냈어 확인해봐<known_bad_url> <url>,contains_url|known_bad_url,True,4,False,0,True,5ddfefecc57acdf2,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:295,KOR_phishing_data_raw.csv,295,1,phishing,phishing,known_bad_url,none,high,"상점물품 배송했습니다 확인부탁합니
-다 <KNOWN_BAD_URL>",상점물품 배송했습니다 확인부탁합니 다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,effa2c2635855b34,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+다 <KNOWN_BAD_URL>",상점물품 배송했습니다 확인부탁합니 다 <known_bad_url>,contains_url|delivery_impersonation|known_bad_url,True,1,False,0,True,effa2c2635855b34,2,validation,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:309,KOR_phishing_data_raw.csv,309,1,phishing,phishing,known_bad_url,none,high,"구매하신 사은품은 원하는 곳으로 보냈으니 받아 주세요
-<KNOWN_BAD_URL>",구매하신 사은품은 원하는 곳으로 보냈으니 받아 주세요 <known_bad_url>,contains_url|known_bad_url|payment_notification_impersonation,True,1,False,0,True,eb6ba9071cfb2612,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",구매하신 사은품은 원하는 곳으로 보냈으니 받아 주세요 <known_bad_url>,contains_url|known_bad_url|payment_notification_impersonation,True,1,False,0,True,eb6ba9071cfb2612,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:319,KOR_phishing_data_raw.csv,319,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 드디어 저희 결혼합니다
 오셔서 격려 해주세요
 위치 : 노블레스 웨딩
 
-<KNOWN_BAD_URL>",[web발신] 드디어 저희 결혼합니다 오셔서 격려 해주세요 위치 : 노블레스 웨딩 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3688bf7c7637bf4d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 드디어 저희 결혼합니다 오셔서 격려 해주세요 위치 : 노블레스 웨딩 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,3688bf7c7637bf4d,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:320,KOR_phishing_data_raw.csv,320,1,phishing,phishing,known_bad_url,none,high,"2020년11월23일
 (건강검진) 처리 완료
 세부 정보 보기 <KNOWN_BAD_URL>
-7huUroD",2020년11월23일 (건강검진) 처리 완료 세부 정보 보기 <known_bad_url> 7huurod,contains_url|known_bad_url,True,1,False,0,True,19c38d50a2654db0,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+7huUroD",2020년11월23일 (건강검진) 처리 완료 세부 정보 보기 <known_bad_url> 7huurod,contains_url|known_bad_url,True,1,False,0,True,19c38d50a2654db0,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:323,KOR_phishing_data_raw.csv,323,1,phishing,phishing,known_bad_url,none,high,"2020/10/22 〔건_강검진 통지 내 용 을
-확인하세요〕  <KNOWN_BAD_URL>",2020/10/22 〔건_강검진 통지 내 용 을 확인하세요〕 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,b2fdc7926361a408,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+확인하세요〕  <KNOWN_BAD_URL>",2020/10/22 〔건_강검진 통지 내 용 을 확인하세요〕 <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,b2fdc7926361a408,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:329,KOR_phishing_data_raw.csv,329,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020년 11월 〔건강검진〕 내용 발송완료
 진단서보고내 용조회▷
-<KNOWN_BAD_URL>",[web발신] 2020년 11월 〔건강검진〕 내용 발송완료 진단서보고내 용조회▷ <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,67af86f89844cdfc,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 2020년 11월 〔건강검진〕 내용 발송완료 진단서보고내 용조회▷ <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,67af86f89844cdfc,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:330,KOR_phishing_data_raw.csv,330,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020/11/02 〔건강검진〕 내용이 발송되
 었습니다 진단서 보기>
-<KNOWN_BAD_URL>",[web발신] 2020/11/02 〔건강검진〕 내용이 발송되 었습니다 진단서 보기> <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,8f6d82b25f826510,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+<KNOWN_BAD_URL>",[web발신] 2020/11/02 〔건강검진〕 내용이 발송되 었습니다 진단서 보기> <known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,8f6d82b25f826510,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:336,KOR_phishing_data_raw.csv,336,1,phishing,phishing,known_bad_url,none,high,"[Web발신]
 2020년11월 〔건강검진〕 내용발송 완료 진단서보고내
-용조회▶<KNOWN_BAD_URL>",[web발신] 2020년11월 〔건강검진〕 내용발송 완료 진단서보고내 용조회▶<known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,21945ff04890d4ff,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+용조회▶<KNOWN_BAD_URL>",[web발신] 2020년11월 〔건강검진〕 내용발송 완료 진단서보고내 용조회▶<known_bad_url>,contains_url|known_bad_url,True,1,False,0,True,21945ff04890d4ff,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:465,KOR_phishing_data_raw.csv,465,1,phishing,phishing,known_bad_url,none,high,"(광고) 안녕하세요 요즘 코로나때문에 취업을 못하시는분들에게 일자리를 제공해드리고있습니다 금융업계 전문 외근직 아르바이트 하실분들 구하고있습니다 전국 각지역 출장가능하신분들 교통비 지원및 건당 당일 바로 지급해드리고있습니다 관심있는분들 단기간에 목돈 마련하고싶으신분들 연락많이주세요^^ 무료거부 <PHONE>
 (광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: aszx880 상담접속링크: <KNOWN_BAD_URL> 무료거부 <PHONE>
-(광고) 안녕하세요 김휘진법무사입니다 저희와 함께 성실하게 일하실분을 모집하고 있습니다 저희는 금융사측에서 수탁받은 채권회수업무를 저희측에서 담당하고있구요 코로나사태로인해 일일이 지방출장이 힘들다보니 전국 각지방내에 채권회수하실분 모집하고있습니다. 업무 부분에있어서는 어려운부분이 전혀 없습니다 누구나 하실수 있는 업무이십니다 하루일급 15만원 당일 지급입니다 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다.성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. [모집내용] - 급 여 : 150,000원(당일지급) - 근무요일 : 월~금(협의가능) - 근무시간 : 10:00 ~ 18:00 (협의가능) 무료거부 <PHONE>","(광고) 안녕하세요 요즘 코로나때문에 취업을 못하시는분들에게 일자리를 제공해드리고있습니다 금융업계 전문 외근직 아르바이트 하실분들 구하고있습니다 전국 각지역 출장가능하신분들 교통비 지원및 건당 당일 바로 지급해드리고있습니다 관심있는분들 단기간에 목돈 마련하고싶으신분들 연락많이주세요^^ 무료거부 <phone> (광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: aszx880 상담접속링크: <known_bad_url> 무료거부 <phone> (광고) 안녕하세요 김휘진법무사입니다 저희와 함께 성실하게 일하실분을 모집하고 있습니다 저희는 금융사측에서 수탁받은 채권회수업무를 저희측에서 담당하고있구요 코로나사태로인해 일일이 지방출장이 힘들다보니 전국 각지방내에 채권회수하실분 모집하고있습니다. 업무 부분에있어서는 어려운부분이 전혀 없습니다 누구나 하실수 있는 업무이십니다 하루일급 15만원 당일 지급입니다 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다.성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. [모집내용] - 급 여 : 150,000원(당일지급) - 근무요일 : 월~금(협의가능) - 근무시간 : 10:00 ~ 18:00 (협의가능) 무료거부 <phone>",contains_url|financial_institution_impersonation|known_bad_url|money_transfer_request|spam_ad|urgent_language,True,1,True,3,True,2442e91153cc9566,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+(광고) 안녕하세요 김휘진법무사입니다 저희와 함께 성실하게 일하실분을 모집하고 있습니다 저희는 금융사측에서 수탁받은 채권회수업무를 저희측에서 담당하고있구요 코로나사태로인해 일일이 지방출장이 힘들다보니 전국 각지방내에 채권회수하실분 모집하고있습니다. 업무 부분에있어서는 어려운부분이 전혀 없습니다 누구나 하실수 있는 업무이십니다 하루일급 15만원 당일 지급입니다 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다.성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. [모집내용] - 급 여 : 150,000원(당일지급) - 근무요일 : 월~금(협의가능) - 근무시간 : 10:00 ~ 18:00 (협의가능) 무료거부 <PHONE>","(광고) 안녕하세요 요즘 코로나때문에 취업을 못하시는분들에게 일자리를 제공해드리고있습니다 금융업계 전문 외근직 아르바이트 하실분들 구하고있습니다 전국 각지역 출장가능하신분들 교통비 지원및 건당 당일 바로 지급해드리고있습니다 관심있는분들 단기간에 목돈 마련하고싶으신분들 연락많이주세요^^ 무료거부 <phone> (광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: aszx880 상담접속링크: <known_bad_url> 무료거부 <phone> (광고) 안녕하세요 김휘진법무사입니다 저희와 함께 성실하게 일하실분을 모집하고 있습니다 저희는 금융사측에서 수탁받은 채권회수업무를 저희측에서 담당하고있구요 코로나사태로인해 일일이 지방출장이 힘들다보니 전국 각지방내에 채권회수하실분 모집하고있습니다. 업무 부분에있어서는 어려운부분이 전혀 없습니다 누구나 하실수 있는 업무이십니다 하루일급 15만원 당일 지급입니다 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다.성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. [모집내용] - 급 여 : 150,000원(당일지급) - 근무요일 : 월~금(협의가능) - 근무시간 : 10:00 ~ 18:00 (협의가능) 무료거부 <phone>",contains_url|financial_institution_impersonation|known_bad_url|money_transfer_request|spam_ad|urgent_language,True,1,True,3,True,2442e91153cc9566,2,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False
 KOR_phishing_data_raw.csv:468,KOR_phishing_data_raw.csv,468,1,phishing,phishing,known_bad_url,none,high,"(광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <KNOWN_BAD_URL> 무료거부 <PHONE>
 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <KNOWN_BAD_URL>
 (광고) 9월 정부지원 신규상품및 긴급정부지원생활안정자금 안내입니다. [지원 한도] 한도: 500 ~ 5000 상황방법: 원리금균등상환 상황기간: 1년부터 최대 7년 <지원대상> -소득증빙이 불가능한분도 가능 -무직 학생 주부도 가능 -신불자및 연체자 가능 * 가조회로 인하여 고객님 신용도는 100% 문제가 없습니다. 요즘 코로나 문제가 심각한 상황이여서 마스크를 꼭 착용해 주시기 바랍니다. 카톡: aszx880 주소: 무료거부 <PHONE>
-(광고) [지원 한도] 한도: 500 ~ 5000 상환방법: 원리금 균등 상환 상환기간: 1년부터 최대 7년 무료거부 <PHONE>","(광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <known_bad_url> 무료거부 <phone> 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <known_bad_url> (광고) 9월 정부지원 신규상품및 긴급정부지원생활안정자금 안내입니다. [지원 한도] 한도: 500 ~ 5000 상황방법: 원리금균등상환 상황기간: 1년부터 최대 7년 <지원대상> -소득증빙이 불가능한분도 가능 -무직 학생 주부도 가능 -신불자및 연체자 가능 * 가조회로 인하여 고객님 신용도는 100% 문제가 없습니다. 요즘 코로나 문제가 심각한 상황이여서 마스크를 꼭 착용해 주시기 바랍니다. 카톡: aszx880 주소: 무료거부 <phone> (광고) [지원 한도] 한도: 500 ~ 5000 상환방법: 원리금 균등 상환 상환기간: 1년부터 최대 7년 무료거부 <phone>",contains_url|government_impersonation|known_bad_url|spam_ad|urgent_language,True,2,True,3,True,5aa390cb87127206,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,,phishing,known_bad_url,False
+(광고) [지원 한도] 한도: 500 ~ 5000 상환방법: 원리금 균등 상환 상환기간: 1년부터 최대 7년 무료거부 <PHONE>","(광고) 저희업체는 중계업 뿐만아니라 부동산 경매대행, 매입및회수 업무도 하고있습니다 말그대로 단순노무직이라고보시면되는데 하루일당은 당일 선지급입니다 하루 건수가 많기에 정확하고 빠르게움직일수있는분, 책임감있고 끈기있게 하실분 우선적으로 모집하고있습니다. [모집내용] -(당일선지급 / 하루최소1건이상보장) - 근무요일 : 월~금(협의가능) - 근무시간 : 09:00 ~ 18:00 (협의가능) 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <known_bad_url> 무료거부 <phone> 하루 최소 1건 많게는 5건이상도 가능합니다. 성실하고 돈욕심많으신분들 원합니다 코로나사태로 모두힘들지만 같이 돈많이벌면서 파이팅있게일하실분 환영합니다. 카카오톡: gys331 상담접속링크: <known_bad_url> (광고) 9월 정부지원 신규상품및 긴급정부지원생활안정자금 안내입니다. [지원 한도] 한도: 500 ~ 5000 상황방법: 원리금균등상환 상황기간: 1년부터 최대 7년 <지원대상> -소득증빙이 불가능한분도 가능 -무직 학생 주부도 가능 -신불자및 연체자 가능 * 가조회로 인하여 고객님 신용도는 100% 문제가 없습니다. 요즘 코로나 문제가 심각한 상황이여서 마스크를 꼭 착용해 주시기 바랍니다. 카톡: aszx880 주소: 무료거부 <phone> (광고) [지원 한도] 한도: 500 ~ 5000 상환방법: 원리금 균등 상환 상환기간: 1년부터 최대 7년 무료거부 <phone>",contains_url|government_impersonation|known_bad_url|spam_ad|urgent_language,True,2,True,3,True,5aa390cb87127206,1,train,include,source_or_rule_confirmed,high,not_needed,원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다.,phishing,known_bad_url,,phishing,known_bad_url,False

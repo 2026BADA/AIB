@@ -13,10 +13,11 @@
 - non_phishing rows: 48297
 - manual_review_required_rows: 5149
 - excluded_rows: 104
-- corrected_label_or_type_rows: 5312
+- corrected_label_or_type_rows: 1391
 
 ## Main Files
 
+- manual review rows keep the base label/type; review suggestions are separate in `review_recommended_label` and `review_recommended_type`
 - `final_messages_train_ready.csv`: 학습 포함 확정 행
 - `manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행
 - `excluded_from_training.csv`: 문자 도메인과 거리가 있어 학습 제외한 행

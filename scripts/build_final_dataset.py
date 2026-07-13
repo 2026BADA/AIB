@@ -51,6 +51,8 @@ FINAL_COLUMNS = [
     "review_confidence",
     "review_decision",
     "review_reason",
+    "review_recommended_label",
+    "review_recommended_type",
     "training_exclusion_reason",
     "original_label",
     "original_type",
@@ -137,12 +139,16 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
     review_status = "source_or_rule_confirmed"
     review_confidence = "high"
     review_decision = "not_needed"
+    review_recommended_label = original_label
+    review_recommended_type = original_type
     review_reason = "원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다."
     training_status = "include"
     training_exclusion_reason = ""
 
     if needs_review:
         reviewed = review_row(row)
+        review_recommended_label = reviewed["reviewer_label"]
+        review_recommended_type = reviewed["reviewer_type"]
         final_label = reviewed["reviewer_label"]
         final_phishing_type, final_non_phishing_type = final_types(
             final_label, reviewed["reviewer_type"]
@@ -175,6 +181,12 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
                 f"{review_reason} known-bad URL 근거와 비피싱 결론이 충돌해 학습에서는 제외합니다."
             )
 
+        if training_status == "manual_review":
+            final_label = original_label
+            final_phishing_type, final_non_phishing_type = final_types(
+                original_label, original_type
+            )
+
     risk_level = resolved_risk_level(final_label, final_phishing_type, final_non_phishing_type)
     output = {column: row.get(column, "") for column in row.index}
     output.update(
@@ -188,6 +200,8 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
             "review_confidence": review_confidence,
             "review_decision": review_decision,
             "review_reason": review_reason,
+            "review_recommended_label": review_recommended_label,
+            "review_recommended_type": review_recommended_type,
             "training_exclusion_reason": training_exclusion_reason,
             "original_label": original_label,
             "original_type": original_type,
@@ -521,7 +535,13 @@ def write_reports(
     lines.extend(["", "## Split Counts"])
     for key, count in checks["split_counts"].items():
         lines.append(f"- {key}: {count}")
-    lines.extend(["", "## Review Policy"])
+    lines.extend(
+        [
+            "",
+            "## Review Policy",
+            "- manual review rows keep the base label/type in canonical fields; rule suggestions are stored in `review_recommended_label` and `review_recommended_type`",
+        ]
+    )
     lines.extend(
         [
             "- `fix_label_or_keep_phishing`, `fix_type_or_keep_non_phishing`, `keep_non_phishing`만 학습 포함",
@@ -557,6 +577,7 @@ def write_reports(
         "",
         "## Main Files",
         "",
+        "- manual review rows keep the base label/type; review suggestions are separate in `review_recommended_label` and `review_recommended_type`",
         "- `final_messages_train_ready.csv`: 학습 포함 확정 행",
         "- `manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행",
         "- `excluded_from_training.csv`: 문자 도메인과 거리가 있어 학습 제외한 행",
