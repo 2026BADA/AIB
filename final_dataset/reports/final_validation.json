@@ -1,6 +1,11 @@
 {
   "passed": true,
   "source_rows": 55470,
+  "url_reputation_counts": {
+    "trusted_candidate_domains": 10000,
+    "known_untrusted_urls": 18109,
+    "exact_domain_overlaps_removed": 8
+  },
   "normal_message_sensitive_content_deleted_rows": 0,
   "normal_message_sensitive_content_deleted_counts": {},
   "all_rows": 55470,

@@ -6,6 +6,8 @@
 ## Output Summary
 
 - source_rows: 55470
+- trusted_candidate_domains: 10000
+- known_untrusted_urls: 18109
 - normal_message_sensitive_content_deleted_rows: 0
 - total_retained_rows: 55470
 - training_ready_rows: 50217
@@ -26,6 +28,8 @@
 - `by_category/*.csv`: 최종 라벨/유형별 CSV
 - `reports/final_validation.md`: 검증 결과와 적용 정책
 - `reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과
+- `url_reputation/trusted_candidate_domains.csv`: top-1m 상위 10,000개 기반 신뢰 후보 도메인
+- `url_reputation/known_untrusted_urls.csv`: 피싱·불법 스팸 위험 URL 통합 목록
 
 ## Label Policy
 
