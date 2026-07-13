@@ -1,66 +1,63 @@
 {
   "passed": true,
-  "source_rows": 55820,
+  "source_rows": 55470,
   "normal_message_sensitive_content_deleted_rows": 0,
   "normal_message_sensitive_content_deleted_counts": {},
-  "all_rows": 55820,
-  "training_ready_rows": 50567,
+  "all_rows": 55470,
+  "training_ready_rows": 50217,
   "manual_review_required_rows": 5149,
   "excluded_rows": 104,
-  "corrected_label_or_type_rows": 1391,
+  "corrected_label_or_type_rows": 1476,
   "training_status_counts": {
-    "include": 50567,
+    "include": 50217,
     "manual_review": 5149,
     "exclude": 104
   },
   "review_decision_counts": {
-    "not_needed": 46757,
-    "fix_label_or_keep_phishing": 1040,
-    "fix_type_or_keep_non_phishing": 1312,
+    "not_needed": 46319,
+    "fix_label_or_keep_phishing": 1038,
+    "fix_type_or_keep_non_phishing": 1402,
     "manual_review_needed": 5114,
     "keep_non_phishing": 1493,
     "use_as_negative_or_exclude": 104
   },
   "review_confidence_counts": {
-    "high": 49014,
+    "high": 48664,
     "medium": 1692,
     "low": 5114
   },
   "label_counts": {
-    "phishing": 2270,
-    "non_phishing": 48297
+    "phishing": 2180,
+    "non_phishing": 48037
   },
   "phishing_type_counts": {
-    "general_phishing": 516,
+    "general_phishing": 443,
     "credential_theft": 74,
-    "family_impersonation": 80,
+    "family_impersonation": 69,
     "link_phishing": 174,
-    "financial_institution_impersonation": 246,
+    "financial_institution_impersonation": 254,
     "personal_information_theft": 35,
-    "gift_card_scam": 7,
-    "government_impersonation": 135,
+    "government_impersonation": 136,
     "known_bad_url": 87,
     "payment_notification_impersonation": 265,
-    "delivery_impersonation": 643,
-    "investment_loan_scam": 6,
-    "malicious_app_install": 2
+    "delivery_impersonation": 643
   },
   "non_phishing_type_counts": {
-    "normal_message": 44753,
+    "normal_message": 44405,
     "benign_financial_or_payment_notice": 306,
-    "spam_ad": 1417,
+    "spam_ad": 1505,
     "benign_delivery_notice": 1540,
     "benign_or_unverified_url": 281
   },
   "split_counts": {
-    "train": 40498,
-    "validation": 5027,
-    "test": 5042
+    "train": 40222,
+    "validation": 4993,
+    "test": 5002
   },
   "jsonl_counts": {
-    "train": 40498,
-    "validation": 5027,
-    "test": 5042
+    "train": 40222,
+    "validation": 4993,
+    "test": 5002
   },
   "jsonl_errors": {
     "train": 0,
@@ -76,10 +73,71 @@
   "known_bad_url_non_phishing_included_count": 0,
   "contact_feature_error_count": 0,
   "normal_message_sensitive_content_included_count": 0,
+  "semantic_correction_count": 90,
+  "taxonomy_consolidation_count": 11,
+  "split_adjustment_count": 0,
+  "anti_phishing_warning_included_count": 0,
+  "ad_only_phishing_included_count": 0,
+  "sparse_phishing_types": {},
+  "phishing_type_split_counts": {
+    "credential_theft": {
+      "train": 57,
+      "validation": 7,
+      "test": 10
+    },
+    "delivery_impersonation": {
+      "train": 516,
+      "validation": 65,
+      "test": 62
+    },
+    "family_impersonation": {
+      "train": 53,
+      "validation": 9,
+      "test": 7
+    },
+    "financial_institution_impersonation": {
+      "train": 202,
+      "validation": 28,
+      "test": 24
+    },
+    "general_phishing": {
+      "train": 348,
+      "validation": 48,
+      "test": 47
+    },
+    "government_impersonation": {
+      "train": 106,
+      "validation": 17,
+      "test": 13
+    },
+    "known_bad_url": {
+      "train": 65,
+      "validation": 10,
+      "test": 12
+    },
+    "link_phishing": {
+      "train": 139,
+      "validation": 19,
+      "test": 16
+    },
+    "payment_notification_impersonation": {
+      "train": 215,
+      "validation": 19,
+      "test": 31
+    },
+    "personal_information_theft": {
+      "train": 26,
+      "validation": 6,
+      "test": 3
+    }
+  },
+  "phishing_type_split_gaps": {},
   "label_type_error_examples": [],
   "low_confidence_included_examples": [],
   "source_label_1_included_examples": [],
   "known_bad_url_non_phishing_included_examples": [],
   "contact_feature_error_examples": [],
-  "normal_message_sensitive_content_included_examples": []
+  "normal_message_sensitive_content_included_examples": [],
+  "anti_phishing_warning_included_examples": [],
+  "ad_only_phishing_included_examples": []
 }
