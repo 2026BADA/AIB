@@ -29,6 +29,9 @@ REQUIRED_COLUMNS = [
     "normalized_text",
     "evidence_tags",
     "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
     "known_bad_url_match",
     "group_hash",
     "needs_review",
@@ -43,6 +46,11 @@ SFT_REQUIRED_KEYS = {
     "label",
     "phishing_type",
     "non_phishing_type",
+    "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
+    "known_bad_url_match",
 }
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -88,6 +96,24 @@ def validate() -> dict[str, Any]:
     dedup = read_csv(PREPARED / "clean_messages_dedup.csv")
     review = read_csv(PREPARED / "review_required.csv")
     known_bad = read_csv(PREPARED / "known_bad_urls.csv")
+    sensitive_counts_path = REPORTS / "sensitive_content_filter_counts.csv"
+    sensitive_removed_rows = 0
+    if sensitive_counts_path.exists():
+        sensitive_counts = read_csv(sensitive_counts_path)
+        matched = sensitive_counts.loc[
+            sensitive_counts["sensitive_content_tag"] == "any_sensitive_content", "count"
+        ]
+        if not matched.empty:
+            sensitive_removed_rows = int(matched.iloc[0])
+    duplicate_counts_path = REPORTS / "duplicate_filter_counts.csv"
+    duplicate_removed_rows = 0
+    if duplicate_counts_path.exists():
+        duplicate_counts = read_csv(duplicate_counts_path)
+        matched = duplicate_counts.loc[
+            duplicate_counts["metric"] == "duplicate_removed_rows", "count"
+        ]
+        if not matched.empty:
+            duplicate_removed_rows = int(matched.iloc[0])
 
     missing_columns = [column for column in REQUIRED_COLUMNS if column not in dedup.columns]
     split_counts = dedup["split"].value_counts().to_dict()
@@ -119,11 +145,27 @@ def validate() -> dict[str, Any]:
         category_counts[path.stem] = len(read_csv(path))
 
     masked_text = dedup["masked_text"].fillna("")
+    url_count = pd.to_numeric(dedup["url_count"], errors="coerce")
+    phone_count = pd.to_numeric(dedup["phone_count"], errors="coerce")
+    url_placeholder_count = masked_text.str.count(r"<(?:KNOWN_BAD_)?URL>")
+    phone_placeholder_count = masked_text.str.count(r"<PHONE>")
+    url_feature_mismatch = (
+        url_count.isna()
+        | (bool_series(dedup["has_url"]) != url_count.gt(0))
+        | url_placeholder_count.ne(url_count)
+    )
+    phone_feature_mismatch = (
+        phone_count.isna()
+        | (bool_series(dedup["has_phone"]) != phone_count.gt(0))
+        | phone_placeholder_count.ne(phone_count)
+    )
     checks = {
         "required_columns_present": not missing_columns,
         "missing_columns": missing_columns,
         "all_rows": len(clean_all),
         "deduplicated_rows": len(dedup),
+        "normal_message_sensitive_content_removed_rows": sensitive_removed_rows,
+        "duplicate_removed_rows": duplicate_removed_rows,
         "review_required_rows": len(review),
         "known_bad_url_rows": len(known_bad),
         "label_counts": label_counts,
@@ -138,6 +180,10 @@ def validate() -> dict[str, Any]:
         "email_like_remaining": int(masked_text.str.contains(EMAIL_RE).sum()),
         "phone_like_remaining": int(masked_text.str.contains(PHONE_RE).sum()),
         "url_prefix_remaining": int(masked_text.str.contains(URL_PREFIX_RE).sum()),
+        "url_feature_mismatch_rows": int(url_feature_mismatch.sum()),
+        "phone_feature_mismatch_rows": int(phone_feature_mismatch.sum()),
+        "rows_with_url": int(bool_series(dedup["has_url"]).sum()),
+        "rows_with_phone": int(bool_series(dedup["has_phone"]).sum()),
         "category_file_count": len(category_counts),
         "category_rows_total": sum(category_counts.values()),
         "needs_review_rows_from_flag": int(bool_series(dedup["needs_review"]).sum()),
@@ -151,6 +197,8 @@ def validate() -> dict[str, Any]:
             checks["email_like_remaining"] == 0,
             checks["phone_like_remaining"] == 0,
             checks["url_prefix_remaining"] == 0,
+            checks["url_feature_mismatch_rows"] == 0,
+            checks["phone_feature_mismatch_rows"] == 0,
             sum(split_csv_counts.values()) == len(dedup),
             split_csv_counts == jsonl_counts,
             all(value == 0 for value in jsonl_errors.values()),
@@ -192,6 +240,8 @@ def write_validation_markdown(checks: dict[str, Any]) -> None:
         f"- passed: `{checks['passed']}`",
         f"- all_rows: {checks['all_rows']}",
         f"- deduplicated_rows: {checks['deduplicated_rows']}",
+        f"- normal_message_sensitive_content_removed_rows: {checks['normal_message_sensitive_content_removed_rows']}",
+        f"- duplicate_removed_rows: {checks['duplicate_removed_rows']}",
         f"- review_required_rows: {checks['review_required_rows']}",
         f"- known_bad_url_rows: {checks['known_bad_url_rows']}",
         f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
@@ -199,6 +249,10 @@ def write_validation_markdown(checks: dict[str, Any]) -> None:
         f"- email_like_remaining: {checks['email_like_remaining']}",
         f"- phone_like_remaining: {checks['phone_like_remaining']}",
         f"- url_prefix_remaining: {checks['url_prefix_remaining']}",
+        f"- url_feature_mismatch_rows: {checks['url_feature_mismatch_rows']}",
+        f"- phone_feature_mismatch_rows: {checks['phone_feature_mismatch_rows']}",
+        f"- rows_with_url: {checks['rows_with_url']}",
+        f"- rows_with_phone: {checks['rows_with_phone']}",
         "",
         "## Label Counts",
     ]
@@ -240,6 +294,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "",
         f"- all_rows: {checks['all_rows']}",
         f"- deduplicated_rows: {checks['deduplicated_rows']}",
+        f"- normal message sensitive content removed rows: {checks['normal_message_sensitive_content_removed_rows']}",
+        f"- duplicate removed rows: {checks['duplicate_removed_rows']}",
         f"- phishing rows: {checks['label_counts'].get('phishing', 0)}",
         f"- non_phishing rows: {checks['label_counts'].get('non_phishing', 0)}",
         f"- review_required_rows: {checks['review_required_rows']}",
@@ -253,6 +309,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "- `by_category/*.csv`: 피싱/비피싱 세부 유형별 분리 파일",
         "- `review_required.csv`: 라벨 의미가 불확실해 사람 검수가 필요한 행",
         "- `known_bad_urls.csv`: URL 룩업용 보조 사전",
+        "- `reports/sensitive_content_filter_counts.csv`: normal message 정치/선정성 삭제 집계",
+        "- `reports/duplicate_filter_counts.csv`: 중복 제거 집계",
         "",
         "## Schema",
         "",
@@ -264,6 +322,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "| `risk_level` | `low`, `medium`, `high` |",
         "| `masked_text` | 개인정보/URL을 플레이스홀더로 치환한 텍스트 |",
         "| `evidence_tags` | 규칙 기반 위험 신호 태그 |",
+        "| `has_url`, `url_count` | URL 원문은 마스킹하고 존재 여부와 개수만 보존 |",
+        "| `has_phone`, `phone_count` | 전화번호 원문은 마스킹하고 존재 여부와 개수만 보존 |",
         "| `group_hash` | 중복 제거와 split 누수 방지를 위한 해시 |",
         "| `needs_review` | 사람이 확인해야 하는 약지도 행 여부 |",
         "",
@@ -277,6 +337,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         f"{checks['phone_like_remaining']}/"
         f"{checks['url_prefix_remaining']}",
         f"- jsonl_errors: {checks['jsonl_errors']}",
+        f"- URL/phone feature mismatch rows: "
+        f"{checks['url_feature_mismatch_rows']}/{checks['phone_feature_mismatch_rows']}",
         "",
         "## Caveats",
         "",
@@ -285,6 +347,8 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "- 피싱 유형은 규칙 기반 약지도 결과이며 최종 정답 라벨이 아닙니다.",
         "- 학습 전 `review_required.csv`에서 최소 표본 검수를 권장합니다.",
         "- 악성 URL에는 네트워크 요청을 보내지 않고 문자열 룩업만 수행했습니다.",
+        "- URL과 전화번호가 포함된 메시지는 삭제하지 않고 원문 값만 플레이스홀더로 치환합니다.",
+        "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 제외했습니다.",
     ]
     (PREPARED / "DATASET_CARD.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -330,6 +394,10 @@ def main() -> None:
         "counts": {
             "all_rows": checks["all_rows"],
             "deduplicated_rows": checks["deduplicated_rows"],
+            "normal_message_sensitive_content_removed_rows": checks[
+                "normal_message_sensitive_content_removed_rows"
+            ],
+            "duplicate_removed_rows": checks["duplicate_removed_rows"],
             "review_required_rows": checks["review_required_rows"],
             "known_bad_url_rows": checks["known_bad_url_rows"],
             "label_counts": checks["label_counts"],

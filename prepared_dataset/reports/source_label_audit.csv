@@ -1,7 +1,7 @@
 ﻿source_file,source_label,source_supervision,final_label,final_type,count
-KOR_phishing_data_raw.csv,0,non_phishing,non_phishing,normal_message,41971
-lgaidataset.csv,2,unresolved,non_phishing,normal_message,4555
-SMSSmishCollection.txt,ham,non_phishing,non_phishing,normal_message,4206
+KOR_phishing_data_raw.csv,0,non_phishing,non_phishing,normal_message,40544
+lgaidataset.csv,2,unresolved,non_phishing,normal_message,4550
+SMSSmishCollection.txt,ham,non_phishing,non_phishing,normal_message,4203
 lgaidataset.csv,3,unresolved,non_phishing,benign_delivery_notice,1810
 lgaidataset.csv,2,unresolved,non_phishing,benign_or_unverified_url,817
 lgaidataset.csv,2,unresolved,non_phishing,spam_ad,717
@@ -13,8 +13,8 @@ lgaidataset.csv,3,unresolved,phishing,delivery_impersonation,234
 lgaidataset.csv,2,unresolved,non_phishing,benign_financial_or_payment_notice,148
 KOR_phishing_data_raw.csv,0,non_phishing,non_phishing,spam_ad,136
 KOR_phishing_data_raw.csv,1,phishing,phishing,government_impersonation,126
-lgaidataset.csv,1,unresolved,non_phishing,normal_message,115
 SMSSmishCollection.txt,smish,phishing,phishing,link_phishing,115
+lgaidataset.csv,1,unresolved,non_phishing,normal_message,101
 KOR_phishing_data_raw.csv,1,phishing,phishing,known_bad_url,87
 KOR_phishing_data_raw.csv,1,phishing,phishing,family_impersonation,80
 lgaidataset.csv,2,unresolved,phishing,payment_notification_impersonation,79
@@ -50,5 +50,6 @@ KOR_phishing_data_raw.csv,1,phishing,phishing,malicious_app_install,2
 KOR_phishing_data_raw.csv,1,phishing,phishing,gift_card_scam,1
 lgaidataset.csv,2,unresolved,phishing,malicious_app_install,1
 lgaidataset.csv,1,unresolved,non_phishing,benign_financial_or_payment_notice,1
+lgaidataset.csv,1,unresolved,phishing,personal_information_theft,1
 lgaidataset.csv,1,unresolved,non_phishing,spam_ad,1
 SMSSmishCollection.txt,ham,non_phishing,non_phishing,benign_delivery_notice,1

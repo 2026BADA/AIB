@@ -11,6 +11,7 @@ from typing import Any
 
 import pandas as pd
 
+from content_filters import normal_message_sensitive_content_tags
 from review_needs_review_samples import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,9 @@ FINAL_COLUMNS = [
     "normalized_text",
     "evidence_tags",
     "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
     "known_bad_url_match",
     "group_hash",
     "duplicate_count",
@@ -47,6 +51,8 @@ FINAL_COLUMNS = [
     "review_confidence",
     "review_decision",
     "review_reason",
+    "review_recommended_label",
+    "review_recommended_type",
     "training_exclusion_reason",
     "original_label",
     "original_type",
@@ -60,6 +66,11 @@ SFT_REQUIRED_KEYS = {
     "label",
     "phishing_type",
     "non_phishing_type",
+    "has_url",
+    "url_count",
+    "has_phone",
+    "phone_count",
+    "known_bad_url_match",
 }
 
 
@@ -128,12 +139,16 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
     review_status = "source_or_rule_confirmed"
     review_confidence = "high"
     review_decision = "not_needed"
+    review_recommended_label = original_label
+    review_recommended_type = original_type
     review_reason = "원본 라벨 또는 기존 규칙으로 충분히 명확해 최종 학습셋에 포함합니다."
     training_status = "include"
     training_exclusion_reason = ""
 
     if needs_review:
         reviewed = review_row(row)
+        review_recommended_label = reviewed["reviewer_label"]
+        review_recommended_type = reviewed["reviewer_type"]
         final_label = reviewed["reviewer_label"]
         final_phishing_type, final_non_phishing_type = final_types(
             final_label, reviewed["reviewer_type"]
@@ -166,6 +181,12 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
                 f"{review_reason} known-bad URL 근거와 비피싱 결론이 충돌해 학습에서는 제외합니다."
             )
 
+        if training_status == "manual_review":
+            final_label = original_label
+            final_phishing_type, final_non_phishing_type = final_types(
+                original_label, original_type
+            )
+
     risk_level = resolved_risk_level(final_label, final_phishing_type, final_non_phishing_type)
     output = {column: row.get(column, "") for column in row.index}
     output.update(
@@ -179,6 +200,8 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
             "review_confidence": review_confidence,
             "review_decision": review_decision,
             "review_reason": review_reason,
+            "review_recommended_label": review_recommended_label,
+            "review_recommended_type": review_recommended_type,
             "training_exclusion_reason": training_exclusion_reason,
             "original_label": original_label,
             "original_type": original_type,
@@ -212,6 +235,11 @@ def sft_record(row: dict[str, Any]) -> dict[str, Any]:
         "label": label,
         "phishing_type": phishing_type,
         "non_phishing_type": non_phishing_type,
+        "has_url": row["has_url"],
+        "url_count": row["url_count"],
+        "has_phone": row["has_phone"],
+        "phone_count": row["phone_count"],
+        "known_bad_url_match": row["known_bad_url_match"],
     }
 
 
@@ -261,6 +289,8 @@ def label_type(row: dict[str, Any]) -> str:
 
 
 def validate_outputs(
+    source_row_count: int,
+    sensitive_removed_rows: list[dict[str, Any]],
     all_rows: list[dict[str, Any]],
     train_ready: list[dict[str, Any]],
     manual_review: list[dict[str, Any]],
@@ -277,6 +307,12 @@ def validate_outputs(
     training_status_counts = Counter(str(row["training_status"]) for row in all_rows)
     review_decision_counts = Counter(str(row["review_decision"]) for row in all_rows)
     review_confidence_counts = Counter(str(row["review_confidence"]) for row in all_rows)
+    sensitive_removed_counts = Counter(
+        tag
+        for row in sensitive_removed_rows
+        for tag in str(row["sensitive_content_tags"]).split("|")
+        if tag
+    )
 
     label_type_errors = [
         row["id"]
@@ -301,12 +337,28 @@ def validate_outputs(
         for row in train_ready
         if row["label"] != "phishing" and "known_bad_url" in str(row["evidence_tags"])
     ]
+    contact_feature_errors = [
+        row["id"]
+        for row in all_rows
+        if bool_value(row["has_url"]) != (int(row["url_count"]) > 0)
+        or bool_value(row["has_phone"]) != (int(row["phone_count"]) > 0)
+    ]
+    normal_message_sensitive_content_included = [
+        row["id"]
+        for row in train_ready
+        if normal_message_sensitive_content_tags(
+            label=row["label"],
+            non_phishing_type=row["non_phishing_type"],
+            text=row["masked_text"],
+        )
+    ]
 
     split_group_leaks = 0
     groups: dict[str, set[str]] = {}
     for row in train_ready:
         groups.setdefault(str(row["group_hash"]), set()).add(str(row["split"]))
     split_group_leaks = sum(1 for splits in groups.values() if len(splits) > 1)
+    all_duplicate_group_hash_rows = len(all_rows) - len({row["group_hash"] for row in all_rows})
 
     jsonl_counts: dict[str, int] = {}
     jsonl_errors: dict[str, int] = {}
@@ -322,6 +374,9 @@ def validate_outputs(
     ]
     checks = {
         "passed": False,
+        "source_rows": source_row_count,
+        "normal_message_sensitive_content_deleted_rows": len(sensitive_removed_rows),
+        "normal_message_sensitive_content_deleted_counts": dict(sensitive_removed_counts),
         "all_rows": len(all_rows),
         "training_ready_rows": len(train_ready),
         "manual_review_required_rows": len(manual_review),
@@ -336,28 +391,41 @@ def validate_outputs(
         "split_counts": dict(split_counts),
         "jsonl_counts": jsonl_counts,
         "jsonl_errors": jsonl_errors,
+        "all_duplicate_group_hash_rows": all_duplicate_group_hash_rows,
         "duplicate_group_hash_rows": len(train_ready) - len({row["group_hash"] for row in train_ready}),
         "split_group_leaks": split_group_leaks,
         "label_type_error_count": len(label_type_errors),
         "low_confidence_included_count": len(low_confidence_included),
         "source_label_1_included_count": len(source_label_1_included),
         "known_bad_url_non_phishing_included_count": len(known_bad_url_non_phishing_included),
+        "contact_feature_error_count": len(contact_feature_errors),
+        "normal_message_sensitive_content_included_count": len(
+            normal_message_sensitive_content_included
+        ),
         "label_type_error_examples": label_type_errors[:20],
         "low_confidence_included_examples": low_confidence_included[:20],
         "source_label_1_included_examples": source_label_1_included[:20],
         "known_bad_url_non_phishing_included_examples": known_bad_url_non_phishing_included[:20],
+        "contact_feature_error_examples": contact_feature_errors[:20],
+        "normal_message_sensitive_content_included_examples": normal_message_sensitive_content_included[
+            :20
+        ],
     }
     checks["passed"] = all(
         [
-            checks["all_rows"] == 57268,
+            checks["source_rows"]
+            == checks["all_rows"] + checks["normal_message_sensitive_content_deleted_rows"],
             checks["training_ready_rows"] + checks["manual_review_required_rows"] + checks["excluded_rows"]
             == checks["all_rows"],
+            checks["all_duplicate_group_hash_rows"] == 0,
             checks["duplicate_group_hash_rows"] == 0,
             checks["split_group_leaks"] == 0,
             checks["label_type_error_count"] == 0,
             checks["low_confidence_included_count"] == 0,
             checks["source_label_1_included_count"] == 0,
             checks["known_bad_url_non_phishing_included_count"] == 0,
+            checks["contact_feature_error_count"] == 0,
+            checks["normal_message_sensitive_content_included_count"] == 0,
             checks["jsonl_counts"] == checks["split_counts"],
             all(value == 0 for value in checks["jsonl_errors"].values()),
         ]
@@ -432,29 +500,48 @@ def write_reports(
         "파인튜닝에 바로 쓰기 어려운 행을 분리했습니다.",
         "",
         f"- passed: `{checks['passed']}`",
+        f"- source_rows: {checks['source_rows']}",
+        f"- normal_message_sensitive_content_deleted_rows: {checks['normal_message_sensitive_content_deleted_rows']}",
         f"- all_rows: {checks['all_rows']}",
         f"- training_ready_rows: {checks['training_ready_rows']}",
         f"- manual_review_required_rows: {checks['manual_review_required_rows']}",
         f"- excluded_rows: {checks['excluded_rows']}",
         f"- corrected_label_or_type_rows: {checks['corrected_label_or_type_rows']}",
+        f"- all_duplicate_group_hash_rows: {checks['all_duplicate_group_hash_rows']}",
         f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
         f"- split_group_leaks: {checks['split_group_leaks']}",
         f"- label_type_error_count: {checks['label_type_error_count']}",
         f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
         f"- source_label_1_included_count: {checks['source_label_1_included_count']}",
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
+        f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
         "",
         "## Training Status",
     ]
     for key, count in checks["training_status_counts"].items():
         lines.append(f"- {key}: {count}")
+    lines.extend(["", "## Normal Message Sensitive Content Filter"])
+    lines.append("- applied only after final label/type resolution")
+    lines.append("- deletion target: `non_phishing / normal_message`")
+    if checks["normal_message_sensitive_content_deleted_counts"]:
+        for key, count in checks["normal_message_sensitive_content_deleted_counts"].items():
+            lines.append(f"- {key}: {count}")
+    else:
+        lines.append("- no additional normal_message sensitive rows found in prepared input")
     lines.extend(["", "## Label Counts"])
     for key, count in checks["label_counts"].items():
         lines.append(f"- {key}: {count}")
     lines.extend(["", "## Split Counts"])
     for key, count in checks["split_counts"].items():
         lines.append(f"- {key}: {count}")
-    lines.extend(["", "## Review Policy"])
+    lines.extend(
+        [
+            "",
+            "## Review Policy",
+            "- manual review rows keep the base label/type in canonical fields; rule suggestions are stored in `review_recommended_label` and `review_recommended_type`",
+        ]
+    )
     lines.extend(
         [
             "- `fix_label_or_keep_phishing`, `fix_type_or_keep_non_phishing`, `keep_non_phishing`만 학습 포함",
@@ -463,6 +550,8 @@ def write_reports(
             "- `source_label=2`는 혼합 의심 라벨로 보고 세부 규칙이 확정한 행만 포함",
             "- `source_label=3`은 URL 유도 배송 사칭과 정상 배송 알림을 분리",
             "- known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외",
+            "- URL과 전화번호 메시지는 보존하고 원문 값만 마스킹하며 존재 여부와 개수를 유지",
+            "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제",
         ]
     )
     (REPORTS / "final_validation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -476,7 +565,9 @@ def write_reports(
         "",
         "## Output Summary",
         "",
-        f"- total_reviewed_rows: {checks['all_rows']}",
+        f"- source_rows: {checks['source_rows']}",
+        f"- normal_message_sensitive_content_deleted_rows: {checks['normal_message_sensitive_content_deleted_rows']}",
+        f"- total_retained_rows: {checks['all_rows']}",
         f"- training_ready_rows: {checks['training_ready_rows']}",
         f"- phishing rows: {checks['label_counts'].get('phishing', 0)}",
         f"- non_phishing rows: {checks['label_counts'].get('non_phishing', 0)}",
@@ -486,6 +577,7 @@ def write_reports(
         "",
         "## Main Files",
         "",
+        "- manual review rows keep the base label/type; review suggestions are separate in `review_recommended_label` and `review_recommended_type`",
         "- `final_messages_train_ready.csv`: 학습 포함 확정 행",
         "- `manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행",
         "- `excluded_from_training.csv`: 문자 도메인과 거리가 있어 학습 제외한 행",
@@ -493,6 +585,7 @@ def write_reports(
         "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
         "- `by_category/*.csv`: 최종 라벨/유형별 CSV",
         "- `reports/final_validation.md`: 검증 결과와 적용 정책",
+        "- `reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과",
         "",
         "## Label Policy",
         "",
@@ -500,14 +593,19 @@ def write_reports(
         "- 광고성 스팸은 `non_phishing / spam_ad`로 분리해 위험 판정과 혼동하지 않습니다.",
         "- URL만 있고 사칭/탈취 목적이 불명확한 행은 수동 검토 대상으로 제외했습니다.",
         "- 일반 댓글/사회문장 계열은 비피싱이더라도 SMS 파인튜닝 음성 예시로는 제외했습니다.",
+        "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제했습니다.",
+        "- URL과 전화번호가 포함된 메시지는 삭제하지 않고 마스킹된 신호로 보존했습니다.",
         "",
         "## Validation",
         "",
         f"- validation passed: `{checks['passed']}`",
         f"- split_group_leaks: {checks['split_group_leaks']}",
+        f"- all_duplicate_group_hash_rows: {checks['all_duplicate_group_hash_rows']}",
         f"- duplicate_group_hash_rows: {checks['duplicate_group_hash_rows']}",
         f"- low_confidence_included_count: {checks['low_confidence_included_count']}",
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
+        f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
+        f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
         f"- jsonl_errors: {checks['jsonl_errors']}",
     ]
     (FINAL / "DATASET_CARD.md").write_text("\n".join(card) + "\n", encoding="utf-8")
@@ -532,7 +630,29 @@ def main() -> None:
     prepared = read_csv(PREPARED / "clean_messages_dedup.csv")
     reset_output_dir()
 
-    all_rows = [finalize_row(row) for _, row in prepared.iterrows()]
+    finalized_source_rows: list[dict[str, Any]] = []
+    sensitive_removed_rows: list[dict[str, Any]] = []
+    for _, row in prepared.iterrows():
+        finalized = finalize_row(row)
+        tags = normal_message_sensitive_content_tags(
+            label=finalized["label"],
+            non_phishing_type=finalized["non_phishing_type"],
+            text=finalized["masked_text"],
+        )
+        if tags:
+            sensitive_removed_rows.append(
+                {
+                    "id": finalized["id"],
+                    "source_file": finalized["source_file"],
+                    "source_row": finalized["source_row"],
+                    "source_label": finalized["source_label"],
+                    "sensitive_content_tags": "|".join(tags),
+                }
+            )
+            continue
+        finalized_source_rows.append(finalized)
+
+    all_rows = finalized_source_rows
     train_ready = [row for row in all_rows if row["training_status"] == "include"]
     manual_review = [row for row in all_rows if row["training_status"] == "manual_review"]
     excluded = [row for row in all_rows if row["training_status"] == "exclude"]
@@ -563,7 +683,14 @@ def main() -> None:
     for category, rows in sorted(by_category.items()):
         write_csv(FINAL / "by_category" / f"{category}.csv", rows, FINAL_COLUMNS)
 
-    checks = validate_outputs(all_rows, train_ready, manual_review, excluded)
+    checks = validate_outputs(
+        len(prepared),
+        sensitive_removed_rows,
+        all_rows,
+        train_ready,
+        manual_review,
+        excluded,
+    )
     write_reports(checks, all_rows, train_ready, manual_review, excluded)
     manifest = {
         "name": "aib-final-fine-tuning-dataset",
@@ -572,6 +699,10 @@ def main() -> None:
         "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
         "validation_passed": checks["passed"],
         "counts": {
+            "source_rows": checks["source_rows"],
+            "normal_message_sensitive_content_deleted_rows": checks[
+                "normal_message_sensitive_content_deleted_rows"
+            ],
             "all_rows": checks["all_rows"],
             "training_ready_rows": checks["training_ready_rows"],
             "manual_review_required_rows": checks["manual_review_required_rows"],
