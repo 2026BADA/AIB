@@ -5,6 +5,8 @@
 
 - passed: `True`
 - source_rows: 55470
+- trusted_candidate_domains: 10000
+- known_untrusted_urls: 18109
 - normal_message_sensitive_content_deleted_rows: 0
 - all_rows: 55470
 - training_ready_rows: 50217

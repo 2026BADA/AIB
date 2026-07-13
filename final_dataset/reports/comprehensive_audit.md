@@ -1,7 +1,7 @@
 # Comprehensive Dataset Audit
 
 - passed: `True`
-- audited_at: `2026-07-13T11:18:58.386562+00:00`
+- audited_at: `2026-07-13T11:54:31.017919+00:00`
 
 ## Counts
 - prepared_rows: 55470
@@ -15,6 +15,9 @@
 - rows_with_phone: 1674
 - split_group_overlap: 0
 - manual_review_triage_rows: 5149
+- trusted_candidate_domains: 10000
+- known_untrusted_urls: 18109
+- trusted_untrusted_exact_domain_overlap: 0
 
 ## Checks
 - prepared_validation_passed: `True`
@@ -44,6 +47,10 @@
 - category_files_consistent: `True`
 - manual_review_triage_consistent: `True`
 - manual_review_queues_partition_manual: `True`
+- trusted_candidate_count_capped: `True`
+- trusted_candidate_domains_unique: `True`
+- known_untrusted_urls_unique: `True`
+- trusted_untrusted_exact_domain_overlap_zero: `True`
 
 ## Failures
 - none
