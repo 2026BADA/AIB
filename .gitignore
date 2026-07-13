@@ -8,3 +8,12 @@ wandb/
 .venv/
 __pycache__/
 *.py[cod]
+
+# AI Hub 원본 (재배포 금지, 용량 과다)
+*.zip
+
+# 전처리 산출물 (원본에서 재생성 가능, seed 고정)
+dataset_core/processed/train.jsonl
+dataset_core/processed/valid.jsonl
+dataset_core/processed/train_final.jsonl
+dataset_core/processed/valid_final.jsonl
