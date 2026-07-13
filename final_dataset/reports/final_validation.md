@@ -4,13 +4,13 @@
 파인튜닝에 바로 쓰기 어려운 행을 분리했습니다.
 
 - passed: `True`
-- source_rows: 55820
+- source_rows: 55470
 - normal_message_sensitive_content_deleted_rows: 0
-- all_rows: 55820
-- training_ready_rows: 50567
+- all_rows: 55470
+- training_ready_rows: 50217
 - manual_review_required_rows: 5149
 - excluded_rows: 104
-- corrected_label_or_type_rows: 1391
+- corrected_label_or_type_rows: 1476
 - all_duplicate_group_hash_rows: 0
 - duplicate_group_hash_rows: 0
 - split_group_leaks: 0
@@ -20,9 +20,16 @@
 - known_bad_url_non_phishing_included_count: 0
 - contact_feature_error_count: 0
 - normal_message_sensitive_content_included_count: 0
+- semantic_correction_count: 90
+- taxonomy_consolidation_count: 11
+- split_adjustment_count: 0
+- anti_phishing_warning_included_count: 0
+- ad_only_phishing_included_count: 0
+- sparse_phishing_types: {}
+- phishing_type_split_gaps: {}
 
 ## Training Status
-- include: 50567
+- include: 50217
 - manual_review: 5149
 - exclude: 104
 
@@ -32,13 +39,13 @@
 - no additional normal_message sensitive rows found in prepared input
 
 ## Label Counts
-- phishing: 2270
-- non_phishing: 48297
+- phishing: 2180
+- non_phishing: 48037
 
 ## Split Counts
-- train: 40498
-- validation: 5027
-- test: 5042
+- train: 40222
+- validation: 4993
+- test: 5002
 
 ## Review Policy
 - manual review rows keep the base label/type in canonical fields; rule suggestions are stored in `review_recommended_label` and `review_recommended_type`
@@ -50,3 +57,5 @@
 - known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외
 - URL과 전화번호 메시지는 보존하고 원문 값만 마스킹하며 존재 여부와 개수를 유지
 - 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제
+- 피싱 예방 안내와 직접 탈취 근거가 없는 광고성 스팸은 비피싱으로 교정
+- 10개 미만 희소 피싱 유형은 general_phishing으로 통합하고 각 유형을 세 분할에 배치

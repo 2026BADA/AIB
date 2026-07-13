@@ -86,11 +86,17 @@ RULES: dict[str, list[str]] = {
         r"아빠",
         r"아들",
         r"딸",
-        r"형",
+        r"(?<![가-힣])형(?:아|이|은|한테|에게|도|이야|님)?(?![가-힣])",
         r"누나",
         r"동생",
         r"휴대폰.{0,12}(고장|분실|액정)",
         r"폰.{0,12}(고장|분실|액정)",
+    ],
+    "anti_phishing_warning": [
+        r"(보이스\s*피싱|스미싱|피싱).{0,40}(사칭\s*주의|주의|예방|조심|신고)",
+        r"(개인정보|계좌정보).{0,20}(안내하지\s*않|요구하지\s*않)",
+        r"(문자|연락).{0,30}(받으시면|받으면).{0,30}(의심|신고|조심)",
+        r"(모두|전부)\s*사기입니다",
     ],
     "financial_institution_impersonation": [
         r"은행",
@@ -146,6 +152,18 @@ RULES: dict[str, list[str]] = {
         r"investment",
         r"profit",
     ],
+    "gambling_ad": [
+        r"카지노",
+        r"토토",
+        r"바카라",
+        r"슬롯",
+        r"릴게임",
+        r"롤링",
+        r"첫\s*충",
+        r"casino",
+        r"slot",
+        r"betting",
+    ],
     "spam_ad": [
         r"광고",
         r"무료",
@@ -158,6 +176,10 @@ RULES: dict[str, list[str]] = {
         r"promo",
         r"discount",
         r"coupon",
+        r"costs?\s*\d+p(?:ence)?\s*/?\s*min",
+        r"\d+p\s*(?:per|/)\s*min",
+        r"txt\s+[a-z0-9 ]+\s+to\s+\d{4,6}",
+        r"reply\s+(?:stop|unsubscribe)",
     ],
 }
 
@@ -294,7 +316,11 @@ def tags_for_text(text: str, known_bad_urls: set[str], known_bad_domains: set[st
             tags.add(tag)
 
     if "family_impersonation" in tags:
-        family_term = re.search(r"엄마|아빠|아들|딸|형|누나|동생", text)
+        family_term = re.search(
+            r"엄마|아빠|아들|딸|누나|동생|어머니|아버지|"
+            r"(?<![가-힣])형(?:아|이|은|한테|에게|도|이야|님)?(?![가-힣])",
+            text,
+        )
         phone_problem = re.search(r"(휴대폰|핸드폰|폰).{0,12}(고장|분실|액정)", text)
         money_or_gift = "money_transfer_request" in tags or "gift_card_request" in tags
         if not ((family_term and phone_problem) or (family_term and money_or_gift)):
@@ -315,6 +341,8 @@ def infer_phishing_type(tags: list[str], label: str) -> str:
 
 def infer_non_phishing_type(tags: list[str], text: str) -> str:
     tag_set = set(tags)
+    if "anti_phishing_warning" in tag_set:
+        return "normal_message"
     if "spam_ad" in tag_set:
         return "spam_ad"
     if "payment_notification_impersonation" in tag_set or "financial_institution_impersonation" in tag_set:
@@ -359,6 +387,8 @@ def infer_label(
         "loan_investment_lure",
     }
     tag_set = set(tags)
+    if "anti_phishing_warning" in tag_set and "known_bad_url" not in tag_set:
+        return "non_phishing", source_supervision, needs_review
     if source_supervision == "phishing":
         return "phishing", source_supervision, needs_review
     if source_supervision == "non_phishing":

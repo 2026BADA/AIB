@@ -1,14 +1,14 @@
 {
   "passed": true,
-  "audited_at": "2026-07-13T07:58:46.118475+00:00",
+  "audited_at": "2026-07-13T11:18:58.386562+00:00",
   "counts": {
-    "prepared_rows": 55820,
-    "final_all_rows": 55820,
-    "training_ready_rows": 50567,
+    "prepared_rows": 55470,
+    "final_all_rows": 55470,
+    "training_ready_rows": 50217,
     "manual_review_rows": 5149,
     "excluded_rows": 104,
-    "phishing_rows": 2270,
-    "non_phishing_rows": 48297,
+    "phishing_rows": 2180,
+    "non_phishing_rows": 48037,
     "rows_with_url": 1194,
     "rows_with_phone": 1674,
     "split_group_overlap": 0,
@@ -30,6 +30,10 @@
     "label_type_consistent": true,
     "contact_features_consistent": true,
     "normal_message_sensitive_content_absent": true,
+    "anti_phishing_warning_not_labeled_phishing": true,
+    "ad_only_rows_not_labeled_phishing": true,
+    "no_sparse_phishing_types": true,
+    "phishing_types_cover_all_splits": true,
     "raw_email_absent": true,
     "raw_phone_absent": true,
     "raw_url_prefix_absent": true,
@@ -56,28 +60,32 @@
     "prepared_sft": {
       "passed": true,
       "counts": {
-        "train": 44684,
-        "validation": 5570,
-        "test": 5566
+        "train": 44408,
+        "validation": 5536,
+        "test": 5526
       },
       "errors": []
     },
     "final_sft": {
       "passed": true,
       "counts": {
-        "train": 40498,
-        "validation": 5027,
-        "test": 5042
+        "train": 40222,
+        "validation": 4993,
+        "test": 5002
       },
       "errors": []
     },
     "categories": {
       "passed": true,
-      "category_count": 18,
+      "category_count": 15,
       "errors": []
     },
     "label_type_error_examples": [],
     "contact_feature_error_examples": [],
-    "sensitive_content_error_examples": []
+    "sensitive_content_error_examples": [],
+    "anti_warning_phishing_examples": [],
+    "ad_only_phishing_examples": [],
+    "sparse_phishing_types": {},
+    "phishing_type_split_gaps": {}
   }
 }

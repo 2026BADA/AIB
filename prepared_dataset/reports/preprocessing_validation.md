@@ -1,10 +1,10 @@
 # Preprocessing Validation
 
 - passed: `True`
-- all_rows: 55820
-- deduplicated_rows: 55820
-- normal_message_sensitive_content_removed_rows: 1850
-- duplicate_removed_rows: 10122
+- all_rows: 55470
+- deduplicated_rows: 55470
+- normal_message_sensitive_content_removed_rows: 2298
+- duplicate_removed_rows: 10024
 - review_required_rows: 9063
 - known_bad_url_rows: 27687
 - duplicate_group_hash_rows: 0
@@ -18,13 +18,13 @@
 - rows_with_phone: 1689
 
 ## Label Counts
-- non_phishing: 53677
-- phishing: 2143
+- non_phishing: 53329
+- phishing: 2141
 
 ## Split Counts
-- train: 44684
-- validation: 5570
-- test: 5566
+- train: 44408
+- validation: 5536
+- test: 5526
 
 ## JSONL Errors
 - train: 0

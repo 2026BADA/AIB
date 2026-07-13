@@ -1,36 +1,36 @@
 {
   "name": "aib-final-fine-tuning-dataset",
-  "generated_at": "2026-07-13T07:57:33.865749+00:00",
+  "generated_at": "2026-07-13T11:17:51.845257+00:00",
   "generator": "scripts/build_final_dataset.py",
   "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
   "validation_passed": true,
   "counts": {
-    "source_rows": 55820,
+    "source_rows": 55470,
     "normal_message_sensitive_content_deleted_rows": 0,
-    "all_rows": 55820,
-    "training_ready_rows": 50567,
+    "all_rows": 55470,
+    "training_ready_rows": 50217,
     "manual_review_required_rows": 5149,
     "excluded_rows": 104,
     "label_counts": {
-      "phishing": 2270,
-      "non_phishing": 48297
+      "phishing": 2180,
+      "non_phishing": 48037
     },
     "split_counts": {
-      "train": 40498,
-      "validation": 5027,
-      "test": 5042
+      "train": 40222,
+      "validation": 4993,
+      "test": 5002
     }
   },
   "files": [
     {
       "path": "by_category/non_phishing_benign_delivery_notice.csv",
-      "bytes": 1669577,
-      "sha256": "b6f74f672e3e0bd47bea2879075c2c59c248e94d9072a589d3e320cefbf63f38"
+      "bytes": 1669556,
+      "sha256": "e14af0432691ff1141ae4cd98b1a0c08a034612a7154a659442fd6a4d342260c"
     },
     {
       "path": "by_category/non_phishing_benign_financial_or_payment_notice.csv",
-      "bytes": 377819,
-      "sha256": "5dd0ae66ef4b659f03a3cf6aaa82f1c9a281187846c563b5103e2babc3b37fa9"
+      "bytes": 377798,
+      "sha256": "d5f7379033233deb3130d968a265bab90e43796abb606b1fd0346b85e73069f3"
     },
     {
       "path": "by_category/non_phishing_benign_or_unverified_url.csv",
@@ -39,13 +39,13 @@
     },
     {
       "path": "by_category/non_phishing_normal_message.csv",
-      "bytes": 25253310,
-      "sha256": "489523bcac3ff575f788793233382d0c753b47f9068bf488351729444a0ac602"
+      "bytes": 25072742,
+      "sha256": "901871b7f3a893abe0cd5765781d0af666632aade23be4f441dca05ac94ab4e8"
     },
     {
       "path": "by_category/non_phishing_spam_ad.csv",
-      "bytes": 929237,
-      "sha256": "eee74af25e4b41970a60c665b7ca193fbd0153556c57bd2e92e022338f58d228"
+      "bytes": 995906,
+      "sha256": "17977f4188472b726f2e8ee20cc7da25f73ca20ce0661e1d8e171e31d3b0faa2"
     },
     {
       "path": "by_category/phishing_credential_theft.csv",
@@ -59,33 +59,23 @@
     },
     {
       "path": "by_category/phishing_family_impersonation.csv",
-      "bytes": 127091,
-      "sha256": "ced2f7ca1eb5c3b7ffc0eae0e4ef5305496611d8f7a12e5e67cc8030561613bc"
+      "bytes": 87240,
+      "sha256": "e29a336db211c125aa65fbc30eedbe061bd076a4a737ae87dce26aafe9e6c5b4"
     },
     {
       "path": "by_category/phishing_financial_institution_impersonation.csv",
-      "bytes": 758784,
-      "sha256": "2c6f58ecd6cb9f11ceba1ade4575905d2005d092b1aa60059961f0f7c06b1e2d"
+      "bytes": 786624,
+      "sha256": "fc45279e3aa67f82610335eefe9152d7e271b5ab8c5786d1ccc1544c871f2290"
     },
     {
       "path": "by_category/phishing_general_phishing.csv",
-      "bytes": 361978,
-      "sha256": "e14e3a2e7048e8a7b49978744ce94553d7c9a091e4f687012e83f28310f9ff82"
-    },
-    {
-      "path": "by_category/phishing_gift_card_scam.csv",
-      "bytes": 11542,
-      "sha256": "adb46425fa7f9b7b08f5ad1770df7075a61cc62adb694f8569b5ce1f9029aafe"
+      "bytes": 325544,
+      "sha256": "7793e15acc03fdb5ac29b1950d3f8db389638961b06587ddc824d84245858c96"
     },
     {
       "path": "by_category/phishing_government_impersonation.csv",
-      "bytes": 412318,
-      "sha256": "fdedd336d1ee865f6dce3c79a12eec6f1a52912a165867723e2ab9bb4d36537a"
-    },
-    {
-      "path": "by_category/phishing_investment_loan_scam.csv",
-      "bytes": 6472,
-      "sha256": "76178dca51c5d35bc24c6f2974d2234f3de83bcc6f6bb4938221f607faf776b7"
+      "bytes": 416046,
+      "sha256": "0773df693da30e5f05b301a4973213f2cae599084072bb082bf240549f494bc5"
     },
     {
       "path": "by_category/phishing_known_bad_url.csv",
@@ -94,28 +84,23 @@
     },
     {
       "path": "by_category/phishing_link_phishing.csv",
-      "bytes": 108104,
-      "sha256": "2a90be9fe15a75b817cade35625226a3e8cf44c794d129dd53f24006a38f7ed9"
-    },
-    {
-      "path": "by_category/phishing_malicious_app_install.csv",
-      "bytes": 1927,
-      "sha256": "8caa88db167ee9aa1550f41f3dbfb7b21f96f8cfb58ff85b6b91172ac84f8ffd"
+      "bytes": 108320,
+      "sha256": "fb0a09ca2c35fb2fc4be352dd45df538c0a136dfc9124e7f0513becfc8c6dd1d"
     },
     {
       "path": "by_category/phishing_payment_notification_impersonation.csv",
-      "bytes": 175648,
-      "sha256": "e5562a98cbcb1d1287384417cb39e80366eeb1827016b5bd83364535ead8f73d"
+      "bytes": 175708,
+      "sha256": "9b0dc3fab688f177d4c216ae35d31f8e7b477ee41f5751f4142b344e823232ab"
     },
     {
       "path": "by_category/phishing_personal_information_theft.csv",
-      "bytes": 95553,
-      "sha256": "2a10bd18eb93b5d97ff028207929db92986a24707a170580d7696e1bc96f3306"
+      "bytes": 100901,
+      "sha256": "26570c1f607baaddbf0c14cf7d8e73ebfe5f8b4390c4d75f0ffb54ff600c432b"
     },
     {
       "path": "DATASET_CARD.md",
-      "bytes": 2386,
-      "sha256": "552910724e83b62ae9e0efa3dbc4c5fa3adc27a0e455cba12b19725d7684e4fb"
+      "bytes": 2804,
+      "sha256": "a1950e1321568e71c5c95c6608bc98ea83ca84810a7e057d2c9ad10dde28a890"
     },
     {
       "path": "excluded_from_training.csv",
@@ -124,53 +109,53 @@
     },
     {
       "path": "final_messages_all.csv",
-      "bytes": 34576577,
-      "sha256": "e68470a59bf87d215ee8277113e4226f3cd0ea3e4bbd1ce11d64af6cc0c74884"
+      "bytes": 34405046,
+      "sha256": "cbd94ac64dca7f6c92dc2acec2d5dda1d9f29eb4eaccbb0ebccec8a94aa3297f"
     },
     {
       "path": "final_messages_train_ready.csv",
-      "bytes": 31330153,
-      "sha256": "0d5d2eaeadde01884c92e6494909007696b5297f46e89184d7d556163ae417c2"
+      "bytes": 31158528,
+      "sha256": "f2198eb403b9f5012fd340dc24a2da7e126cdaabecf56a416ef70d9491c37cde"
     },
     {
       "path": "manual_review_required.csv",
-      "bytes": 3179196,
-      "sha256": "a8769b31a51270bfcd0459d0781497a7c8c69aa657884aa7d6943aea043605be"
+      "bytes": 3179290,
+      "sha256": "c88e729b1ab4115b3f9967eec8220d3aa549daa50c967e88fa9be8f0d58a21d2"
     },
     {
       "path": "manual_review_triage.csv",
-      "bytes": 4033713,
-      "sha256": "656564a95270f8587367c63438001f725d551d4b1d81d4ab15212ce51f5e1850"
+      "bytes": 4033807,
+      "sha256": "536a7b737c57c306640199b3060c7d1f39ab7f6e098184a5bd4113e76229a27b"
     },
     {
       "path": "reports/comprehensive_audit.json",
-      "bytes": 2300,
-      "sha256": "3efc43013130f66c7d47ca643beed6c47225796689df7d9894c5d52683939524"
+      "bytes": 2642,
+      "sha256": "b2953b6319d4bc2ad412446d12f694542456641e34445205aeb860fabdaea29e"
     },
     {
       "path": "reports/comprehensive_audit.md",
-      "bytes": 1271,
-      "sha256": "4ad55a242756b0f8a6bc9fa85f94e584e73b77c6e5ee62aac50cebc501336be9"
+      "bytes": 1449,
+      "sha256": "3acaa49ae091001708e9e97e66eb6a73a3a1aee2bae75c37895133905f24952f"
     },
     {
       "path": "reports/final_validation.json",
-      "bytes": 2450,
-      "sha256": "c4339de1791ece84be3ea1cb518755f7300b22f1fc60e152c82e86009b7f4dee"
+      "bytes": 3795,
+      "sha256": "654cc3421e1c875ce2d2416757a15d2dfc880e7135810f73d9f787270887b091"
     },
     {
       "path": "reports/final_validation.md",
-      "bytes": 2120,
-      "sha256": "5b0ac7e66330d1195ff6638e0af424f3daf48700f76ebafb527ad9e81d8c6a28"
+      "bytes": 2572,
+      "sha256": "94b19530bb80f2da9c601e55085e5f36a0fade483fcdb9c2cc785b0d0934cc38"
     },
     {
       "path": "reports/label_counts.csv",
       "bytes": 51,
-      "sha256": "8cba6240af0378a11a4627e64663788328b92cf16b9741bc194cd1e7b49f4353"
+      "sha256": "0547d7746c1d2f3c04ce9b9a370479fea1debcd5a867c0008747e730a3df32c5"
     },
     {
       "path": "reports/label_transition_counts.csv",
-      "bytes": 5042,
-      "sha256": "7e40a97bd25d23017e99eda5a7a7b146ab477256aa8584a4be810aeffbcd10bc"
+      "bytes": 5037,
+      "sha256": "a34a46a4adf788ae4e72400010772c0eb0a3657962baad0e836357d297a53949"
     },
     {
       "path": "reports/manual_review_triage.json",
@@ -185,12 +170,12 @@
     {
       "path": "reports/non_phishing_type_counts.csv",
       "bytes": 163,
-      "sha256": "f033a56dd4b76bdc20bbb45d8790f1ad5969be50dc4fd0f3c331a6a3e954190b"
+      "sha256": "9faff711c6c407d3683aa702faa26266c48c7f365d1684a943ace01e48e3173c"
     },
     {
       "path": "reports/phishing_type_counts.csv",
-      "bytes": 366,
-      "sha256": "68c9f0ba8b5f88ea93ce373d590b5c0ff265977155ec79abd68acf0433b537c6"
+      "bytes": 299,
+      "sha256": "3d1f5051c89cde6e2dfabcb9d51d3fb99c8296af6613961bcd9731c65937407d"
     },
     {
       "path": "review_queues/bucket_impersonation_with_url.csv",
@@ -214,8 +199,8 @@
     },
     {
       "path": "review_queues/bucket_spam_or_gambling_candidate.csv",
-      "bytes": 97266,
-      "sha256": "859d040c5896417bf59bd2117d93e506df1435f7b8f619a35841231514356639"
+      "bytes": 97288,
+      "sha256": "3df3a1357e1d05034757f82182abb00fe9ef6f5b27f0687d541fdb20f0252572"
     },
     {
       "path": "review_queues/bucket_strong_phishing_signal.csv",
@@ -224,8 +209,8 @@
     },
     {
       "path": "review_queues/bucket_suspicious_but_ambiguous.csv",
-      "bytes": 869164,
-      "sha256": "bd28a2699d1cc4ef13a4bfcc64c6f8b9c4a18251caaca591b3812ef574c67986"
+      "bytes": 869236,
+      "sha256": "3da9170c6db91d4c9f2a54878041832c3e80bbaa0b89fa77a734802d5e72601f"
     },
     {
       "path": "review_queues/P0_queue.csv",
@@ -234,8 +219,8 @@
     },
     {
       "path": "review_queues/P1_queue.csv",
-      "bytes": 965879,
-      "sha256": "5df6f633c94baed6e0fc4f53faf52e833627034be1f1cd7544d737189b36a72b"
+      "bytes": 965973,
+      "sha256": "00b2907f23ae210b897793b2e6a27b9676c0f56ac4c853d969b11e7788f15092"
     },
     {
       "path": "review_queues/P2_queue.csv",
@@ -244,40 +229,40 @@
     },
     {
       "path": "reviewed_adjustments.csv",
-      "bytes": 4803510,
-      "sha256": "8436b663bff910303d0c28f2b88a51504973494d95e6058a63e5fd06065ec09f"
+      "bytes": 4842966,
+      "sha256": "cfaeed0457bb645699e767d4bc2733de94ae1a8e94b93364e074b631a46f7d26"
     },
     {
       "path": "sft/test.jsonl",
-      "bytes": 3476601,
-      "sha256": "97137fd4b31c457a65f8b56d535d816ea9150e1a2e249fc0187d4d091b642119"
+      "bytes": 3451129,
+      "sha256": "7897686d6607ba4e5867dde727623ca4883afecb3786e9712e21c05607aeafe8"
     },
     {
       "path": "sft/train.jsonl",
-      "bytes": 27976041,
-      "sha256": "e3ab592bd9e5c16cea37751124225dc7363aaf741ccac15f7b498861971e0c64"
+      "bytes": 27800786,
+      "sha256": "25345e0efa52527c2e286a19448c2fbcdb5be3539447144dc8ee79fb00bf5826"
     },
     {
       "path": "sft/validation.jsonl",
-      "bytes": 3479562,
-      "sha256": "bca7eac4421a72f54263c260be8a705e3e7dec8cb5105069824b22abd08b01b1"
+      "bytes": 3458133,
+      "sha256": "1429bd7a72ff7089fbc87e8485838951e32e0dc5413a7ba9d38c48ae0d28ac85"
     },
     {
       "path": "splits/test.csv",
-      "bytes": 3104812,
-      "sha256": "a87a752878526b82a0c73a3912092f6d83d0cb71c7d330f8ddd62b554e576847"
+      "bytes": 3085102,
+      "sha256": "58011f14a20406428c898773b92f9909fbfd0ac34d3a3656fe4d6b152a2298ad"
     },
     {
       "path": "splits/train.csv",
-      "bytes": 25076652,
-      "sha256": "c416e7b73f7b3c0e7ded7844e140aaaba88b30a31bfa9be02281eef14cce5665"
+      "bytes": 24941187,
+      "sha256": "690d17c2e56b4068fe5dceab9f468a1804db9874f2b8e90f1b36e682c819f187"
     },
     {
       "path": "splits/validation.csv",
-      "bytes": 3149589,
-      "sha256": "ac5229136dd3761eec5e333290e5d83160ab0029c2806bb7e6499a5afc508187"
+      "bytes": 3133139,
+      "sha256": "854f8cf4838f39a08f5c1f54c82011b5bb686d1aba3daa419a04df876d0c5c0a"
     }
   ],
   "comprehensive_audit_passed": true,
-  "audited_at": "2026-07-13T07:58:46.118475+00:00"
+  "audited_at": "2026-07-13T11:18:58.386562+00:00"
 }

@@ -1,16 +1,16 @@
 # Comprehensive Dataset Audit
 
 - passed: `True`
-- audited_at: `2026-07-13T07:58:46.118475+00:00`
+- audited_at: `2026-07-13T11:18:58.386562+00:00`
 
 ## Counts
-- prepared_rows: 55820
-- final_all_rows: 55820
-- training_ready_rows: 50567
+- prepared_rows: 55470
+- final_all_rows: 55470
+- training_ready_rows: 50217
 - manual_review_rows: 5149
 - excluded_rows: 104
-- phishing_rows: 2270
-- non_phishing_rows: 48297
+- phishing_rows: 2180
+- non_phishing_rows: 48037
 - rows_with_url: 1194
 - rows_with_phone: 1674
 - split_group_overlap: 0
@@ -32,6 +32,10 @@
 - label_type_consistent: `True`
 - contact_features_consistent: `True`
 - normal_message_sensitive_content_absent: `True`
+- anti_phishing_warning_not_labeled_phishing: `True`
+- ad_only_rows_not_labeled_phishing: `True`
+- no_sparse_phishing_types: `True`
+- phishing_types_cover_all_splits: `True`
 - raw_email_absent: `True`
 - raw_phone_absent: `True`
 - raw_url_prefix_absent: `True`

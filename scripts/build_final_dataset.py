@@ -73,6 +73,17 @@ SFT_REQUIRED_KEYS = {
     "known_bad_url_match",
 }
 
+STRONG_PHISHING_EVIDENCE = {
+    "known_bad_url",
+    "credential_request",
+    "personal_information_request",
+    "family_impersonation",
+    "gift_card_request",
+    "remote_access_app_request",
+}
+MIN_EVALUABLE_TYPE_ROWS = 10
+REQUIRED_SPLITS = ("train", "validation", "test")
+
 
 def read_csv(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
@@ -209,6 +220,126 @@ def finalize_row(row: pd.Series) -> dict[str, Any]:
         }
     )
     return output
+
+
+def row_evidence_tags(row: dict[str, Any]) -> set[str]:
+    return {tag for tag in str(row.get("evidence_tags", "")).split("|") if tag}
+
+
+def is_anti_phishing_warning(row: dict[str, Any]) -> bool:
+    tags = row_evidence_tags(row)
+    return "anti_phishing_warning" in tags and "known_bad_url" not in tags
+
+
+def is_ad_only_phishing(row: dict[str, Any]) -> bool:
+    tags = row_evidence_tags(row)
+    baseline = (
+        row.get("label") == "phishing"
+        and "spam_ad" in tags
+        and not bool_value(row.get("has_url", False))
+        and not bool_value(row.get("known_bad_url_match", False))
+        and not bool(tags & STRONG_PHISHING_EVIDENCE)
+    )
+    if not baseline:
+        return False
+    if row.get("source_file") == "SMSSmishCollection.txt":
+        return True
+    return "gambling_ad" in tags
+
+
+def apply_semantic_correction(row: dict[str, Any]) -> None:
+    correction_reason = ""
+    corrected_type = ""
+    if is_anti_phishing_warning(row):
+        corrected_type = "normal_message"
+        correction_reason = (
+            "피싱 행위 유도가 아니라 사칭 주의·예방 또는 개인정보 보호 안내로 확인되어 "
+            "비피싱 정상 메시지로 재분류함."
+        )
+    elif is_ad_only_phishing(row):
+        corrected_type = "spam_ad"
+        correction_reason = (
+            "광고 신호는 명확하지만 URL·known-bad·인증정보·개인정보·가족사칭·원격앱 "
+            "근거가 없어 광고성 스팸으로 재분류함."
+        )
+
+    if not corrected_type:
+        return
+
+    row.update(
+        {
+            "label": "non_phishing",
+            "phishing_type": "none",
+            "non_phishing_type": corrected_type,
+            "risk_level": "low",
+            "review_status": "semantic_rule_corrected",
+            "review_confidence": "high",
+            "review_decision": "fix_type_or_keep_non_phishing",
+            "review_reason": correction_reason,
+            "review_recommended_label": "non_phishing",
+            "review_recommended_type": corrected_type,
+            "_semantic_correction": True,
+        }
+    )
+
+
+def consolidate_sparse_phishing_types(rows: list[dict[str, Any]]) -> None:
+    counts = Counter(
+        str(row["phishing_type"])
+        for row in rows
+        if row["training_status"] == "include" and row["label"] == "phishing"
+    )
+    sparse_types = {
+        phishing_type
+        for phishing_type, count in counts.items()
+        if phishing_type != "general_phishing" and count < MIN_EVALUABLE_TYPE_ROWS
+    }
+    for row in rows:
+        if (
+            row["training_status"] != "include"
+            or row["label"] != "phishing"
+            or row["phishing_type"] not in sparse_types
+        ):
+            continue
+        old_type = str(row["phishing_type"])
+        row["phishing_type"] = "general_phishing"
+        row["risk_level"] = resolved_risk_level("phishing", "general_phishing", "none")
+        row["review_reason"] = (
+            f"{row['review_reason']} 유형 '{old_type}'은 학습 가능 표본이 "
+            f"{counts[old_type]}개뿐이어서 평가 가능한 최소 표본 수 "
+            f"{MIN_EVALUABLE_TYPE_ROWS}개를 충족하지 못해 general_phishing으로 통합함."
+        ).strip()
+        row["_taxonomy_consolidated"] = True
+
+
+def ensure_phishing_type_split_coverage(rows: list[dict[str, Any]]) -> None:
+    by_type: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        if row["label"] == "phishing":
+            by_type.setdefault(str(row["phishing_type"]), []).append(row)
+
+    for type_rows in by_type.values():
+        if len(type_rows) < MIN_EVALUABLE_TYPE_ROWS:
+            continue
+        split_counts = Counter(str(row["split"]) for row in type_rows)
+        for target_split in REQUIRED_SPLITS:
+            if split_counts[target_split] > 0:
+                continue
+            donor_splits = sorted(
+                (split for split, count in split_counts.items() if count > 1),
+                key=lambda split: (-split_counts[split], split),
+            )
+            if not donor_splits:
+                continue
+            donor_split = donor_splits[0]
+            candidate = min(
+                (row for row in type_rows if row["split"] == donor_split),
+                key=lambda row: (str(row["group_hash"]), str(row["id"])),
+            )
+            candidate["split"] = target_split
+            candidate["_split_adjusted"] = True
+            split_counts[donor_split] -= 1
+            split_counts[target_split] += 1
 
 
 def sft_record(row: dict[str, Any]) -> dict[str, Any]:
@@ -352,6 +483,34 @@ def validate_outputs(
             text=row["masked_text"],
         )
     ]
+    anti_phishing_warning_included = [
+        row["id"]
+        for row in train_ready
+        if row["label"] == "phishing" and is_anti_phishing_warning(row)
+    ]
+    ad_only_phishing_included = [row["id"] for row in train_ready if is_ad_only_phishing(row)]
+    phishing_type_split_counts: dict[str, dict[str, int]] = {}
+    for phishing_type in sorted(phishing_counts):
+        phishing_type_split_counts[phishing_type] = {
+            split: sum(
+                1
+                for row in train_ready
+                if row["label"] == "phishing"
+                and row["phishing_type"] == phishing_type
+                and row["split"] == split
+            )
+            for split in REQUIRED_SPLITS
+        }
+    sparse_phishing_types = {
+        phishing_type: count
+        for phishing_type, count in phishing_counts.items()
+        if phishing_type != "general_phishing" and count < MIN_EVALUABLE_TYPE_ROWS
+    }
+    phishing_type_split_gaps = {
+        phishing_type: [split for split, count in counts.items() if count == 0]
+        for phishing_type, counts in phishing_type_split_counts.items()
+        if any(count == 0 for count in counts.values())
+    }
 
     split_group_leaks = 0
     groups: dict[str, set[str]] = {}
@@ -402,6 +561,18 @@ def validate_outputs(
         "normal_message_sensitive_content_included_count": len(
             normal_message_sensitive_content_included
         ),
+        "semantic_correction_count": sum(
+            bool(row.get("_semantic_correction")) for row in all_rows
+        ),
+        "taxonomy_consolidation_count": sum(
+            bool(row.get("_taxonomy_consolidated")) for row in all_rows
+        ),
+        "split_adjustment_count": sum(bool(row.get("_split_adjusted")) for row in train_ready),
+        "anti_phishing_warning_included_count": len(anti_phishing_warning_included),
+        "ad_only_phishing_included_count": len(ad_only_phishing_included),
+        "sparse_phishing_types": sparse_phishing_types,
+        "phishing_type_split_counts": phishing_type_split_counts,
+        "phishing_type_split_gaps": phishing_type_split_gaps,
         "label_type_error_examples": label_type_errors[:20],
         "low_confidence_included_examples": low_confidence_included[:20],
         "source_label_1_included_examples": source_label_1_included[:20],
@@ -410,6 +581,8 @@ def validate_outputs(
         "normal_message_sensitive_content_included_examples": normal_message_sensitive_content_included[
             :20
         ],
+        "anti_phishing_warning_included_examples": anti_phishing_warning_included[:20],
+        "ad_only_phishing_included_examples": ad_only_phishing_included[:20],
     }
     checks["passed"] = all(
         [
@@ -426,6 +599,10 @@ def validate_outputs(
             checks["known_bad_url_non_phishing_included_count"] == 0,
             checks["contact_feature_error_count"] == 0,
             checks["normal_message_sensitive_content_included_count"] == 0,
+            checks["anti_phishing_warning_included_count"] == 0,
+            checks["ad_only_phishing_included_count"] == 0,
+            not checks["sparse_phishing_types"],
+            not checks["phishing_type_split_gaps"],
             checks["jsonl_counts"] == checks["split_counts"],
             all(value == 0 for value in checks["jsonl_errors"].values()),
         ]
@@ -516,6 +693,13 @@ def write_reports(
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
         f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
         f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
+        f"- semantic_correction_count: {checks['semantic_correction_count']}",
+        f"- taxonomy_consolidation_count: {checks['taxonomy_consolidation_count']}",
+        f"- split_adjustment_count: {checks['split_adjustment_count']}",
+        f"- anti_phishing_warning_included_count: {checks['anti_phishing_warning_included_count']}",
+        f"- ad_only_phishing_included_count: {checks['ad_only_phishing_included_count']}",
+        f"- sparse_phishing_types: {checks['sparse_phishing_types']}",
+        f"- phishing_type_split_gaps: {checks['phishing_type_split_gaps']}",
         "",
         "## Training Status",
     ]
@@ -552,6 +736,8 @@ def write_reports(
             "- known-bad URL과 비피싱 결론이 충돌하는 행은 수동 검토 대상으로 제외",
             "- URL과 전화번호 메시지는 보존하고 원문 값만 마스킹하며 존재 여부와 개수를 유지",
             "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제",
+            "- 피싱 예방 안내와 직접 탈취 근거가 없는 광고성 스팸은 비피싱으로 교정",
+            "- 10개 미만 희소 피싱 유형은 general_phishing으로 통합하고 각 유형을 세 분할에 배치",
         ]
     )
     (REPORTS / "final_validation.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -581,7 +767,7 @@ def write_reports(
         "- `final_messages_train_ready.csv`: 학습 포함 확정 행",
         "- `manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행",
         "- `excluded_from_training.csv`: 문자 도메인과 거리가 있어 학습 제외한 행",
-        "- `splits/train.csv`, `splits/validation.csv`, `splits/test.csv`: 그룹 해시 기반 분할",
+        "- `splits/train.csv`, `splits/validation.csv`, `splits/test.csv`: 그룹 해시 기반 분할 후 피싱 유형별 최소 평가 커버리지 보정",
         "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
         "- `by_category/*.csv`: 최종 라벨/유형별 CSV",
         "- `reports/final_validation.md`: 검증 결과와 적용 정책",
@@ -591,6 +777,8 @@ def write_reports(
         "",
         "- 피싱 라벨은 사칭/탈취/URL 유도 같은 행동 근거가 명확한 경우에만 유지합니다.",
         "- 광고성 스팸은 `non_phishing / spam_ad`로 분리해 위험 판정과 혼동하지 않습니다.",
+        "- 피싱 예방·사칭 주의 안내는 공격 메시지가 아니므로 `non_phishing / normal_message`로 분리합니다.",
+        "- 표본이 10개 미만인 피싱 하위 유형은 합성·복제하지 않고 `general_phishing`으로 통합합니다.",
         "- URL만 있고 사칭/탈취 목적이 불명확한 행은 수동 검토 대상으로 제외했습니다.",
         "- 일반 댓글/사회문장 계열은 비피싱이더라도 SMS 파인튜닝 음성 예시로는 제외했습니다.",
         "- 과도하게 정치적이거나 선정적인 내용은 비피싱 normal message에서만 삭제했습니다.",
@@ -606,6 +794,9 @@ def write_reports(
         f"- known_bad_url_non_phishing_included_count: {checks['known_bad_url_non_phishing_included_count']}",
         f"- contact_feature_error_count: {checks['contact_feature_error_count']}",
         f"- normal_message_sensitive_content_included_count: {checks['normal_message_sensitive_content_included_count']}",
+        f"- anti_phishing_warning_included_count: {checks['anti_phishing_warning_included_count']}",
+        f"- ad_only_phishing_included_count: {checks['ad_only_phishing_included_count']}",
+        f"- phishing_type_split_gaps: {checks['phishing_type_split_gaps']}",
         f"- jsonl_errors: {checks['jsonl_errors']}",
     ]
     (FINAL / "DATASET_CARD.md").write_text("\n".join(card) + "\n", encoding="utf-8")
@@ -634,6 +825,7 @@ def main() -> None:
     sensitive_removed_rows: list[dict[str, Any]] = []
     for _, row in prepared.iterrows():
         finalized = finalize_row(row)
+        apply_semantic_correction(finalized)
         tags = normal_message_sensitive_content_tags(
             label=finalized["label"],
             non_phishing_type=finalized["non_phishing_type"],
@@ -653,9 +845,11 @@ def main() -> None:
         finalized_source_rows.append(finalized)
 
     all_rows = finalized_source_rows
+    consolidate_sparse_phishing_types(all_rows)
     train_ready = [row for row in all_rows if row["training_status"] == "include"]
     manual_review = [row for row in all_rows if row["training_status"] == "manual_review"]
     excluded = [row for row in all_rows if row["training_status"] == "exclude"]
+    ensure_phishing_type_split_coverage(train_ready)
 
     write_csv(FINAL / "final_messages_all.csv", all_rows, FINAL_COLUMNS)
     write_csv(FINAL / "final_messages_train_ready.csv", train_ready, FINAL_COLUMNS)

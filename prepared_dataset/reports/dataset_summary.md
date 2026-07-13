@@ -10,35 +10,35 @@
 
 ## Output Rows
 - source_rows: 67792
-- rows_after_sensitive_filter: 65942
-- duplicate_removed_rows: 10122
-- output_rows: 55820
-- normal_message_sensitive_content_removed_rows: 1850
+- rows_after_sensitive_filter: 65494
+- duplicate_removed_rows: 10024
+- output_rows: 55470
+- normal_message_sensitive_content_removed_rows: 2298
 - known_bad_url_entries: 27687
 - known_bad_url_matches_in_messages: 411
 - needs_review_rows: 9063
 
 ## Label Counts
-- phishing: 2143
-- non_phishing: 53677
+- phishing: 2141
+- non_phishing: 53329
 
 ## Phishing Type Counts
-- general_phishing: 528
+- general_phishing: 530
 - known_bad_url: 411
 - delivery_impersonation: 299
-- government_impersonation: 192
+- government_impersonation: 194
 - link_phishing: 180
+- financial_institution_impersonation: 123
 - payment_notification_impersonation: 123
-- family_impersonation: 108
-- financial_institution_impersonation: 108
 - credential_theft: 97
-- personal_information_theft: 35
+- family_impersonation: 86
+- personal_information_theft: 36
 - investment_loan_scam: 31
 - gift_card_scam: 28
 - malicious_app_install: 3
 
 ## Non-Phishing Type Counts
-- normal_message: 49398
+- normal_message: 49050
 - benign_delivery_notice: 1868
 - benign_or_unverified_url: 1098
 - spam_ad: 858
@@ -47,8 +47,8 @@
 ## Sensitive Content Filter
 - applied only to `non_phishing / normal_message` rows
 - row text is not written for removed rows; only aggregate counts are reported
-- political_content: 1793
-- explicit_or_sexual_content: 61
+- political_content: 2234
+- explicit_or_sexual_content: 68
 
 ## Files
 - `clean_messages_all.csv`: 민감 normal message와 중복을 제거한 전체 정리본

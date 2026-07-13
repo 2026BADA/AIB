@@ -17,12 +17,12 @@
 
 ## Output Summary
 
-- all_rows: 55820
-- deduplicated_rows: 55820
-- normal message sensitive content removed rows: 1850
-- duplicate removed rows: 10122
-- phishing rows: 2143
-- non_phishing rows: 53677
+- all_rows: 55470
+- deduplicated_rows: 55470
+- normal message sensitive content removed rows: 2298
+- duplicate removed rows: 10024
+- phishing rows: 2141
+- non_phishing rows: 53329
 - review_required_rows: 9063
 - known_bad_url_rows: 27687
 

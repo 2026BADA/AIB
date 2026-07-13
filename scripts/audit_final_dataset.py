@@ -34,6 +34,12 @@ SFT_KEYS = {
     "phone_count",
     "known_bad_url_match",
 }
+REQUIRED_SPLITS = ("train", "validation", "test")
+MIN_EVALUABLE_TYPE_ROWS = 10
+STRONG_PHISHING_EVIDENCE_RE = re.compile(
+    r"(?:^|\|)(?:known_bad_url|credential_request|personal_information_request|"
+    r"family_impersonation|gift_card_request|remote_access_app_request)(?:\||$)"
+)
 
 
 def read_csv(path: Path) -> pd.DataFrame:
@@ -238,6 +244,44 @@ def audit() -> dict[str, Any]:
             text=row["masked_text"],
         )
     ]
+    evidence = train_ready["evidence_tags"].fillna("")
+    phishing_mask = train_ready["label"].eq("phishing")
+    anti_warning_mask = evidence.str.contains(
+        r"(?:^|\|)anti_phishing_warning(?:\||$)", regex=True
+    ) & ~evidence.str.contains(r"(?:^|\|)known_bad_url(?:\||$)", regex=True)
+    def is_ad_only(row: pd.Series) -> bool:
+        tags = {tag for tag in str(row["evidence_tags"]).split("|") if tag}
+        baseline = (
+            row["label"] == "phishing"
+            and "spam_ad" in tags
+            and not bool_value(row["has_url"])
+            and not bool_value(row["known_bad_url_match"])
+            and not bool(STRONG_PHISHING_EVIDENCE_RE.search(str(row["evidence_tags"])))
+        )
+        if not baseline:
+            return False
+        if row["source_file"] == "SMSSmishCollection.txt":
+            return True
+        return "gambling_ad" in tags
+
+    ad_only_mask = train_ready.apply(is_ad_only, axis=1)
+    anti_warning_phishing_ids = train_ready.loc[
+        phishing_mask & anti_warning_mask, "id"
+    ].tolist()
+    ad_only_phishing_ids = train_ready.loc[ad_only_mask, "id"].tolist()
+    phishing = train_ready.loc[phishing_mask]
+    phishing_type_counts = phishing["phishing_type"].value_counts().to_dict()
+    sparse_phishing_types = {
+        phishing_type: int(count)
+        for phishing_type, count in phishing_type_counts.items()
+        if phishing_type != "general_phishing" and count < MIN_EVALUABLE_TYPE_ROWS
+    }
+    phishing_type_split_gaps: dict[str, list[str]] = {}
+    for phishing_type, group in phishing.groupby("phishing_type"):
+        present = set(group["split"])
+        missing = [split for split in REQUIRED_SPLITS if split not in present]
+        if missing:
+            phishing_type_split_gaps[str(phishing_type)] = missing
     label_errors = label_type_errors(final_all)
     contact_errors = contact_feature_errors(final_all)
     prepared_sft = validate_sft(PREPARED, prepared)
@@ -295,6 +339,10 @@ def audit() -> dict[str, Any]:
         "label_type_consistent": not label_errors,
         "contact_features_consistent": not contact_errors,
         "normal_message_sensitive_content_absent": not sensitive_hits,
+        "anti_phishing_warning_not_labeled_phishing": not anti_warning_phishing_ids,
+        "ad_only_rows_not_labeled_phishing": not ad_only_phishing_ids,
+        "no_sparse_phishing_types": not sparse_phishing_types,
+        "phishing_types_cover_all_splits": not phishing_type_split_gaps,
         "raw_email_absent": not raw_text.str.contains(RAW_EMAIL_RE).any(),
         "raw_phone_absent": not raw_text.str.contains(RAW_PHONE_RE).any(),
         "raw_url_prefix_absent": not raw_text.str.contains(RAW_URL_RE).any(),
@@ -332,6 +380,10 @@ def audit() -> dict[str, Any]:
             "label_type_error_examples": label_errors[:20],
             "contact_feature_error_examples": contact_errors[:20],
             "sensitive_content_error_examples": sensitive_hits[:20],
+            "anti_warning_phishing_examples": anti_warning_phishing_ids[:20],
+            "ad_only_phishing_examples": ad_only_phishing_ids[:20],
+            "sparse_phishing_types": sparse_phishing_types,
+            "phishing_type_split_gaps": phishing_type_split_gaps,
         },
     }
 
