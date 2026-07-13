@@ -16,6 +16,7 @@ PREPARED = ROOT / "prepared_dataset"
 FINAL = ROOT / "final_dataset"
 REPORTS = FINAL / "reports"
 QUEUE_DIR = FINAL / "review_queues"
+URL_REPUTATION = FINAL / "url_reputation"
 
 RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RAW_PHONE_RE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
@@ -225,6 +226,13 @@ def audit() -> dict[str, Any]:
         if path.is_file()
     )
     final_manifest = verify_manifest(FINAL, allowed_unlisted=triage_generated_paths)
+    trusted_domains = read_csv(URL_REPUTATION / "trusted_candidate_domains.csv")
+    untrusted_urls = read_csv(URL_REPUTATION / "known_untrusted_urls.csv")
+    trusted_domain_set = set(trusted_domains["domain"])
+    untrusted_domain_set = {
+        domain for domain in untrusted_urls["domain"] if str(domain).strip()
+    }
+    reputation_overlap = sorted(trusted_domain_set & untrusted_domain_set)
 
     partition_ids = [set(frame["id"]) for frame in [train_ready, manual_review, excluded]]
     partition_disjoint = all(
@@ -351,6 +359,10 @@ def audit() -> dict[str, Any]:
         "category_files_consistent": categories["passed"],
         "manual_review_triage_consistent": triage_ids_match,
         "manual_review_queues_partition_manual": triage_queues_partition_manual,
+        "trusted_candidate_count_capped": 0 < len(trusted_domains) <= 10_000,
+        "trusted_candidate_domains_unique": not trusted_domains["domain"].duplicated().any(),
+        "known_untrusted_urls_unique": not untrusted_urls["url"].duplicated().any(),
+        "trusted_untrusted_exact_domain_overlap_zero": not reputation_overlap,
     }
     failures = [name for name, passed in checks.items() if not passed]
     return {
@@ -368,6 +380,9 @@ def audit() -> dict[str, Any]:
             "rows_with_phone": int(train_ready["has_phone"].map(bool_value).sum()),
             "split_group_overlap": split_overlap,
             "manual_review_triage_rows": len(read_csv(triage_path)) if triage_present else 0,
+            "trusted_candidate_domains": len(trusted_domains),
+            "known_untrusted_urls": len(untrusted_urls),
+            "trusted_untrusted_exact_domain_overlap": len(reputation_overlap),
         },
         "checks": checks,
         "failures": failures,
@@ -384,6 +399,7 @@ def audit() -> dict[str, Any]:
             "ad_only_phishing_examples": ad_only_phishing_ids[:20],
             "sparse_phishing_types": sparse_phishing_types,
             "phishing_type_split_gaps": phishing_type_split_gaps,
+            "trusted_untrusted_overlap_examples": reputation_overlap[:20],
         },
     }
 

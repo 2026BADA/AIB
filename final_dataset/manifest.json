@@ -1,9 +1,14 @@
 {
   "name": "aib-final-fine-tuning-dataset",
-  "generated_at": "2026-07-13T11:17:51.845257+00:00",
+  "generated_at": "2026-07-13T11:53:31.853381+00:00",
   "generator": "scripts/build_final_dataset.py",
   "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
   "validation_passed": true,
+  "url_reputation_counts": {
+    "trusted_candidate_domains": 10000,
+    "known_untrusted_urls": 18109,
+    "exact_domain_overlaps_removed": 8
+  },
   "counts": {
     "source_rows": 55470,
     "normal_message_sensitive_content_deleted_rows": 0,
@@ -99,8 +104,8 @@
     },
     {
       "path": "DATASET_CARD.md",
-      "bytes": 2804,
-      "sha256": "a1950e1321568e71c5c95c6608bc98ea83ca84810a7e057d2c9ad10dde28a890"
+      "bytes": 3070,
+      "sha256": "c94d54172e4794dfcc97729b75fa3d33a0638935182d9c83c7709fcb40dfd2e7"
     },
     {
       "path": "excluded_from_training.csv",
@@ -129,23 +134,23 @@
     },
     {
       "path": "reports/comprehensive_audit.json",
-      "bytes": 2642,
-      "sha256": "b2953b6319d4bc2ad412446d12f694542456641e34445205aeb860fabdaea29e"
+      "bytes": 3008,
+      "sha256": "ff05dfceea774324a7a63619511f85472df932415dd2da8c352772df0c94f4a7"
     },
     {
       "path": "reports/comprehensive_audit.md",
-      "bytes": 1449,
-      "sha256": "3acaa49ae091001708e9e97e66eb6a73a3a1aee2bae75c37895133905f24952f"
+      "bytes": 1741,
+      "sha256": "6e0d0801df5ca65862bc76a0ec20aa7c810de436382709b0d1e49c447b07f443"
     },
     {
       "path": "reports/final_validation.json",
-      "bytes": 3795,
-      "sha256": "654cc3421e1c875ce2d2416757a15d2dfc880e7135810f73d9f787270887b091"
+      "bytes": 3948,
+      "sha256": "acf1f70aa1a1a357d10852b97f7f6201813948a91afc822fbe946ab8eecb9f4d"
     },
     {
       "path": "reports/final_validation.md",
-      "bytes": 2572,
-      "sha256": "94b19530bb80f2da9c601e55085e5f36a0fade483fcdb9c2cc785b0d0934cc38"
+      "bytes": 2639,
+      "sha256": "c9c2a7caa780790584330fc024260bfa4fd51b8fa45a5c8ea954608571386df0"
     },
     {
       "path": "reports/label_counts.csv",
@@ -261,8 +266,23 @@
       "path": "splits/validation.csv",
       "bytes": 3133139,
       "sha256": "854f8cf4838f39a08f5c1f54c82011b5bb686d1aba3daa419a04df876d0c5c0a"
+    },
+    {
+      "path": "url_reputation/known_untrusted_urls.csv",
+      "bytes": 2402666,
+      "sha256": "f4443a16af540724b5915fc1308c7bcd79afce75134aa314efcda6e3b1aa7a32"
+    },
+    {
+      "path": "url_reputation/README.md",
+      "bytes": 812,
+      "sha256": "748089107db8a58b547f82c9f1a7aecdd3f4d0e70dc5c47b1ae913ecf9cbda84"
+    },
+    {
+      "path": "url_reputation/trusted_candidate_domains.csv",
+      "bytes": 477116,
+      "sha256": "47c8916402f72a910de00543b4e440fefcf603331e96674b4d2d9b6ebd56a709"
     }
   ],
   "comprehensive_audit_passed": true,
-  "audited_at": "2026-07-13T11:18:58.386562+00:00"
+  "audited_at": "2026-07-13T11:54:31.017919+00:00"
 }

@@ -15,9 +15,12 @@ from content_filters import normal_message_sensitive_content_tags
 from review_needs_review_samples import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
+DATASETS = ROOT / "datasets"
 PREPARED = ROOT / "prepared_dataset"
 FINAL = ROOT / "final_dataset"
 REPORTS = FINAL / "reports"
+URL_REPUTATION = FINAL / "url_reputation"
+MAX_TRUSTED_CANDIDATES = 10_000
 
 INCLUDE_DECISIONS = {
     "fix_label_or_keep_phishing",
@@ -101,6 +104,102 @@ def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | No
 def write_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def write_url_reputation_lists() -> dict[str, int]:
+    known_bad = read_csv(PREPARED / "known_bad_urls.csv")
+    untrusted: dict[str, dict[str, Any]] = {}
+    for _, row in known_bad.iterrows():
+        url = str(row["url"]).strip().lower()
+        if not url:
+            continue
+        item = untrusted.setdefault(
+            url,
+            {
+                "url": url,
+                "domain": str(row["domain"]).strip().lower(),
+                "source_files": set(),
+                "source_columns": set(),
+            },
+        )
+        item["source_files"].add(str(row["source_file"]))
+        item["source_columns"].add(str(row["source_column"]))
+
+    untrusted_rows = [
+        {
+            "url": item["url"],
+            "domain": item["domain"],
+            "source_files": "|".join(sorted(item["source_files"])),
+            "source_columns": "|".join(sorted(item["source_columns"])),
+            "reputation": "known_untrusted",
+        }
+        for item in sorted(untrusted.values(), key=lambda value: value["url"])
+    ]
+    write_csv(
+        URL_REPUTATION / "known_untrusted_urls.csv",
+        untrusted_rows,
+        ["url", "domain", "source_files", "source_columns", "reputation"],
+    )
+
+    untrusted_domains = {row["domain"] for row in untrusted_rows if row["domain"]}
+    trusted_path = URL_REPUTATION / "trusted_candidate_domains.csv"
+    trusted_path.parent.mkdir(parents=True, exist_ok=True)
+    seen_domains: set[str] = set()
+    trusted_count = 0
+    overlap_removed = 0
+    with (DATASETS / "top-1m.csv").open("r", encoding="utf-8-sig", newline="") as source:
+        with trusted_path.open("w", encoding="utf-8-sig", newline="") as target:
+            writer = csv.DictWriter(
+                target,
+                fieldnames=["source_rank", "domain", "reputation", "source_file"],
+            )
+            writer.writeheader()
+            for values in csv.reader(source):
+                if trusted_count >= MAX_TRUSTED_CANDIDATES:
+                    break
+                if len(values) < 2:
+                    continue
+                source_rank, domain = values[:2]
+                normalized = domain.strip().lower().rstrip(".")
+                if not normalized or normalized in seen_domains:
+                    continue
+                seen_domains.add(normalized)
+                if normalized in untrusted_domains:
+                    overlap_removed += 1
+                    continue
+                writer.writerow(
+                    {
+                        "source_rank": source_rank,
+                        "domain": normalized,
+                        "reputation": "trusted_candidate",
+                        "source_file": "top-1m.csv",
+                    }
+                )
+                trusted_count += 1
+
+    readme = [
+        "# URL Reputation Lists",
+        "",
+        "- `trusted_candidate_domains.csv`: `datasets/top-1m.csv` 기반 상위 도메인 후보 목록",
+        "- `known_untrusted_urls.csv`: KISA 피싱 URL과 불법 스팸 URL의 정규화·중복 제거 통합 목록",
+        "",
+        "## Important",
+        "",
+        "`trusted_candidate`는 인기도 기반 후보이며 절대적인 안전 보증이나 allowlist가 아닙니다.",
+        f"원천 전체를 신뢰 처리하지 않고 상위 {MAX_TRUSTED_CANDIDATES:,}개 후보로 제한했습니다.",
+        "실제 차단·허용 판단에는 최신 위협 인텔리전스, 인증서, 리디렉션, 경로 단위 검증을 함께 사용해야 합니다.",
+        "위험 목록과 도메인이 정확히 일치하는 후보는 신뢰 후보에서 제외했습니다.",
+        "",
+        f"- trusted_candidate_domains: {trusted_count}",
+        f"- known_untrusted_urls: {len(untrusted_rows)}",
+        f"- exact_domain_overlaps_removed: {overlap_removed}",
+    ]
+    (URL_REPUTATION / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8")
+    return {
+        "trusted_candidate_domains": trusted_count,
+        "known_untrusted_urls": len(untrusted_rows),
+        "exact_domain_overlaps_removed": overlap_removed,
+    }
 
 
 def sha256_file(path: Path) -> str:
@@ -421,6 +520,7 @@ def label_type(row: dict[str, Any]) -> str:
 
 def validate_outputs(
     source_row_count: int,
+    url_reputation_counts: dict[str, int],
     sensitive_removed_rows: list[dict[str, Any]],
     all_rows: list[dict[str, Any]],
     train_ready: list[dict[str, Any]],
@@ -534,6 +634,7 @@ def validate_outputs(
     checks = {
         "passed": False,
         "source_rows": source_row_count,
+        "url_reputation_counts": url_reputation_counts,
         "normal_message_sensitive_content_deleted_rows": len(sensitive_removed_rows),
         "normal_message_sensitive_content_deleted_counts": dict(sensitive_removed_counts),
         "all_rows": len(all_rows),
@@ -678,6 +779,8 @@ def write_reports(
         "",
         f"- passed: `{checks['passed']}`",
         f"- source_rows: {checks['source_rows']}",
+        f"- trusted_candidate_domains: {checks['url_reputation_counts']['trusted_candidate_domains']}",
+        f"- known_untrusted_urls: {checks['url_reputation_counts']['known_untrusted_urls']}",
         f"- normal_message_sensitive_content_deleted_rows: {checks['normal_message_sensitive_content_deleted_rows']}",
         f"- all_rows: {checks['all_rows']}",
         f"- training_ready_rows: {checks['training_ready_rows']}",
@@ -752,6 +855,8 @@ def write_reports(
         "## Output Summary",
         "",
         f"- source_rows: {checks['source_rows']}",
+        f"- trusted_candidate_domains: {checks['url_reputation_counts']['trusted_candidate_domains']}",
+        f"- known_untrusted_urls: {checks['url_reputation_counts']['known_untrusted_urls']}",
         f"- normal_message_sensitive_content_deleted_rows: {checks['normal_message_sensitive_content_deleted_rows']}",
         f"- total_retained_rows: {checks['all_rows']}",
         f"- training_ready_rows: {checks['training_ready_rows']}",
@@ -772,6 +877,8 @@ def write_reports(
         "- `by_category/*.csv`: 최종 라벨/유형별 CSV",
         "- `reports/final_validation.md`: 검증 결과와 적용 정책",
         "- `reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과",
+        "- `url_reputation/trusted_candidate_domains.csv`: top-1m 상위 10,000개 기반 신뢰 후보 도메인",
+        "- `url_reputation/known_untrusted_urls.csv`: 피싱·불법 스팸 위험 URL 통합 목록",
         "",
         "## Label Policy",
         "",
@@ -820,6 +927,7 @@ def file_manifest() -> list[dict[str, Any]]:
 def main() -> None:
     prepared = read_csv(PREPARED / "clean_messages_dedup.csv")
     reset_output_dir()
+    url_reputation_counts = write_url_reputation_lists()
 
     finalized_source_rows: list[dict[str, Any]] = []
     sensitive_removed_rows: list[dict[str, Any]] = []
@@ -879,6 +987,7 @@ def main() -> None:
 
     checks = validate_outputs(
         len(prepared),
+        url_reputation_counts,
         sensitive_removed_rows,
         all_rows,
         train_ready,
@@ -892,6 +1001,7 @@ def main() -> None:
         "generator": "scripts/build_final_dataset.py",
         "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
         "validation_passed": checks["passed"],
+        "url_reputation_counts": url_reputation_counts,
         "counts": {
             "source_rows": checks["source_rows"],
             "normal_message_sensitive_content_deleted_rows": checks[
