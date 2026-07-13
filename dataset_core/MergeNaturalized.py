@@ -1,0 +1,129 @@
+"""
+자연화 결과 병합 및 최종 검증 스크립트
+관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c), 섹션 6-(4)-(a)
+
+실행 위치: 로컬 또는 Runpod (GPU 불필요)
+입력: processed/train.jsonl, processed/naturalize_output.jsonl
+출력: processed/train_final.jsonl, processed/valid_final.jsonl
+
+사용법:
+    python MergeNaturalized.py --base .
+"""
+
+import argparse
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+
+def load_jsonl(p):
+    return [json.loads(l) for l in open(p, encoding="utf-8")]
+
+
+def verdict_of(output: str):
+    m = re.search(r"종합 판정: (.+)", output)
+    return m.group(1).strip() if m else None
+
+
+def verify(rows):
+    """학습 데이터 무결성 검증 (섹션 6-(4)-(a) 형식 검증)."""
+    errors = Counter()
+
+    for r in rows:
+        if not r["instruction"].strip() or not r["output"].strip():
+            errors["빈 instruction/output"] += 1
+            continue
+
+        if r["task"] != "judgment":
+            continue
+
+        # 조건 수와 판정 수 일치 확인
+        n_cond = len(re.findall(r"조건 \d+\.", r["instruction"]))
+        n_verdict = len(re.findall(r"→ (적합|부적합|판단불가)", r["output"]))
+        if n_cond != n_verdict:
+            errors["조건-판정 수 불일치"] += 1
+            continue
+
+        # 종합 판정이 조건별 판정으로부터 도출되는 값과 일치하는지 확인
+        verdicts = re.findall(r"→ (적합|부적합|판단불가)", r["output"])
+        if "판단불가" in verdicts:
+            expected = "판정 불완전"
+        elif all(v == "적합" for v in verdicts):
+            expected = "전체 적합"
+        elif all(v == "부적합" for v in verdicts):
+            expected = "부적합"
+        else:
+            expected = "부분 적합"
+
+        if verdict_of(r["output"]) != expected:
+            errors["종합 판정 불일치"] += 1
+
+    return errors
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default=".", type=Path,
+                    help="processed 폴더가 있는 상위 폴더")
+    args = ap.parse_args()
+    d = args.base / "processed"
+    if not d.exists():
+        raise SystemExit(f"processed 폴더가 없습니다: {d.resolve()}\n"
+                         f"BuildCoreDataset.py 를 먼저 실행하십시오.")
+
+    train = load_jsonl(d / "train.jsonl")
+    valid = load_jsonl(d / "valid.jsonl")
+
+    nat_path = d / "naturalize_output.jsonl"
+    if nat_path.exists():
+        nat = load_jsonl(nat_path)
+        # instruction의 조건 부분이 바뀌었으므로 input(지문) 기준으로 매칭
+        nat_map = {}
+        for r in nat:
+            nat_map.setdefault(r["input"][:300], []).append(r)
+
+        merged, n_replaced = [], 0
+        used = Counter()
+        for r in train:
+            if r["task"] == "judgment":
+                key = r["input"][:300]
+                cands = nat_map.get(key, [])
+                idx = used[key]
+                if idx < len(cands):
+                    merged.append(cands[idx])
+                    used[key] += 1
+                    n_replaced += 1
+                    continue
+            merged.append(r)
+        train = merged
+        print(f"자연화 반영: {n_replaced}건")
+    else:
+        print("naturalize_output.jsonl 없음 — 규칙 생성본 그대로 사용")
+
+    # 최종 검증
+    for name, rows in [("train", train), ("valid", valid)]:
+        errors = verify(rows)
+        print(f"\n[{name}] {len(rows)}건")
+        print("  과제별:", dict(Counter(r["task"] for r in rows)))
+        jv = Counter(verdict_of(r["output"]) for r in rows
+                     if r["task"] == "judgment")
+        if jv:
+            print("  판정 분포:", dict(jv))
+        if errors:
+            print("  검증 오류:", dict(errors))
+        else:
+            print("  검증 통과 (오류 없음)")
+
+    # 오류 샘플 제거 후 저장
+    for name, rows in [("train", train), ("valid", valid)]:
+        clean = [r for r in rows if not verify([r])]
+        with open(d / f"{name}_final.jsonl", "w", encoding="utf-8") as f:
+            for r in clean:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"\n{name}_final.jsonl 저장: {len(clean)}건 "
+              f"(제거 {len(rows) - len(clean)}건)")
+
+
+if __name__ == "__main__":
+    main()
