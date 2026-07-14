@@ -273,7 +273,7 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
     lines = [
         "# AIB Security Prepared Dataset",
         "",
-        "이 데이터셋은 `datasets/`의 원본 문자/URL 데이터를 전처리해 만든 "
+        "이 데이터셋은 `initial/`의 원본 문자/URL 데이터를 전처리해 만든 "
         "스미싱 탐지 파인튜닝용 정리본입니다. 원문 직접 노출을 줄이기 위해 "
         "`masked_text` 중심으로 사용합니다.",
         "",
@@ -285,10 +285,10 @@ def write_dataset_card(checks: dict[str, Any]) -> None:
         "",
         "## Source Files",
         "",
-        "- `datasets/KOR_phishing_data_raw.csv`",
-        "- `datasets/lgaidataset.csv`",
-        "- `datasets/SMSSmishCollection.txt`",
-        "- `datasets/*URL*.csv` URL 보조 사전",
+        "- `initial/KOR_phishing_data_raw.csv`",
+        "- `initial/lgaidataset.csv`",
+        "- `initial/SMSSmishCollection.txt`",
+        "- `initial/*URL*.csv` URL 보조 사전",
         "",
         "## Output Summary",
         "",

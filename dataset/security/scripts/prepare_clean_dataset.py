@@ -13,7 +13,7 @@ import pandas as pd
 from content_filters import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASETS = ROOT / "datasets"
+DATASETS = ROOT / "initial"
 OUT = ROOT / "prepared_dataset"
 
 PHONE_RE = re.compile(r"(?<!\d)(?:01[016789]-?\d{3,4}-?\d{4}|0\d{1,2}-?\d{3,4}-?\d{4})(?!\d)")

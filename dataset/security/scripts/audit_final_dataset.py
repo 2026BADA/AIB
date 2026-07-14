@@ -13,7 +13,7 @@ from content_filters import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
 PREPARED = ROOT / "prepared_dataset"
-FINAL = ROOT / "final_dataset"
+FINAL = ROOT / "processed" / "final_dataset"
 REPORTS = FINAL / "reports"
 QUEUE_DIR = FINAL / "review_queues"
 

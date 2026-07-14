@@ -10,7 +10,7 @@ from typing import Any
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-FINAL = ROOT / "final_dataset"
+FINAL = ROOT / "processed" / "final_dataset"
 REPORTS = FINAL / "reports"
 QUEUE_DIR = FINAL / "review_queues"
 

@@ -16,7 +16,7 @@ from review_needs_review_samples import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
 PREPARED = ROOT / "prepared_dataset"
-FINAL = ROOT / "final_dataset"
+FINAL = ROOT / "processed" / "final_dataset"
 REPORTS = FINAL / "reports"
 
 INCLUDE_DECISIONS = {
@@ -560,7 +560,7 @@ def write_reports(
     card = [
         "# AIB Final Fine-Tuning Dataset",
         "",
-        "`final_dataset/`은 `prepared_dataset/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
+        "`processed/final_dataset/`은 `prepared_dataset/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
         "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `sft/*.jsonl`을 사용합니다.",
         "",
         "## Output Summary",
