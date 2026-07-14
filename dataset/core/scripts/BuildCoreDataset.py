@@ -3,8 +3,8 @@
 관련 문서: AIB 개발 마크다운 섹션 5-(0), 섹션 9-(1)
 
 실행 위치: 로컬 (GPU 불필요)
-입력: core_dataset/ 하위 원본 파일
-출력: core_dataset/processed/ 하위 train.jsonl, valid.jsonl,
+입력: dataset/core/ 하위 원본 파일
+출력: dataset/core/processed/ 하위 train.jsonl, valid.jsonl,
       naturalize_input.jsonl (Runpod 자연화용)
 
 사용법:
@@ -12,8 +12,8 @@
     (--base 는 원본 파일이 들어있는 최상위 폴더. 하위 폴더는 재귀 탐색하므로
      요약/일반대화/질의응답 등으로 분류되어 있어도 그대로 동작한다.)
 
-    예) AIB/dataset_core 안에서 실행하는 경우
-        cd dataset_core
+    예) AIB/dataset/core 안에서 실행하는 경우
+        cd dataset/core
         python BuildCoreDataset.py --base .
 """
 

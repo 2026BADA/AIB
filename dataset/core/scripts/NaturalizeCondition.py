@@ -3,8 +3,8 @@
 관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c)-(ii)
 
 실행 위치: Runpod (EXAONE 추론, GPU 필요)
-입력: core_dataset/processed/naturalize_input.jsonl
-출력: core_dataset/processed/naturalize_output.jsonl
+입력: dataset/core/processed/naturalize_input.jsonl
+출력: dataset/core/processed/naturalize_output.jsonl
 
 핵심 원칙:
     판정 라벨(적합/부적합/판단불가)과 근거는 규칙으로 확정된 정답이므로
@@ -12,7 +12,7 @@
     (섹션 5-(0)-(c) [주의] 참조)
 
 사용법:
-    python NaturalizeCondition.py --base /workspace/AIB/dataset_core
+    python NaturalizeCondition.py --base /workspace/AIB/dataset/core
 """
 
 import argparse
@@ -111,7 +111,7 @@ def naturalize_batch(tokenizer, model, conditions):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="/workspace/AIB/dataset_core", type=Path,
+    ap.add_argument("--base", default="/workspace/AIB/dataset/core", type=Path,
                     help="processed 폴더가 있는 상위 폴더")
     args = ap.parse_args()
 
