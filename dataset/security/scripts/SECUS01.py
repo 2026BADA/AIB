@@ -1,3 +1,19 @@
+"""
+[SECUS01] Security Script 1/4 -- Prepare
+역할: initial/ 원본 정제, 중복 제거, 위험 신호 태깅
+관련 문서: README.md 섹션 5-(1)
+
+실행 위치: 로컬 (GPU 불필요)
+입력: dataset/security/initial/
+출력: dataset/security/prepared_dataset/
+이전 단계: 없음 (최초 단계)
+다음 단계: SECUS02 (Build)
+사용 모듈: SECUM01 (ContentFilter)
+
+사용법:
+    python SECUS01.py
+"""
+
 from __future__ import annotations
 
 import csv
@@ -10,7 +26,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
-from content_filters import normal_message_sensitive_content_tags
+from SECUM01 import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ROOT / "initial"

@@ -1,13 +1,16 @@
 """
-자연화 결과 병합 및 최종 검증 스크립트
+[CORES03] Core Script 3/3 -- Merge
+역할: 자연화 결과 병합 및 최종 검증
 관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c), 섹션 6-(4)-(a)
 
 실행 위치: 로컬 또는 Runpod (GPU 불필요)
 입력: processed/train.jsonl, processed/naturalize_output.jsonl
 출력: processed/train_final.jsonl, processed/valid_final.jsonl
+이전 단계: CORES02 (Naturalize)
+다음 단계: 없음 (최종 단계)
 
 사용법:
-    python MergeNaturalized.py --base .
+    python CORES03.py --base .
 """
 
 import argparse
@@ -70,7 +73,7 @@ def main():
     d = args.base / "processed"
     if not d.exists():
         raise SystemExit(f"processed 폴더가 없습니다: {d.resolve()}\n"
-                         f"BuildCoreDataset.py 를 먼저 실행하십시오.")
+                         f"CORES01.py 를 먼저 실행하십시오.")
 
     train = load_jsonl(d / "train.jsonl")
     valid = load_jsonl(d / "valid.jsonl")

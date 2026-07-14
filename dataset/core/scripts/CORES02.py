@@ -1,10 +1,13 @@
 """
-조건 부합성 판정 데이터 자연화 스크립트
+[CORES02] Core Script 2/3 -- Naturalize
+역할: 조건 부합성 판정 데이터 자연화 (EXAONE 추론)
 관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c)-(ii)
 
 실행 위치: Runpod (EXAONE 추론, GPU 필요)
 입력: dataset/core/processed/naturalize_input.jsonl
 출력: dataset/core/processed/naturalize_output.jsonl
+이전 단계: CORES01 (Build)
+다음 단계: CORES03 (Merge)
 
 핵심 원칙:
     판정 라벨(적합/부적합/판단불가)과 근거는 규칙으로 확정된 정답이므로
@@ -12,7 +15,7 @@
     (섹션 5-(0)-(c) [주의] 참조)
 
 사용법:
-    python NaturalizeCondition.py --base /workspace/AIB/dataset/core
+    python CORES02.py --base /workspace/AIB/dataset/core
 """
 
 import argparse
@@ -120,7 +123,7 @@ def main():
 
     if not in_path.exists():
         raise SystemExit(f"입력 파일이 없습니다: {in_path}\n"
-                         f"BuildCoreDataset.py 실행 후 processed 폴더를 "
+                         f"CORES01.py 실행 후 processed 폴더를 "
                          f"Runpod에 업로드하십시오.")
 
     rows = [json.loads(l) for l in open(in_path, encoding="utf-8")]

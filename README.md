@@ -416,13 +416,17 @@ print("모델 로드 완료")
 최종 데이터셋은 아래 스크립트를 순서대로 실행해 재생성한다 (실행 위치: `dataset/security/scripts/`).
 
 ```bash
-python prepare_clean_dataset.py        # 원본 정제, 중복 제거, 위험 신호 태깅
-python finalize_preprocessing.py       # 정제 결과 검증
-python review_needs_review_samples.py  # 검토 필요 표본 추출
-python build_final_dataset.py          # 최종 학습 기준 데이터셋 구성
-python triage_manual_review.py         # 수동 검토 대상 우선순위 분류
-python audit_final_dataset.py          # 전체 산출물 교차 검증(감사)
+python SECUS01.py   # Prepare -- 원본 정제, 중복 제거, 위험 신호 태깅 -> prepared_dataset/
+python SECUS02.py   # Build   -- 최종 학습 기준 데이터셋 구성 -> processed/
+python SECUS03.py   # Triage  -- 수동 검토 대상 우선순위 분류 -> processed/review_queues/
+python SECUS04.py   # Audit   -- prepared_dataset/processed 전체 검증 + manifest/DATASET_CARD 생성(감사 게이트)
 ```
+
+파일명은 `<4글자 도메인 코드><S(스크립트)/M(모듈)><실행순번>` 형식이다 (`CORE`=에이브 코어, `SECU`=에이브 세큐리티). 각 파일 상단 docstring에 역할·입출력·이전/다음 단계가 기술되어 있다.
+
+`SECUM01`(ContentFilter, 정치·선정성 태그 판별)과 `SECUM02`(ReviewSampling, 검토 대상 분류·표본 추출)는 독립 실행 단계가 아니라 위 스크립트들이 가져다 쓰는 공용 모듈이다. `SECUS04`(Audit)는 예전에 별도 스크립트가 하던 `prepared_dataset` 검증·manifest·DATASET_CARD 생성까지 한 번에 처리하도록 통합되었다(별도 실행 순서 의존성 제거).
+
+에이브 코어 파이프라인(`dataset/core/scripts/`)도 동일한 규칙을 따른다: `CORES01`(Build) → `CORES02`(Naturalize, Runpod GPU 필요) → `CORES03`(Merge).
 
 감사 리포트(`comprehensive_audit`)의 `passed: true`를 확인한 뒤에만 학습을 시작한다. 감사가 실패하면 학습을 시작하지 않는다.
 

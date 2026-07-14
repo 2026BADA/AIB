@@ -1,3 +1,19 @@
+"""
+[SECUS02] Security Script 2/4 -- Build
+역할: prepared_dataset/를 최종 학습 기준 데이터셋(processed/)으로 구성
+관련 문서: README.md 섹션 5-(1)
+
+실행 위치: 로컬 (GPU 불필요)
+입력: dataset/security/prepared_dataset/
+출력: dataset/security/processed/
+이전 단계: SECUS01 (Prepare)
+다음 단계: SECUS03 (Triage)
+사용 모듈: SECUM01 (ContentFilter), SECUM02 (ReviewSampling)
+
+사용법:
+    python SECUS02.py
+"""
+
 from __future__ import annotations
 
 import csv
@@ -11,12 +27,12 @@ from typing import Any
 
 import pandas as pd
 
-from content_filters import normal_message_sensitive_content_tags
-from review_needs_review_samples import current_type, review_row
+from SECUM01 import normal_message_sensitive_content_tags
+from SECUM02 import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
 PREPARED = ROOT / "prepared_dataset"
-FINAL = ROOT / "processed" / "final_dataset"
+FINAL = ROOT / "processed"
 REPORTS = FINAL / "reports"
 
 INCLUDE_DECISIONS = {
@@ -560,7 +576,7 @@ def write_reports(
     card = [
         "# AIB Final Fine-Tuning Dataset",
         "",
-        "`processed/final_dataset/`은 `prepared_dataset/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
+        "`processed/`는 `prepared_dataset/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
         "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `sft/*.jsonl`을 사용합니다.",
         "",
         "## Output Summary",
@@ -695,7 +711,7 @@ def main() -> None:
     manifest = {
         "name": "aib-final-fine-tuning-dataset",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "generator": "scripts/build_final_dataset.py",
+        "generator": "scripts/SECUS02.py",
         "prepared_source": "prepared_dataset/clean_messages_dedup.csv",
         "validation_passed": checks["passed"],
         "counts": {

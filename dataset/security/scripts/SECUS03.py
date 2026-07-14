@@ -1,3 +1,18 @@
+"""
+[SECUS03] Security Script 3/4 -- Triage
+역할: manual_review_required.csv를 우선순위(P0~P2)·유형별 버킷으로 분류
+관련 문서: README.md 섹션 5-(1)
+
+실행 위치: 로컬 (GPU 불필요)
+입력: dataset/security/processed/manual_review_required.csv
+출력: dataset/security/processed/review_queues/
+이전 단계: SECUS02 (Build)
+다음 단계: SECUS04 (Audit)
+
+사용법:
+    python SECUS03.py
+"""
+
 from __future__ import annotations
 
 import csv
@@ -10,7 +25,7 @@ from typing import Any
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-FINAL = ROOT / "processed" / "final_dataset"
+FINAL = ROOT / "processed"
 REPORTS = FINAL / "reports"
 QUEUE_DIR = FINAL / "review_queues"
 
