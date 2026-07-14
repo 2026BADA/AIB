@@ -1,0 +1,99 @@
+{
+  "passed": true,
+  "audited_at": "2026-07-13T11:54:31.017919+00:00",
+  "counts": {
+    "prepared_rows": 55470,
+    "final_all_rows": 55470,
+    "training_ready_rows": 50217,
+    "manual_review_rows": 5149,
+    "excluded_rows": 104,
+    "phishing_rows": 2180,
+    "non_phishing_rows": 48037,
+    "rows_with_url": 1194,
+    "rows_with_phone": 1674,
+    "split_group_overlap": 0,
+    "manual_review_triage_rows": 5149,
+    "trusted_candidate_domains": 10000,
+    "known_untrusted_urls": 18109,
+    "trusted_untrusted_exact_domain_overlap": 0
+  },
+  "checks": {
+    "prepared_validation_passed": true,
+    "final_validation_passed": true,
+    "prepared_manifest_integrity": true,
+    "final_manifest_integrity_before_audit": true,
+    "prepared_id_unique": true,
+    "final_all_id_unique": true,
+    "train_ready_id_unique": true,
+    "prepared_group_hash_unique": true,
+    "final_group_hash_unique": true,
+    "partition_disjoint": true,
+    "partition_complete": true,
+    "split_group_overlap_zero": true,
+    "label_type_consistent": true,
+    "contact_features_consistent": true,
+    "normal_message_sensitive_content_absent": true,
+    "anti_phishing_warning_not_labeled_phishing": true,
+    "ad_only_rows_not_labeled_phishing": true,
+    "no_sparse_phishing_types": true,
+    "phishing_types_cover_all_splits": true,
+    "raw_email_absent": true,
+    "raw_phone_absent": true,
+    "raw_url_prefix_absent": true,
+    "prepared_sft_consistent": true,
+    "final_sft_consistent": true,
+    "category_files_consistent": true,
+    "manual_review_triage_consistent": true,
+    "manual_review_queues_partition_manual": true,
+    "trusted_candidate_count_capped": true,
+    "trusted_candidate_domains_unique": true,
+    "known_untrusted_urls_unique": true,
+    "trusted_untrusted_exact_domain_overlap_zero": true
+  },
+  "failures": [],
+  "details": {
+    "prepared_manifest": {
+      "passed": true,
+      "missing_files": [],
+      "unlisted_files": [],
+      "hash_or_size_mismatches": []
+    },
+    "final_manifest_before_audit": {
+      "passed": true,
+      "missing_files": [],
+      "unlisted_files": [],
+      "hash_or_size_mismatches": []
+    },
+    "prepared_sft": {
+      "passed": true,
+      "counts": {
+        "train": 44408,
+        "validation": 5536,
+        "test": 5526
+      },
+      "errors": []
+    },
+    "final_sft": {
+      "passed": true,
+      "counts": {
+        "train": 40222,
+        "validation": 4993,
+        "test": 5002
+      },
+      "errors": []
+    },
+    "categories": {
+      "passed": true,
+      "category_count": 15,
+      "errors": []
+    },
+    "label_type_error_examples": [],
+    "contact_feature_error_examples": [],
+    "sensitive_content_error_examples": [],
+    "anti_warning_phishing_examples": [],
+    "ad_only_phishing_examples": [],
+    "sparse_phishing_types": {},
+    "phishing_type_split_gaps": {},
+    "trusted_untrusted_overlap_examples": []
+  }
+}
