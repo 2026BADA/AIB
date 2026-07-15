@@ -4,8 +4,8 @@
 관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c)-(ii)
 
 실행 위치: Runpod (EXAONE 추론, GPU 필요)
-입력: dataset/core/processed/naturalize_input.jsonl
-출력: dataset/core/processed/naturalize_output.jsonl
+입력: dataset/core/interim/judgment_rule.jsonl
+출력: dataset/core/interim/judgment_natural.jsonl
 이전 단계: CORES01 (Build)
 다음 단계: CORES03 (Merge)
 
@@ -115,15 +115,15 @@ def naturalize_batch(tokenizer, model, conditions):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="/workspace/AIB/dataset/core", type=Path,
-                    help="processed 폴더가 있는 상위 폴더")
+                    help="interim 폴더가 있는 상위 폴더")
     args = ap.parse_args()
 
-    in_path = args.base / "processed" / "naturalize_input.jsonl"
-    out_path = args.base / "processed" / "naturalize_output.jsonl"
+    in_path = args.base / "interim" / "judgment_rule.jsonl"
+    out_path = args.base / "interim" / "judgment_natural.jsonl"
 
     if not in_path.exists():
         raise SystemExit(f"입력 파일이 없습니다: {in_path}\n"
-                         f"CORES01.py 실행 후 processed 폴더를 "
+                         f"CORES01.py 실행 후 interim 폴더를 "
                          f"Runpod에 업로드하십시오.")
 
     rows = [json.loads(l) for l in open(in_path, encoding="utf-8")]
@@ -168,7 +168,7 @@ def main():
 
     print(f"\n완료: {out_path}")
     print(f"조건문 치환: {n_changed}건 / 소요 {(time.time()-t0)/60:.1f}분")
-    print("\n다음 단계: merge_naturalized.py 로 train.jsonl에 반영")
+    print("\n다음 단계: CORES03.py 로 train_pre_naturalize.jsonl에 반영")
 
 
 if __name__ == "__main__":

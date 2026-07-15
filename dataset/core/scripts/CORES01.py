@@ -4,16 +4,15 @@
 관련 문서: AIB 개발 마크다운 섹션 5-(0), 섹션 9-(1)
 
 실행 위치: 로컬 (GPU 불필요)
-입력: dataset/core/ 하위 원본 파일
-출력: dataset/core/processed/ 하위 train.jsonl, valid.jsonl,
-      naturalize_input.jsonl (Runpod 자연화용)
+입력: raw/{chat, qa, summary/train}/ 원본 파일
+출력: interim/ 하위 train_pre_naturalize.jsonl, valid_pre_naturalize.jsonl,
+      judgment_rule.jsonl (Runpod 자연화용)
 이전 단계: 없음 (최초 단계)
 다음 단계: CORES02 (Naturalize)
 
 사용법:
     python CORES01.py --base .
-    (--base 는 원본 파일이 들어있는 최상위 폴더. 하위 폴더는 재귀 탐색하므로
-     요약/일반대화/질의응답 등으로 분류되어 있어도 그대로 동작한다.)
+    (--base 는 raw/, interim/ 이 있는 dataset/core 최상위 폴더.)
 
     예) AIB/dataset/core 안에서 실행하는 경우
         cd dataset/core
@@ -91,10 +90,11 @@ def dedup(samples):
 # (1) 일반 대화: KoAlpaca v1.0 + v1.1
 # ─────────────────────────────────────────────────────────────────────────────
 def build_chat(base: Path, target: int):
+    chat_dir = base / "raw" / "chat"
     samples = []
 
     # v1.0: 단문 응답 (output 중앙값 59자)
-    with open(find_file(base, "ko_alpaca_data.json"), encoding="utf-8") as f:
+    with open(find_file(chat_dir, "ko_alpaca_data.json"), encoding="utf-8") as f:
         for row in json.load(f):
             out = row["output"].strip()
             if not out:                      # 빈 output 10건 제거
@@ -107,7 +107,7 @@ def build_chat(base: Path, target: int):
 
     # v1.1: 장문 응답 (output 중앙값 322자) — 서술형 학습에 유리하여 비중 상향
     v11 = []
-    with open(find_file(base, "KoAlpaca_v1.1.jsonl"), encoding="utf-8") as f:
+    with open(find_file(chat_dir, "KoAlpaca_v1.1.jsonl"), encoding="utf-8") as f:
         for line in f:
             if not line.strip():
                 continue
@@ -459,15 +459,15 @@ def iter_aihub_records(zip_path: Path):
 
 
 def build_summary(base: Path, target: int):
-    # base 하위 어디에 있든 zip을 찾는다 (폴더 구조 무관)
+    summary_train_dir = base / "raw" / "summary" / "train"
     domain_files = {
-        "신문기사": list(base.rglob("신문기사_train*.zip")),
-        "사설": list(base.rglob("사설_train*.zip")),
-        "법률": list(base.rglob("법률_train*.zip")),
+        "신문기사": list(summary_train_dir.glob("신문기사_train*.zip")),
+        "사설": list(summary_train_dir.glob("사설_train*.zip")),
+        "법률": list(summary_train_dir.glob("법률_train*.zip")),
     }
     if not any(domain_files.values()):
         print("  요약: AI Hub zip 파일 없음 — 건너뜀")
-        print(f"        ({base} 하위에서 *_train_original.zip 을 탐색함)")
+        print(f"        ({summary_train_dir} 하위에서 *_train_original.zip 을 탐색함)")
         return []
 
     result = []
@@ -503,22 +503,24 @@ def build_summary(base: Path, target: int):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=".", type=Path,
-                    help="원본 데이터가 있는 최상위 폴더 (하위 재귀 탐색)")
+                    help="raw/, interim/ 이 있는 dataset/core 최상위 폴더")
     args = ap.parse_args()
     base = args.base
 
     if not base.exists():
         raise SystemExit(f"경로가 존재하지 않습니다: {base.resolve()}")
+    if not (base / "raw").exists():
+        raise SystemExit(f"raw/ 폴더가 없습니다: {(base / 'raw').resolve()}")
     print(f"기준 경로: {base.resolve()}\n")
 
-    out_dir = base / "processed"
+    out_dir = base / "interim"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("[1/4] 일반 대화")
     chat = build_chat(base, TARGET_CHAT)
 
     print("[2/4] 질의응답")
-    kq_rows = load_korquad(find_file(base, "KorQuAD_v1.0_train.json"))
+    kq_rows = load_korquad(find_file(base / "raw" / "qa", "KorQuAD_v1.0_train.json"))
     qa = build_qa(kq_rows, TARGET_QA)
 
     print("[3/4] 조건 부합성 판정")
@@ -534,13 +536,13 @@ def main():
     valid, train = allsamples[:n_valid], allsamples[n_valid:]
 
     for name, rows in [("train", train), ("valid", valid)]:
-        with open(out_dir / f"{name}.jsonl", "w", encoding="utf-8") as f:
+        with open(out_dir / f"{name}_pre_naturalize.jsonl", "w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
     # 자연화 대상 추출 (판정 데이터만, Runpod에서 EXAONE으로 처리)
     naturalize = [r for r in train if r["task"] == "judgment"]
-    with open(out_dir / "naturalize_input.jsonl", "w", encoding="utf-8") as f:
+    with open(out_dir / "judgment_rule.jsonl", "w", encoding="utf-8") as f:
         for r in naturalize:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
@@ -552,7 +554,7 @@ def main():
         for r in allsamples if r["task"] == "judgment"
     )
     print("판정 종합 분포:", dict(jv))
-    print(f"자연화 대상: {len(naturalize)}건 → naturalize_input.jsonl")
+    print(f"자연화 대상: {len(naturalize)}건 → judgment_rule.jsonl")
 
 
 if __name__ == "__main__":

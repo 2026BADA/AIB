@@ -12,25 +12,22 @@ __pycache__/
 # AI Hub 원본 (재배포 금지, 용량 과다)
 *.zip
 
-# dataset/core: BuildCoreDataset.py / MergeNaturalized.py로 재생성 가능한 산출물.
-# naturalize_input/output.jsonl은 Runpod GPU 추론 결과라 재생성 비용이 커서 예외로 추적한다.
-dataset/core/processed/*.jsonl
-!dataset/core/processed/naturalize_input.jsonl
-!dataset/core/processed/naturalize_output.jsonl
+# dataset/core: CORES01(Build) -> CORES02(Naturalize) -> CORES03(Merge) 파이프라인으로
+# raw/에서 재생성 가능한 산출물. judgment_natural.jsonl은 Runpod GPU(EXAONE) 추론
+# 결과라 재생성 비용이 커서 예외로 추적한다.
+dataset/core/interim/train_pre_naturalize.jsonl
+dataset/core/interim/valid_pre_naturalize.jsonl
+dataset/core/interim/judgment_rule.jsonl
+dataset/core/processed/train.jsonl
+dataset/core/processed/valid.jsonl
+dataset/core/processed/dataset.zip
 
-# dataset/security: prepare_clean_dataset.py -> build_final_dataset.py ->
-# triage_manual_review.py -> audit_final_dataset.py 파이프라인으로 initial/에서 재생성 가능한 산출물.
-# 사람이 직접 확인/판단하는 수동 검토 CSV(review_queues/, manual_review_*, reviewed_adjustments.csv)는
-# 재생성해도 다시 검토해야 하므로 예외로 추적한다.
-dataset/security/prepared_dataset/
-dataset/security/processed/final_messages_all.csv
-dataset/security/processed/final_messages_train_ready.csv
-dataset/security/processed/excluded_from_training.csv
-dataset/security/processed/manifest.json
-dataset/security/processed/DATASET_CARD.md
-dataset/security/processed/by_category/*.csv
-dataset/security/processed/splits/*.csv
-dataset/security/processed/sft/*.jsonl
-dataset/security/processed/reports/*.csv
-dataset/security/processed/reports/*.json
-dataset/security/processed/reports/*.md
+# dataset/security: SECUS01(Prepare) -> SECUS02(Build, 수동검토 우선순위 산정 포함)
+# -> SECUS03(Audit) 파이프라인으로 raw/에서 재생성 가능한 산출물.
+# core와 동일하게 학습용 jsonl도 재생성 대상이라 추적하지 않는다
+# (학습 전 파이프라인 재실행 전제, README 참조).
+# interim/은 SECUS01+SECUS02의 중간·검토·감사 산출물 전체이며 어느 파일도
+# 사람이 편집한 내용을 스크립트가 다시 읽지 않으므로(순수 출력) 통째로 제외한다.
+# raw/url_reputation/은 어떤 스크립트도 생성하지 않는 수동 큐레이션 참고 자료라 추적 대상.
+dataset/security/interim/
+dataset/security/processed/*.jsonl

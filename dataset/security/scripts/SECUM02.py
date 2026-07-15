@@ -4,7 +4,7 @@
 사용처: SECUS02 (Build)가 current_type/review_row를 import해서 사용
 
 독립 실행 단계가 아니며, 단독 실행 시(main())에는 needs_review 표본을 뽑아
-prepared_dataset/reports/에 검수용 리포트를 별도로 생성하는 보조 도구로 동작한다.
+interim/reports/에 검수용 리포트를 별도로 생성하는 보조 도구로 동작한다.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-PREPARED = ROOT / "prepared_dataset"
+PREPARED = ROOT / "interim"
 REPORTS = PREPARED / "reports"
 
 REVIEW_SAMPLE_PATH = PREPARED / "needs_review_sample_review.csv"
@@ -328,7 +328,7 @@ def main() -> None:
         "",
         f"- sampled_rows: {len(rows)}",
         "- method: `source_label × current_type` 층화 표본, 큰 그룹은 최대 45건, 작은 피싱 유형은 최대 25건",
-        "- reviewed_file: `prepared_dataset/needs_review_sample_review.csv`",
+        "- reviewed_file: `interim/needs_review_sample_review.csv`",
         "",
         "## Summary",
         "",

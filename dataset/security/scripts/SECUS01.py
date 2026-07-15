@@ -1,11 +1,13 @@
 """
-[SECUS01] Security Script 1/4 -- Prepare
-역할: initial/ 원본 정제, 중복 제거, 위험 신호 태깅
+[SECUS01] Security Script 1/3 -- Prepare
+역할: raw/ 원본 정제, 중복 제거, 위험 신호 태깅
 관련 문서: README.md 섹션 5-(1)
 
 실행 위치: 로컬 (GPU 불필요)
-입력: dataset/security/initial/
-출력: dataset/security/prepared_dataset/
+입력: dataset/security/raw/{smishing, phishing_url, benign_url}/
+출력: dataset/security/interim/
+      (clean_messages_all.csv, clean_messages_dedup.csv, known_bad_urls.csv,
+       review_required.csv, reports/)
 이전 단계: 없음 (최초 단계)
 다음 단계: SECUS02 (Build)
 사용 모듈: SECUM01 (ContentFilter)
@@ -20,7 +22,7 @@ import csv
 import hashlib
 import json
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -29,8 +31,10 @@ import pandas as pd
 from SECUM01 import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASETS = ROOT / "initial"
-OUT = ROOT / "prepared_dataset"
+RAW = ROOT / "raw"
+SMISHING = RAW / "smishing"
+PHISHING_URL = RAW / "phishing_url"
+OUT = ROOT / "interim"
 
 PHONE_RE = re.compile(r"(?<!\d)(?:01[016789]-?\d{3,4}-?\d{4}|0\d{1,2}-?\d{3,4}-?\d{4})(?!\d)")
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
@@ -269,9 +273,7 @@ def group_hash(masked_text: str) -> str:
 def load_known_bad_urls() -> tuple[set[str], set[str], list[dict[str, str]]]:
     urls: set[str] = set()
     rows: list[dict[str, str]] = []
-    for path in DATASETS.glob("*.csv"):
-        if path.name in {"KOR_phishing_data_raw.csv", "lgaidataset.csv", "top-1m.csv"}:
-            continue
+    for path in PHISHING_URL.glob("*.csv"):
         try:
             frame = pd.read_csv(path, encoding="utf-8-sig", dtype=str)
         except UnicodeDecodeError:
@@ -448,7 +450,7 @@ def load_message_rows(
 ) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for file_name in ["KOR_phishing_data_raw.csv", "lgaidataset.csv"]:
-        frame = pd.read_csv(DATASETS / file_name, encoding="utf-8-sig", dtype=str)
+        frame = pd.read_csv(SMISHING / file_name, encoding="utf-8-sig", dtype=str)
         for idx, item in frame.iterrows():
             rows.append(
                 make_row(
@@ -461,7 +463,7 @@ def load_message_rows(
                 )
             )
 
-    sms_path = DATASETS / "SMSSmishCollection.txt"
+    sms_path = SMISHING / "SMSSmishCollection.txt"
     with sms_path.open("r", encoding="utf-8-sig", errors="ignore") as file:
         for idx, line in enumerate(file):
             line = line.rstrip("\n")
@@ -499,44 +501,6 @@ def write_csv(path: Path, rows: list[dict[str, object]]) -> None:
         writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-
-
-def sft_record(row: dict[str, object]) -> dict[str, object]:
-    label = row["label"]
-    phishing_type = row["phishing_type"]
-    if label == "phishing":
-        result_label = "위험"
-        reason = f"피싱 유형: {phishing_type}, 근거 태그: {row['evidence_tags']}"
-        action = "링크를 열거나 송금하지 말고, 공식 연락처로 직접 확인하세요."
-    elif row["non_phishing_type"] == "spam_ad":
-        result_label = "주의"
-        reason = f"비피싱 유형: {row['non_phishing_type']}, 광고성 표현이 있습니다."
-        action = "필요하지 않다면 차단하거나 수신거부 절차를 확인하세요."
-    else:
-        result_label = "안전"
-        reason = f"비피싱 유형: {row['non_phishing_type']}, 강한 스미싱 근거가 확인되지 않았습니다."
-        action = "발신자가 낯설거나 개인정보를 요구하면 추가 확인하세요."
-
-    return {
-        "instruction": "다음 문자 메시지가 스미싱인지 판단하고, 위험도와 대응 방법을 쉽게 설명하세요.",
-        "input": row["masked_text"],
-        "output": f"판정: {result_label}\n이유: {reason}\n대응 방법: {action}",
-        "label": label,
-        "phishing_type": phishing_type,
-        "non_phishing_type": row["non_phishing_type"],
-        "has_url": row["has_url"],
-        "url_count": row["url_count"],
-        "has_phone": row["has_phone"],
-        "phone_count": row["phone_count"],
-        "known_bad_url_match": row["known_bad_url_match"],
-    }
-
-
-def write_jsonl(path: Path, rows: list[dict[str, object]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as file:
-        for row in rows:
-            file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def write_report(
@@ -611,10 +575,8 @@ def write_report(
             "## Files",
             "- `clean_messages_all.csv`: 민감 normal message와 중복을 제거한 전체 정리본",
             "- `clean_messages_dedup.csv`: `clean_messages_all.csv`와 동일한 중복 제거 정리본",
+            "  (`split` 컬럼은 SECUS02가 그대로 이어받아 최종 분할에 사용)",
             "- `review_required.csv`: 원본 라벨 의미가 불확실해 사람 검수가 필요한 행",
-            "- `splits/train.csv`, `splits/validation.csv`, `splits/test.csv`: 학습 분할",
-            "- `sft/train.jsonl`, `sft/validation.jsonl`, `sft/test.jsonl`: instruction 튜닝용 JSONL",
-            "- `by_category/*.csv`: 피싱/비피싱 세부 유형별 파일",
             "- `known_bad_urls.csv`: URL 보조 사전 정리본",
             "- `reports/source_label_audit.csv`: 원본 라벨과 최종 분류의 교차 집계",
         ]
@@ -714,31 +676,13 @@ def main() -> None:
         dedup_rows.append(row)
 
     OUT.mkdir(exist_ok=True)
-    write_csv(OUT / "clean_messages_all.csv", dedup_rows)
+    write_csv(OUT / "clean_messages_all.csv", rows)
     write_csv(OUT / "clean_messages_dedup.csv", dedup_rows)
     write_csv(OUT / "known_bad_urls.csv", bad_url_rows)
     write_csv(
         OUT / "review_required.csv",
         [row for row in dedup_rows if bool(row["needs_review"])],
     )
-
-    by_split: dict[str, list[dict[str, object]]] = defaultdict(list)
-    for row in dedup_rows:
-        by_split[str(row["split"])].append(row)
-    for split, split_rows in by_split.items():
-        write_csv(OUT / "splits" / f"{split}.csv", split_rows)
-        write_jsonl(OUT / "sft" / f"{split}.jsonl", [sft_record(row) for row in split_rows])
-
-    by_category: dict[str, list[dict[str, object]]] = defaultdict(list)
-    for row in dedup_rows:
-        if row["label"] == "phishing":
-            category = f"phishing_{row['phishing_type']}"
-        else:
-            category = f"non_phishing_{row['non_phishing_type']}"
-        by_category[category].append(row)
-    for category, category_rows in by_category.items():
-        safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", category)
-        write_csv(OUT / "by_category" / f"{safe_name}.csv", category_rows)
 
     write_report(raw_rows, rows, dedup_rows, bad_url_rows, sensitive_removed_rows)
     print(

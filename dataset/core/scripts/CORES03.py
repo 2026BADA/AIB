@@ -4,8 +4,9 @@
 관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c), 섹션 6-(4)-(a)
 
 실행 위치: 로컬 또는 Runpod (GPU 불필요)
-입력: processed/train.jsonl, processed/naturalize_output.jsonl
-출력: processed/train_final.jsonl, processed/valid_final.jsonl
+입력: interim/train_pre_naturalize.jsonl, interim/valid_pre_naturalize.jsonl,
+      interim/judgment_natural.jsonl
+출력: processed/train.jsonl, processed/valid.jsonl
 이전 단계: CORES02 (Naturalize)
 다음 단계: 없음 (최종 단계)
 
@@ -68,17 +69,19 @@ def verify(rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=".", type=Path,
-                    help="processed 폴더가 있는 상위 폴더")
+                    help="interim/, processed/ 가 있는 상위 폴더")
     args = ap.parse_args()
-    d = args.base / "processed"
-    if not d.exists():
-        raise SystemExit(f"processed 폴더가 없습니다: {d.resolve()}\n"
+    interim = args.base / "interim"
+    out_dir = args.base / "processed"
+    if not interim.exists():
+        raise SystemExit(f"interim 폴더가 없습니다: {interim.resolve()}\n"
                          f"CORES01.py 를 먼저 실행하십시오.")
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    train = load_jsonl(d / "train.jsonl")
-    valid = load_jsonl(d / "valid.jsonl")
+    train = load_jsonl(interim / "train_pre_naturalize.jsonl")
+    valid = load_jsonl(interim / "valid_pre_naturalize.jsonl")
 
-    nat_path = d / "naturalize_output.jsonl"
+    nat_path = interim / "judgment_natural.jsonl"
     if nat_path.exists():
         nat = load_jsonl(nat_path)
         # instruction의 조건 부분이 바뀌었으므로 input(지문) 기준으로 매칭
@@ -102,7 +105,7 @@ def main():
         train = merged
         print(f"자연화 반영: {n_replaced}건")
     else:
-        print("naturalize_output.jsonl 없음 — 규칙 생성본 그대로 사용")
+        print("judgment_natural.jsonl 없음 — 규칙 생성본 그대로 사용")
 
     # 최종 검증
     for name, rows in [("train", train), ("valid", valid)]:
@@ -121,10 +124,10 @@ def main():
     # 오류 샘플 제거 후 저장
     for name, rows in [("train", train), ("valid", valid)]:
         clean = [r for r in rows if not verify([r])]
-        with open(d / f"{name}_final.jsonl", "w", encoding="utf-8") as f:
+        with open(out_dir / f"{name}.jsonl", "w", encoding="utf-8") as f:
             for r in clean:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
-        print(f"\n{name}_final.jsonl 저장: {len(clean)}건 "
+        print(f"\nprocessed/{name}.jsonl 저장: {len(clean)}건 "
               f"(제거 {len(rows) - len(clean)}건)")
 
 

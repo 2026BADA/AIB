@@ -416,17 +416,35 @@ print("모델 로드 완료")
 최종 데이터셋은 아래 스크립트를 순서대로 실행해 재생성한다 (실행 위치: `dataset/security/scripts/`).
 
 ```bash
-python SECUS01.py   # Prepare -- 원본 정제, 중복 제거, 위험 신호 태깅 -> prepared_dataset/
-python SECUS02.py   # Build   -- 최종 학습 기준 데이터셋 구성 -> processed/
-python SECUS03.py   # Triage  -- 수동 검토 대상 우선순위 분류 -> processed/review_queues/
-python SECUS04.py   # Audit   -- prepared_dataset/processed 전체 검증 + manifest/DATASET_CARD 생성(감사 게이트)
+python SECUS01.py   # Prepare -- 원본 정제, 중복 제거, 위험 신호 태깅 -> interim/
+python SECUS02.py   # Build   -- 최종 라벨 확정(포함/수동검토/제외) + 수동검토 우선순위·버킷 산정 -> interim/, processed/
+python SECUS03.py   # Audit   -- interim/processed 전체 검증 + manifest/DATASET_CARD 생성(감사 게이트)
 ```
 
 파일명은 `<4글자 도메인 코드><S(스크립트)/M(모듈)><실행순번>` 형식이다 (`CORE`=에이브 코어, `SECU`=에이브 세큐리티). 각 파일 상단 docstring에 역할·입출력·이전/다음 단계가 기술되어 있다.
 
-`SECUM01`(ContentFilter, 정치·선정성 태그 판별)과 `SECUM02`(ReviewSampling, 검토 대상 분류·표본 추출)는 독립 실행 단계가 아니라 위 스크립트들이 가져다 쓰는 공용 모듈이다. `SECUS04`(Audit)는 예전에 별도 스크립트가 하던 `prepared_dataset` 검증·manifest·DATASET_CARD 생성까지 한 번에 처리하도록 통합되었다(별도 실행 순서 의존성 제거).
+`SECUM01`(ContentFilter, 정치·선정성 태그 판별)과 `SECUM02`(ReviewSampling, 검토 대상 분류·표본 추출)는 독립 실행 단계가 아니라 위 스크립트들이 가져다 쓰는 공용 모듈이다. `SECUS03`(Audit)는 예전에 별도 스크립트가 하던 검증·manifest·DATASET_CARD 생성까지 한 번에 처리한다(별도 실행 순서 의존성 제거).
 
-에이브 코어 파이프라인(`dataset/core/scripts/`)도 동일한 규칙을 따른다: `CORES01`(Build) → `CORES02`(Naturalize, Runpod GPU 필요) → `CORES03`(Merge).
+원래는 Prepare→Build→Triage(수동 검토 우선순위 분류)→Audit 4단계였으나, Triage는 Build가 만든 `manual_review` 대상에 대해 별도 파일을 다시 읽고 쓰는 것뿐이라 Build 안에서 같은 패스에 계산하도록 흡수했다. 이제 에이브 코어 파이프라인(`dataset/core/scripts/`: `CORES01`(Build) → `CORES02`(Naturalize, Runpod GPU 필요) → `CORES03`(Merge))과 동일하게 3단계 구조다.
+
+**[interim/ · processed/ 구조]** core의 평면 구조(`train.jsonl`, `valid.jsonl`)에 맞춰, security도 `processed/` 최상위엔 학습용 파일만 두고 나머지는 전부 `interim/`에 둔다(SECUS01의 정리본과 SECUS02/03의 검토·감사 산출물이 같은 자리에 쌓인다).
+
+```
+dataset/security/
+├── processed/
+│   └── train.jsonl, validation.jsonl, test.jsonl   # 실제 학습 입력
+└── interim/
+    ├── clean_messages_all.csv, clean_messages_dedup.csv,     # SECUS01
+    │   known_bad_urls.csv, review_required.csv
+    ├── messages_all.csv, messages_train_ready.csv,           # SECUS02
+    │   excluded_from_training.csv, reviewed_adjustments.csv,
+    │   manual_review_required.csv (우선순위·버킷 컬럼 포함)
+    ├── by_category/, splits/, review_queues/
+    ├── PREPARED_DATASET_CARD.md, DATASET_CARD.md, manifest.json
+    └── reports/
+```
+
+`raw/url_reputation/`(신뢰·악성 도메인 참고 목록)은 어떤 스크립트도 생성하지 않는 수동 큐레이션 자료라 `raw/`에 둔다.
 
 감사 리포트(`comprehensive_audit`)의 `passed: true`를 확인한 뒤에만 학습을 시작한다. 감사가 실패하면 학습을 시작하지 않는다.
 
