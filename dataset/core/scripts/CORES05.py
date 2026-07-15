@@ -17,6 +17,14 @@
     bfloat16으로 베이스를 로드한다. A40 48GB에서 7.8B bf16 로드는 약 16GB로
     문제없다.
 
+    EXAONE은 trust_remote_code=True로 로드되는 커스텀 모델링 코드
+    (configuration_exaone.py, modeling_exaone.py 등, 섹션 2 참조)에 의존한다.
+    save_pretrained()가 이 파일들을 병합 모델 디렉터리에 자동으로 복사하는지는
+    허브 repo-id 로드 경로에서 확실히 보장되지 않으므로, 커밋 고정(COMMIT)
+    스냅샷에서 *.py 파일을 직접 찾아 명시적으로 복사한다. 이래야 세큐리티·코드
+    등 파생 모델이 이 병합 모델을 trust_remote_code=True로 재로드할 때
+    허브 재접속 없이 항상 성공한다.
+
 사용법:
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
@@ -27,10 +35,12 @@ import os
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
 
 import argparse
+import shutil
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from huggingface_hub import snapshot_download
 from peft import PeftModel
 
 MODEL_NAME = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
@@ -77,11 +87,28 @@ def main():
     )
     tokenizer.save_pretrained(str(args.output))
 
-    # 커스텀 코드 파일도 복사 (trust_remote_code 로드에 필요)
+    # 커스텀 코드 파일 명시적 복사 (trust_remote_code 로드에 필요, 위 [주의] 참조).
+    # save_pretrained()의 자동 복사 여부에 기대지 않고, 커밋 고정 스냅샷에서
+    # *.py를 직접 가져와 병합 모델 디렉터리에 넣는다.
+    print("커스텀 모델링 코드 복사 중 (commit 고정 스냅샷)...")
+    snapshot_dir = Path(snapshot_download(
+        repo_id=MODEL_NAME, revision=COMMIT, allow_patterns=["*.py"]
+    ))
+    copied = []
+    for py_file in snapshot_dir.glob("*.py"):
+        shutil.copy2(py_file, args.output / py_file.name)
+        copied.append(py_file.name)
+    if not copied:
+        raise SystemExit(
+            f"커스텀 코드(.py) 파일을 스냅샷에서 찾지 못했습니다: {snapshot_dir}\n"
+            f"병합 모델이 trust_remote_code로 재로드되지 않을 수 있으니 먼저 확인하십시오."
+        )
+    print(f"  복사됨: {', '.join(sorted(copied))}")
+
     print("\n완료: 병합 모델 →", args.output)
     print("이 경로가 모든 파생 모델(세큐리티·코드 등)의 공통 베이스입니다.")
     print("원본 어댑터는", args.adapter, "에 보존됩니다.")
-    print("\n다음 단계: SECUS01.py 로 세큐리티 학습 (이 병합 모델 위에서)")
+    print("\n다음 단계: SECUS04.py 로 세큐리티 학습 (이 병합 모델 위에서)")
 
 
 if __name__ == "__main__":
