@@ -8,7 +8,7 @@
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/security/interim/ (SECUS01+SECUS02 산출물 전체),
-      dataset/security/processed/{train,validation,test}.jsonl,
+      dataset/security/processed/{train,valid,test}.jsonl,
       dataset/security/raw/url_reputation/
 출력: dataset/security/interim/reports/, dataset/security/interim/manifest.json
 이전 단계: SECUS02 (Build)
@@ -44,6 +44,9 @@ RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RAW_PHONE_RE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
 RAW_URL_RE = re.compile(r"(?i)(?:https?://|hxxps?://|www\.)")
 REQUIRED_SPLITS = ("train", "validation", "test")
+# split(내부 로직/interim 파일명은 "validation")과 core(train.jsonl/valid.jsonl)를
+# 통일하기 위해 processed/ 출력 파일명만 "valid"로 매핑한다 (SECUS02와 동일 규칙).
+PROCESSED_SPLIT_FILENAMES = {"train": "train", "validation": "valid", "test": "test"}
 MIN_EVALUABLE_TYPE_ROWS = 10
 STRONG_PHISHING_EVIDENCE_RE = re.compile(
     r"(?:^|\|)(?:known_bad_url|credential_request|personal_information_request|"
@@ -457,7 +460,7 @@ def validate_sft(
     for split, split_frame in expected_by_split.items():
         csv_frame = read_csv(splits_dir / f"{split}.csv")
         json_rows: list[dict[str, Any]] = []
-        with (sft_dir / f"{split}.jsonl").open("r", encoding="utf-8") as file:
+        with (sft_dir / f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl").open("r", encoding="utf-8") as file:
             for line_number, line in enumerate(file, start=1):
                 if not line.strip():
                     continue

@@ -8,7 +8,7 @@
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/security/interim/clean_messages_dedup.csv
-출력: dataset/security/processed/{train,validation,test}.jsonl, processed/dataset.zip
+출력: dataset/security/processed/{train,valid,test}.jsonl, processed/dataset.zip
       (개별 jsonl은 용량과 무관하게 재생성 대상이라 git 추적 제외, dataset.zip만 추적.
        core와 동일 패턴 -- Runpod에서는 git pull 후 이 zip만 풀면 학습 입력이 갖춰진다),
       dataset/security/interim/** (messages_all.csv, messages_train_ready.csv,
@@ -43,6 +43,10 @@ INTERIM = ROOT / "interim"
 PROCESSED = ROOT / "processed"
 REPORTS = INTERIM / "reports"
 QUEUE_DIR = INTERIM / "review_queues"
+
+# split(내부 로직/interim 파일명은 "validation")과 core(train.jsonl/valid.jsonl)를
+# 통일하기 위해 processed/ 출력 파일명만 "valid"로 매핑한다.
+PROCESSED_SPLIT_FILENAMES = {"train": "train", "validation": "valid", "test": "test"}
 
 INCLUDE_DECISIONS = {
     "fix_label_or_keep_phishing",
@@ -514,7 +518,7 @@ def validate_outputs(
     jsonl_counts: dict[str, int] = {}
     jsonl_errors: dict[str, int] = {}
     for split in ["train", "validation", "test"]:
-        count, errors = count_jsonl(PROCESSED / f"{split}.jsonl")
+        count, errors = count_jsonl(PROCESSED / f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl")
         jsonl_counts[split] = count
         jsonl_errors[split] = errors
 
@@ -764,7 +768,7 @@ def write_reports(
         "# AIB Final Fine-Tuning Dataset",
         "",
         "`processed/`는 `interim/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
-        "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `{train,validation,test}.jsonl`을",
+        "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `{train,valid,test}.jsonl`을",
         "사용합니다. 감사·검토·부가자료는 전부 `interim/` 밑에 있습니다.",
         "",
         "## Output Summary",
@@ -782,7 +786,7 @@ def write_reports(
         "## Main Files",
         "",
         "- manual review rows keep the base label/type; review suggestions are separate in `review_recommended_label` and `review_recommended_type`",
-        "- `train.jsonl`, `validation.jsonl`, `test.jsonl`: instruction 튜닝용 JSONL (실제 학습 입력)",
+        "- `train.jsonl`, `valid.jsonl`, `test.jsonl`: instruction 튜닝용 JSONL (실제 학습 입력)",
         "- `dataset.zip`: 위 3개 jsonl의 압축본. git에는 이 zip만 추적되므로 Runpod에서는",
         "  `git pull` 후 이를 풀어 사용한다(개별 jsonl 자체는 재생성 대상이라 추적 제외).",
         "- `interim/messages_train_ready.csv`: 학습 포함 확정 행",
@@ -883,13 +887,14 @@ def main() -> None:
 
     for split, rows in split_rows(train_ready).items():
         write_csv(INTERIM / "splits" / f"{split}.csv", rows, MESSAGE_COLUMNS)
-        write_jsonl(PROCESSED / f"{split}.jsonl", rows)
+        write_jsonl(PROCESSED / f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl", rows)
 
     # core와 동일하게 개별 jsonl 대신 압축본(dataset.zip)만 git으로 추적한다
     # (일관성 목적 -- security의 jsonl은 100MB 미만이라 용량 제약 때문은 아니다).
     with zipfile.ZipFile(PROCESSED / "dataset.zip", "w", zipfile.ZIP_DEFLATED) as zf:
         for split in ["train", "validation", "test"]:
-            zf.write(PROCESSED / f"{split}.jsonl", arcname=f"{split}.jsonl")
+            filename = f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl"
+            zf.write(PROCESSED / filename, arcname=filename)
 
     by_category: dict[str, list[dict[str, Any]]] = {}
     for row in train_ready:

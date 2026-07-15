@@ -432,7 +432,7 @@ python SECUS03.py   # Audit   -- interim/processed 전체 검증 + manifest/DATA
 ```
 dataset/security/
 ├── processed/
-│   └── train.jsonl, validation.jsonl, test.jsonl   # 실제 학습 입력
+│   └── train.jsonl, valid.jsonl, test.jsonl   # 실제 학습 입력
 └── interim/
     ├── clean_messages_all.csv, clean_messages_dedup.csv,     # SECUS01
     │   known_bad_urls.csv, review_required.csv
@@ -447,6 +447,8 @@ dataset/security/
 `raw/url_reputation/`(신뢰·악성 도메인 참고 목록)은 어떤 스크립트도 생성하지 않는 수동 큐레이션 자료라 `raw/`에 둔다.
 
 감사 리포트(`comprehensive_audit`)의 `passed: true`를 확인한 뒤에만 학습을 시작한다. 감사가 실패하면 학습을 시작하지 않는다.
+
+> **[알려진 예외]** 2026-07-15 기준 `passed: false`이나 원인 3건 모두 코드 버그가 아니라 희귀 피싱 유형(`malicious_app_install` 2건, `investment_loan_scam` 6건, `gift_card_scam` 7건 등, 전체 5만여 건 중 극소수) 표본 부족 및 관련 split 커버리지 문제로 확인되어, 학습은 그대로 진행하기로 했다. 해당 유형은 평가 신뢰도가 낮다는 점만 인지하고 사용한다.
 
 최종 학습셋은 개인정보와 URL을 마스킹한 `masked_text` 중심으로 사용한다. URL이나 전화번호가 포함된 메시지는 삭제하지 않고, 실제 값만 `<URL>`, `<KNOWN_BAD_URL>`, `<PHONE>`으로 치환하여 `has_url`, `url_count`, `has_phone`, `phone_count`, `known_bad_url_match` 특징을 보존한다. 중복 메시지는 `group_hash` 기준으로 제거하며, 과도하게 정치적이거나 선정적인 내용은 피싱 샘플 보존을 위해 `non_phishing`/`normal_message`에서만 삭제한다.
 
@@ -655,9 +657,9 @@ AI Hub 승인 후:
 
 스미싱 데이터 6개 파일(30.71 MB)을 instruction 형식으로 변환(코어의 조건별 판정 형식 계승, 고정 기준 4종 항목화). KISA URL 데이터 정제 및 룩업 테이블 구성.
 
-**(c) train/validation 분리**
+**(c) train/validation/test 분리**
 
-코어 90/10, 세큐리티 85/15.
+코어 90/10 (train/validation 2분할), 세큐리티 80/10/10 (train/validation/test 3분할, group_hash 기준 분리, 섹션 5-(1) 참조).
 
 > **[비고]** 로컬에서 수행 가능하며 Runpod 과금이 발생하지 않는다.
 

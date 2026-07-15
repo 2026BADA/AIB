@@ -1,0 +1,223 @@
+"""
+에이브 코어 QLoRA 파인튜닝 스크립트
+관련 문서: AIB 개발 마크다운 섹션 6-(0)~(2), 섹션 9 Step 3
+
+실행 위치: Runpod A40 (GPU 필요)
+입력: dataset/core/processed/train.jsonl, valid.jsonl
+      (dataset.zip 압축 해제 결과)
+출력: /workspace/aib-core-ckpt/ (체크포인트, 볼륨에 영구 저장)
+      /workspace/aib-core-adapter/ (최종 LoRA 어댑터)
+
+핵심 설계:
+    - 4bit NF4 양자화 + LoRA (QLoRA)
+    - 체크포인트를 볼륨(/workspace)에 저장하여 Pod 재시작 후에도 유지
+    - 중단 시 마지막 체크포인트에서 자동 재개 (예산 소진 대비)
+
+사용법:
+    # 1. 데이터 압축 해제
+    cd /workspace/AIB/dataset/core/processed
+    unzip -o dataset.zip
+
+    # 2. 학습 실행 (백그라운드 권장)
+    cd /workspace/AIB
+    export HF_HUB_ENABLE_HF_TRANSFER=0
+    nohup python dataset/core/scripts/CORES04.py > train.log 2>&1 &
+    tail -f train.log
+
+    # 중단 후 재개: 같은 명령을 다시 실행하면 마지막 체크포인트에서 이어짐
+"""
+
+import os
+os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+from datasets import Dataset
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    BitsAndBytesConfig,
+    TrainingArguments,
+)
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from trl import SFTTrainer
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 설정 (마크다운 섹션 6)
+# ─────────────────────────────────────────────────────────────────────────────
+MODEL_NAME = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
+COMMIT = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
+
+# 볼륨(영구 저장소)에 저장 — Pod 재시작 후에도 유지
+CKPT_DIR = "/workspace/aib-core-ckpt"
+ADAPTER_DIR = "/workspace/aib-core-adapter"
+
+# LoRA 설정 (섹션 6-(1))
+LORA_R = 16
+LORA_ALPHA = 32
+LORA_DROPOUT = 0.05
+TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
+                  "gate_proj", "up_proj", "down_proj"]
+
+# 학습 하이퍼파라미터 (섹션 6-(2))
+PER_DEVICE_BATCH = 2
+GRAD_ACCUM = 8               # 실질 배치 16
+NUM_EPOCHS = 2
+LEARNING_RATE = 2e-4
+MAX_SEQ_LENGTH = 2048
+WARMUP_RATIO = 0.05
+SAVE_STEPS = 100
+EVAL_STEPS = 100
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 데이터 로드 및 EXAONE 채팅 템플릿 변환
+# ─────────────────────────────────────────────────────────────────────────────
+def build_text(tokenizer, sample):
+    """task/instruction/input/output → EXAONE 채팅 형식 문자열."""
+    user_content = sample["instruction"]
+    if sample.get("input", "").strip():
+        user_content += "\n\n" + sample["input"]
+
+    messages = [
+        {"role": "system",
+         "content": "You are EXAONE model from LG AI Research, a helpful assistant."},
+        {"role": "user", "content": user_content},
+        {"role": "assistant", "content": sample["output"]},
+    ]
+    return tokenizer.apply_chat_template(
+        messages, tokenize=False, add_generation_prompt=False
+    )
+
+
+def load_dataset(path, tokenizer):
+    rows = [json.loads(l) for l in open(path, encoding="utf-8")]
+    texts = [build_text(tokenizer, r) for r in rows]
+    return Dataset.from_dict({"text": texts})
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 모델 로드 (4bit 양자화)
+# ─────────────────────────────────────────────────────────────────────────────
+def load_model_tokenizer():
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_use_double_quant=True,
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_NAME, trust_remote_code=True, revision=COMMIT
+    )
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_NAME,
+        quantization_config=bnb_config,
+        torch_dtype=torch.bfloat16,
+        trust_remote_code=True,
+        device_map="auto",
+        revision=COMMIT,
+    )
+    model = prepare_model_for_kbit_training(model)
+
+    lora_config = LoraConfig(
+        r=LORA_R,
+        lora_alpha=LORA_ALPHA,
+        lora_dropout=LORA_DROPOUT,
+        target_modules=TARGET_MODULES,
+        bias="none",
+        task_type="CAUSAL_LM",
+    )
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
+    return model, tokenizer
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 메인
+# ─────────────────────────────────────────────────────────────────────────────
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="/workspace/AIB/dataset/core/processed",
+                    type=Path, help="train.jsonl, valid.jsonl 위치")
+    args = ap.parse_args()
+
+    train_path = args.data / "train.jsonl"
+    valid_path = args.data / "valid.jsonl"
+    for p in (train_path, valid_path):
+        if not p.exists():
+            raise SystemExit(
+                f"파일이 없습니다: {p}\n"
+                f"dataset.zip 압축을 먼저 해제하십시오:\n"
+                f"  cd {args.data} && unzip -o dataset.zip"
+            )
+
+    print("모델 로드 중...")
+    model, tokenizer = load_model_tokenizer()
+
+    print("데이터 로드 중...")
+    train_ds = load_dataset(train_path, tokenizer)
+    valid_ds = load_dataset(valid_path, tokenizer)
+    print(f"  train: {len(train_ds)}건 / valid: {len(valid_ds)}건")
+
+    training_args = TrainingArguments(
+        output_dir=CKPT_DIR,
+        per_device_train_batch_size=PER_DEVICE_BATCH,
+        gradient_accumulation_steps=GRAD_ACCUM,
+        num_train_epochs=NUM_EPOCHS,
+        learning_rate=LEARNING_RATE,
+        lr_scheduler_type="cosine",
+        warmup_ratio=WARMUP_RATIO,
+        bf16=True,
+        logging_steps=10,
+        save_steps=SAVE_STEPS,
+        eval_steps=EVAL_STEPS,
+        eval_strategy="steps",
+        save_strategy="steps",
+        save_total_limit=3,           # 디스크 절약: 최근 3개만 유지
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        report_to="none",             # wandb 미사용 (원하면 "wandb"로 변경)
+        gradient_checkpointing=True,  # VRAM 절약
+        optim="paged_adamw_8bit",     # bitsandbytes 8bit optimizer
+    )
+
+    trainer = SFTTrainer(
+        model=model,
+        tokenizer=tokenizer,
+        train_dataset=train_ds,
+        eval_dataset=valid_ds,
+        dataset_text_field="text",
+        max_seq_length=MAX_SEQ_LENGTH,
+        args=training_args,
+        packing=False,
+    )
+
+    # 체크포인트 재개 (예산 소진·중단 대비)
+    resume = None
+    if Path(CKPT_DIR).exists():
+        ckpts = sorted(Path(CKPT_DIR).glob("checkpoint-*"),
+                       key=lambda p: int(p.name.split("-")[1]))
+        if ckpts:
+            resume = str(ckpts[-1])
+            print(f"체크포인트에서 재개: {resume}")
+
+    print("학습 시작")
+    trainer.train(resume_from_checkpoint=resume)
+
+    print("어댑터 저장 중...")
+    trainer.model.save_pretrained(ADAPTER_DIR)
+    tokenizer.save_pretrained(ADAPTER_DIR)
+
+    print(f"\n완료: 어댑터 → {ADAPTER_DIR}")
+    print("다음 단계: CORES05.py 로 어댑터를 베이스에 병합")
+
+
+if __name__ == "__main__":
+    main()
