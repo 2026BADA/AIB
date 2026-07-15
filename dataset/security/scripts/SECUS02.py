@@ -8,7 +8,9 @@
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/security/interim/clean_messages_dedup.csv
-출력: dataset/security/processed/{train,validation,test}.jsonl,
+출력: dataset/security/processed/{train,validation,test}.jsonl, processed/dataset.zip
+      (개별 jsonl은 용량과 무관하게 재생성 대상이라 git 추적 제외, dataset.zip만 추적.
+       core와 동일 패턴 -- Runpod에서는 git pull 후 이 zip만 풀면 학습 입력이 갖춰진다),
       dataset/security/interim/** (messages_all.csv, messages_train_ready.csv,
       manual_review_required.csv[우선순위·버킷 포함], excluded_from_training.csv,
       reviewed_adjustments.csv, splits/, by_category/, review_queues/, reports/)
@@ -26,6 +28,7 @@ import csv
 import json
 import re
 import shutil
+import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -780,6 +783,8 @@ def write_reports(
         "",
         "- manual review rows keep the base label/type; review suggestions are separate in `review_recommended_label` and `review_recommended_type`",
         "- `train.jsonl`, `validation.jsonl`, `test.jsonl`: instruction 튜닝용 JSONL (실제 학습 입력)",
+        "- `dataset.zip`: 위 3개 jsonl의 압축본. git에는 이 zip만 추적되므로 Runpod에서는",
+        "  `git pull` 후 이를 풀어 사용한다(개별 jsonl 자체는 재생성 대상이라 추적 제외).",
         "- `interim/messages_train_ready.csv`: 학습 포함 확정 행",
         "- `interim/manual_review_required.csv`: 낮은 신뢰도 또는 의도 불명 행 (우선순위·버킷 포함)",
         "- `interim/review_queues/P0_queue.csv` 등: 우선순위별 검토 큐",
@@ -879,6 +884,12 @@ def main() -> None:
     for split, rows in split_rows(train_ready).items():
         write_csv(INTERIM / "splits" / f"{split}.csv", rows, MESSAGE_COLUMNS)
         write_jsonl(PROCESSED / f"{split}.jsonl", rows)
+
+    # core와 동일하게 개별 jsonl 대신 압축본(dataset.zip)만 git으로 추적한다
+    # (일관성 목적 -- security의 jsonl은 100MB 미만이라 용량 제약 때문은 아니다).
+    with zipfile.ZipFile(PROCESSED / "dataset.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+        for split in ["train", "validation", "test"]:
+            zf.write(PROCESSED / f"{split}.jsonl", arcname=f"{split}.jsonl")
 
     by_category: dict[str, list[dict[str, Any]]] = {}
     for row in train_ready:

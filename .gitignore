@@ -15,12 +15,16 @@ __pycache__/
 # dataset/core: CORES01(Build) -> CORES02(Naturalize) -> CORES03(Merge) 파이프라인으로
 # raw/에서 재생성 가능한 산출물. judgment_natural.jsonl은 Runpod GPU(EXAONE) 추론
 # 결과라 재생성 비용이 커서 예외로 추적한다.
+# train.jsonl/valid.jsonl은 140MB대라 GitHub 100MB 제한에 걸려 git으로 직접
+# 추적할 수 없다. 대신 같은 내용의 압축본 dataset.zip(50MB대)만 추적하고,
+# Runpod에서는 git pull 후 이를 풀어 학습 입력을 확보한다(README 참조).
+# dataset.zip은 위 전역 *.zip 규칙의 예외이므로 반드시 그 규칙보다 아래에 둔다.
 dataset/core/interim/train_pre_naturalize.jsonl
 dataset/core/interim/valid_pre_naturalize.jsonl
 dataset/core/interim/judgment_rule.jsonl
 dataset/core/processed/train.jsonl
 dataset/core/processed/valid.jsonl
-dataset/core/processed/dataset.zip
+!dataset/core/processed/dataset.zip
 
 # dataset/security: SECUS01(Prepare) -> SECUS02(Build, 수동검토 우선순위 산정 포함)
 # -> SECUS03(Audit) 파이프라인으로 raw/에서 재생성 가능한 산출물.
@@ -29,5 +33,8 @@ dataset/core/processed/dataset.zip
 # interim/은 SECUS01+SECUS02의 중간·검토·감사 산출물 전체이며 어느 파일도
 # 사람이 편집한 내용을 스크립트가 다시 읽지 않으므로(순수 출력) 통째로 제외한다.
 # raw/url_reputation/은 어떤 스크립트도 생성하지 않는 수동 큐레이션 참고 자료라 추적 대상.
+# processed/의 개별 jsonl은 용량과 무관하게 core와 동일한 패턴으로 압축본
+# (dataset.zip)만 추적한다 -- Runpod에서는 git pull 후 이 zip만 풀면 된다.
 dataset/security/interim/
 dataset/security/processed/*.jsonl
+!dataset/security/processed/dataset.zip

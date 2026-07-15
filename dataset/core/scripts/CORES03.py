@@ -6,7 +6,9 @@
 실행 위치: 로컬 또는 Runpod (GPU 불필요)
 입력: interim/train_pre_naturalize.jsonl, interim/valid_pre_naturalize.jsonl,
       interim/judgment_natural.jsonl
-출력: processed/train.jsonl, processed/valid.jsonl
+출력: processed/train.jsonl, processed/valid.jsonl, processed/dataset.zip
+      (train/valid jsonl은 용량이 커서 git 추적 대상이 아니며, dataset.zip만 추적된다.
+       Runpod에서는 git pull 후 dataset.zip을 풀어 학습 입력을 확보한다.)
 이전 단계: CORES02 (Naturalize)
 다음 단계: 없음 (최종 단계)
 
@@ -17,6 +19,7 @@
 import argparse
 import json
 import re
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -129,6 +132,15 @@ def main():
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"\nprocessed/{name}.jsonl 저장: {len(clean)}건 "
               f"(제거 {len(rows) - len(clean)}건)")
+
+    # train.jsonl/valid.jsonl은 용량이 커서(140MB대) GitHub 100MB 제한에 걸려
+    # git으로 직접 추적할 수 없다. 대신 압축본(dataset.zip, 50MB대)만 추적하고,
+    # Runpod에서는 git pull 후 이 zip을 풀어 학습 입력을 확보한다(README 참조).
+    zip_path = out_dir / "dataset.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name in ["train", "valid"]:
+            zf.write(out_dir / f"{name}.jsonl", arcname=f"{name}.jsonl")
+    print(f"\nprocessed/dataset.zip 저장: {zip_path.stat().st_size / 1024 / 1024:.1f} MB")
 
 
 if __name__ == "__main__":

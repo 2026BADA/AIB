@@ -663,6 +663,12 @@ AI Hub 승인 후:
 
 ### (2) Step 3 - 에이브 코어 파인튜닝 (예상 1일, $2.2~3.5)
 
+> **[Runpod 학습 준비]** `processed/`의 개별 jsonl은 `raw/`에서 재생성 가능한 산출물이라 git에 올리지 않는다(섹션 8 `.gitignore` 정책 참조). 대신 코어·세큐리티 모두 학습용 jsonl을 묶은 `processed/dataset.zip`만 추적한다(코어는 140MB대 파일이 GitHub 100MB 제한에 걸려서, 세큐리티는 용량과 무관하게 코어와 동일한 패턴을 맞추기 위해). `git pull` 후 아래처럼 압축만 풀면 된다. 스크립트를 다시 돌릴 필요는 없다.
+> ```bash
+> unzip dataset/core/processed/dataset.zip -d dataset/core/processed/
+> unzip dataset/security/processed/dataset.zip -d dataset/security/processed/
+> ```
+
 요약·질의응답·평가·글 작성·일반 대화 혼합 데이터셋으로 SFT 수행. A40에서 QLoRA 학습(2 epoch, `max_seq_length` 2048). Wandb로 loss 수렴 확인 후 LoRA 어댑터 저장. 섹션 6-(4)-(a)의 평가 통과 후 어댑터를 베이스에 병합, 병합 모델을 볼륨/Hub에 저장.
 
 ### (3) Step 4 - 에이브 세큐리티 파인튜닝 (예상 1일, $2.2~3.1)
@@ -697,7 +703,7 @@ AI Hub 승인 후:
 
 Step 2 데이터 전처리 중 코어 데이터셋 구성(KoAlpaca·KorQuAD 전처리, AI Hub 승인 대기분)이 남아 있다. AI Hub 승인 후 요약·글 작성 데이터 변환 및 조건 부합성 판정 데이터 구축에 착수한다.
 
-로컬에서 GitHub 리포 기준으로 수행하며 Runpod 과금이 발생하지 않는다. 학습 단계(Step 3 이후)에서 `git pull`로 데이터를 Runpod에 내려받는다.
+로컬에서 GitHub 리포 기준으로 수행하며 Runpod 과금이 발생하지 않는다. 학습 단계(Step 3 이후)에서 `git pull`로 코드와 원본을 Runpod에 내려받은 뒤, 섹션 9-(2) [Runpod 학습 준비]에 따라 학습용 파일을 확보한다.
 
 ### (2) 미결 사항
 
