@@ -92,8 +92,17 @@ NUM_EPOCHS = 3
 LEARNING_RATE = 1e-4          # 코어(2e-4) 대비 절반 -- 코어 능력 소실 억제
 MAX_SEQ_LENGTH = 1024         # 스미싱 문자는 단문이라 코어(2048)보다 짧게
 WARMUP_RATIO = 0.05
-SAVE_STEPS = 100
-EVAL_STEPS = 100
+SEED = 42                     # 재현성 기록용 (섹션 6-(4))
+
+# 학습 중 평가 설정 (섹션 6-(2) [학습 중 평가 비용] 참조, CORES04와 동일 방침)
+#   전체 valid(5,027건)를 100스텝마다 돌리면 75회 × 5,027건 = 37만 건을
+#   평가에만 쓰게 된다. 주기를 500스텝으로 늘리고 고정 시드 부분집합만 쓴다.
+#   최종 품질 측정은 학습에 쓰지 않은 test.jsonl로 별도 수행한다(섹션 6-(4)-(b)).
+# 주의: load_best_model_at_end=True는 save_steps가 eval_steps의 배수여야 한다.
+EVAL_STEPS = 500
+SAVE_STEPS = 500
+EVAL_SUBSET_SIZE = 1000       # 0이면 전체 valid 사용
+PER_DEVICE_EVAL_BATCH = 8     # seq 1024라 코어(4)보다 크게 잡아도 여유 있음
 
 # 세큐리티 전용 시스템 프롬프트 및 채팅 템플릿 (섹션 7-(1) 비고)
 SECURITY_SYSTEM_PROMPT = "당신은 한국어 문자 메시지 보안 분석 도우미입니다."
@@ -198,14 +207,24 @@ def main():
     print("데이터 로드 중...")
     train_ds = load_dataset(train_path, tokenizer)
     valid_ds = load_dataset(valid_path, tokenizer)
-    print(f"  train: {len(train_ds)}건 / valid: {len(valid_ds)}건 (test.jsonl은 최종 평가 전용, 학습 제외)")
+
+    # 학습 중 평가는 부분집합만 사용한다(GPU 시간 절약, 위 설정 주석 참조).
+    if EVAL_SUBSET_SIZE and len(valid_ds) > EVAL_SUBSET_SIZE:
+        eval_ds = valid_ds.shuffle(seed=SEED).select(range(EVAL_SUBSET_SIZE))
+    else:
+        eval_ds = valid_ds
+    print(f"  train: {len(train_ds)}건 / valid: {len(valid_ds)}건 "
+          f"(학습 중 평가에는 {len(eval_ds)}건만 사용, seed={SEED})")
+    print("  test.jsonl은 최종 평가 전용이라 학습에 쓰지 않는다.")
 
     training_args = TrainingArguments(
         output_dir=CKPT_DIR,
         per_device_train_batch_size=PER_DEVICE_BATCH,
+        per_device_eval_batch_size=PER_DEVICE_EVAL_BATCH,
         gradient_accumulation_steps=GRAD_ACCUM,
         num_train_epochs=NUM_EPOCHS,
         learning_rate=LEARNING_RATE,
+        seed=SEED,
         lr_scheduler_type="cosine",
         warmup_ratio=WARMUP_RATIO,
         bf16=True,
@@ -226,7 +245,7 @@ def main():
         model=model,
         tokenizer=tokenizer,
         train_dataset=train_ds,
-        eval_dataset=valid_ds,
+        eval_dataset=eval_ds,
         dataset_text_field="text",
         max_seq_length=MAX_SEQ_LENGTH,
         args=training_args,

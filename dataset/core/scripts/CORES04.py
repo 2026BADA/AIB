@@ -69,8 +69,20 @@ NUM_EPOCHS = 2
 LEARNING_RATE = 2e-4
 MAX_SEQ_LENGTH = 2048
 WARMUP_RATIO = 0.05
-SAVE_STEPS = 100
-EVAL_STEPS = 100
+SEED = 42                    # 재현성 기록용 (섹션 6-(4))
+
+# 학습 중 평가 설정 (섹션 6-(2) [학습 중 평가 비용] 참조)
+#   eval은 loss 수렴 확인용이며 모델 품질 측정이 아니다. 전체 valid(6,685건)를
+#   100스텝마다 돌리면 평가 횟수 75회 × 6,685건 = 50만 건으로 학습 시간과
+#   맞먹는 GPU 시간을 평가에만 쓰게 된다. 따라서 주기를 500스텝으로 늘리고
+#   평가는 고정 시드로 뽑은 부분집합만 사용한다(15회 × 1,000건 = 1.5만 건).
+#   최종 품질 측정은 학습과 분리해 전체 세트로 수행한다(섹션 6-(4)).
+# 주의: load_best_model_at_end=True는 save_steps가 eval_steps의 배수일 것을
+#   요구하므로 두 값을 함께 바꿔야 한다.
+EVAL_STEPS = 500
+SAVE_STEPS = 500
+EVAL_SUBSET_SIZE = 1000      # 0이면 전체 valid 사용
+PER_DEVICE_EVAL_BATCH = 4    # seq 2048 기준 보수적 설정 (기본값 8은 OOM 여지)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -164,14 +176,23 @@ def main():
     print("데이터 로드 중...")
     train_ds = load_dataset(train_path, tokenizer)
     valid_ds = load_dataset(valid_path, tokenizer)
-    print(f"  train: {len(train_ds)}건 / valid: {len(valid_ds)}건")
+
+    # 학습 중 평가는 부분집합만 사용한다(GPU 시간 절약, 위 설정 주석 참조).
+    if EVAL_SUBSET_SIZE and len(valid_ds) > EVAL_SUBSET_SIZE:
+        eval_ds = valid_ds.shuffle(seed=SEED).select(range(EVAL_SUBSET_SIZE))
+    else:
+        eval_ds = valid_ds
+    print(f"  train: {len(train_ds)}건 / valid: {len(valid_ds)}건 "
+          f"(학습 중 평가에는 {len(eval_ds)}건만 사용, seed={SEED})")
 
     training_args = TrainingArguments(
         output_dir=CKPT_DIR,
         per_device_train_batch_size=PER_DEVICE_BATCH,
+        per_device_eval_batch_size=PER_DEVICE_EVAL_BATCH,
         gradient_accumulation_steps=GRAD_ACCUM,
         num_train_epochs=NUM_EPOCHS,
         learning_rate=LEARNING_RATE,
+        seed=SEED,
         lr_scheduler_type="cosine",
         warmup_ratio=WARMUP_RATIO,
         bf16=True,
@@ -192,7 +213,7 @@ def main():
         model=model,
         tokenizer=tokenizer,
         train_dataset=train_ds,
-        eval_dataset=valid_ds,
+        eval_dataset=eval_ds,
         dataset_text_field="text",
         max_seq_length=MAX_SEQ_LENGTH,
         args=training_args,
