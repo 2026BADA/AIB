@@ -91,7 +91,8 @@ TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
 # 학습 하이퍼파라미터 (섹션 6-(3))
 PER_DEVICE_BATCH = 4
 GRAD_ACCUM = 4                # 실질 배치 16
-NUM_EPOCHS = 3
+# 당초 3 epoch였으나 코어와 동일한 예산 사유로 2로 낮춘다(섹션 6-(2) 참조).
+NUM_EPOCHS = 2
 LEARNING_RATE = 1e-4          # 코어(2e-4) 대비 절반 -- 코어 능력 소실 억제
 MAX_SEQ_LENGTH = 1024         # 스미싱 문자는 단문이라 코어(2048)보다 짧게
 WARMUP_RATIO = 0.05

@@ -593,7 +593,7 @@ QLoRA (Quantized LoRA)를 채택한다. 베이스 모델을 4비트 NF4로 압�
 |---|---|
 | per_device_train_batch_size | 2 |
 | gradient_accumulation_steps | 8 (실질 배치 = 16) |
-| num_train_epochs | 2 |
+| num_train_epochs | 1 |
 | learning_rate | 2e-4 |
 | lr_scheduler_type | cosine |
 | warmup_ratio | 0.05 |
@@ -615,6 +615,24 @@ QLoRA (Quantized LoRA)를 채택한다. 베이스 모델을 4비트 NF4로 압�
 >
 > `per_device_eval_batch_size`를 명시하지 않으면 기본값 8이 적용된다. 코어는 시퀀스가 2048로 길어 4로 낮춰 잡았다. 수 시간 학습한 뒤 평가 단계에서 OOM이 나면 그때까지의 GPU 시간이 낭비되므로 보수적으로 설정한다.
 
+> **[학습 시간 실측과 epoch 조정]** A40 실측 결과 **약 17 s/step**이었다(GPU 사용률 100%, VRAM 32/46 GB). 병목이 아니라 7.8B QLoRA + gradient checkpointing의 정상 연산량이다.
+>
+> 이 속도에서 당초 계획인 **코어 2 epoch(7,520스텝)은 약 35시간 = $16**으로, 잔여 예산($19.99) 대부분을 소진하여 세큐리티 학습이 불가능해진다. 따라서 **코어 1 epoch, 세큐리티 2 epoch로 낮췄다.**
+>
+> | 단계 | 스텝 | 예상 시간 | 비용 |
+> |---|---|---|---|
+> | 코어 (1 epoch) | 3,760 | 약 18시간 | $8.0 |
+> | 병합 (CORES05) | — | 약 20분 | $0.2 |
+> | 세큐리티 (2 epoch) | 5,062 | 약 13시간 | $6.0 |
+> | **합계** | | | **약 $14** |
+>
+> **[참고: 토큰 길이 분포]** 코어 학습셋 표본 400건 기준 평균 632 / 중앙값 442 / p90 1,314 / p99 1,896 토큰이며, `max_seq_length` 2048을 넘는 샘플은 0.2%에 불과하다. 즉 2048은 충분히 여유 있는 설정이며, 요약 원문이 잘릴 걱정은 사실상 없다.
+>
+> **[더 줄여야 할 경우]** 예산이 더 빠듯하면 아래를 추가로 적용할 수 있다. 다만 이번에는 검증된 구성을 유지하기 위해 채택하지 않았다.
+>
+> - `gradient_checkpointing=False` — 약 1.35배 단축. VRAM 여유(14 GB)가 있어 가능성이 높으나 OOM 위험이 있다.
+> - `packing=True` — 약 1.4배 단축. 짧은 샘플을 이어붙여 패딩 낭비를 없애나, instruction 경계가 흐려진다.
+
 ### (3) 학습 하이퍼파라미터 (에이브 세큐리티)
 
 병합된 코어 모델 위에서 추가 파인튜닝을 수행한다. 코어 능력 소실 방지를 위해 학습률을 코어 대비 절반으로 낮춘다. 스미싱 문자는 단문이므로 시퀀스 길이는 1024로 충분하다.
@@ -623,7 +641,7 @@ QLoRA (Quantized LoRA)를 채택한다. 베이스 모델을 4비트 NF4로 압�
 |---|---|
 | per_device_train_batch_size | 4 |
 | gradient_accumulation_steps | 4 (실질 배치 = 16) |
-| num_train_epochs | 3 |
+| num_train_epochs | 2 |
 | learning_rate | 1e-4 |
 | lr_scheduler_type | cosine |
 | warmup_ratio | 0.05 |

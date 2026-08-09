@@ -69,7 +69,10 @@ TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
 # 학습 하이퍼파라미터 (섹션 6-(2))
 PER_DEVICE_BATCH = 2
 GRAD_ACCUM = 8               # 실질 배치 16
-NUM_EPOCHS = 2
+# 당초 2 epoch였으나 A40 실측 약 17s/step에서 총 35시간($16)이 되어 예산을 넘긴다.
+# 1 epoch(3,760스텝, 약 18시간)로 낮춰 세큐리티 학습까지 예산 안에서 마친다.
+# (섹션 6-(2) [학습 시간 실측과 epoch 조정] 참조)
+NUM_EPOCHS = 1
 LEARNING_RATE = 2e-4
 MAX_SEQ_LENGTH = 2048
 WARMUP_RATIO = 0.05
