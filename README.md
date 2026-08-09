@@ -175,11 +175,19 @@ rm -rf /workspace/.cache/huggingface/modules/transformers_modules/LGAI-EXAONE
 | tokenizers | < 0.20 | transformers 4.43.x 요구 사항 |
 | trl | == 0.9.6 | transformers 4.43.x 호환 마지막 안정 버전 |
 | peft | == 0.12.0 | trl 0.9.6 호환 |
-| bitsandbytes | == 0.43.3 | 4bit NF4 양자화 안정 버전 |
+| bitsandbytes | **>= 0.50.0** | 컨테이너 CUDA/triton 대응, 아래 [주의] 참조 |
 | accelerate | == 0.33.0 | transformers 4.43.x + BF16 호환 |
 | datasets | == 2.21.0 | trl 0.9.6 호환 |
+| rich | (버전 무관) | trl 0.9.6의 `trainer/utils.py`가 무조건 import하는 미선언 의존성 |
 
-> **[주의]** 위 라이브러리 중 어느 하나라도 `pip install -U`로 업그레이드하면 연쇄 충돌이 발생할 수 있다. 반드시 버전을 명시하여 설치한다.
+> **[주의]** bitsandbytes를 제외한 위 라이브러리는 `pip install -U`로 업그레이드하면 연쇄 충돌이 발생할 수 있다. 반드시 버전을 명시하여 설치한다.
+>
+> **[bitsandbytes만 핀을 올린 이유]** 당초 `0.43.3`으로 고정했으나, 섹션 4-(0)의 컨테이너 이미지(CUDA 12.8.1 / torch 2.8 / triton 3.4)에서 **`import bitsandbytes` 자체가 실패한다.** 원인은 두 가지가 겹친 것이다.
+>
+> 1. `0.43.3`은 CUDA 11.0~12.5까지만 지원하여 `libbitsandbytes_cuda128.so`가 없다 → `compiled without GPU support` 경고 후 GPU 양자화 불가.
+> 2. triton 3.0에서 `triton.ops`가 삭제되었는데 `0.43.3`이 이를 import한다 → `ModuleNotFoundError: No module named 'triton.ops'`.
+>
+> `0.50.0`에서 두 문제 모두 해소되며 4bit NF4 커널 동작을 확인하였다. 다른 라이브러리는 핀을 유지해도 무방하다.
 
 ---
 
@@ -263,7 +271,35 @@ runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404
 (PyTorch 2.8, CUDA 12.8.1, Ubuntu 24.04 포함)
 ```
 
-이 이미지에서 섹션 2-(4)의 버전 핀 고정 조합이 정상 동작함을 확인하였다. 라이브러리를 명시 버전으로 설치하므로 이미지의 PyTorch/CUDA 버전과 무관하게 EXAONE 로드 및 추론이 가능하다.
+이 이미지에서 EXAONE 로드 및 bf16 추론이 정상 동작함을 확인하였다. 라이브러리를 명시 버전으로 설치하므로 이미지의 PyTorch 버전과 무관하게 로드가 가능하다.
+
+> **[검증 범위 주의]** 위 확인은 **bf16 로드·추론까지**이며, 이 경로는 bitsandbytes를 거치지 않는다. **4bit 양자화(QLoRA)는 별도 검증이 필요하다** — 실제로 당초 핀이었던 bitsandbytes 0.43.3은 이 이미지의 CUDA 12.8/triton 3.4에서 import 자체가 실패한다(섹션 2-(4) [bitsandbytes만 핀을 올린 이유] 참조). 섹션 2-(3)-(d)의 단계별 검증 원칙에 따라, **학습 전 반드시 아래 4bit 스모크 테스트를 통과시킨다.**
+
+**[4bit 스모크 테스트 (학습 전 필수)]**
+
+수 시간짜리 학습을 걸기 전에 이 스크립트로 4bit 로드와 LoRA 부착을 확인한다. GPU 시간 몇 분으로 환경 문제를 전부 걸러낼 수 있다.
+
+```bash
+export HF_HOME=/workspace/.cache/huggingface   # 캐시를 볼륨에 두어 Pod 중지 후에도 유지
+python -c "
+import os, torch
+os.environ['HF_HUB_ENABLE_HF_TRANSFER'] = '0'
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+M, C = 'LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct', '0ff6b5ec7c13b049b253a16a889aa269e6b79a94'
+b = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
+                       bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True)
+m = AutoModelForCausalLM.from_pretrained(M, quantization_config=b, torch_dtype=torch.bfloat16,
+                                         trust_remote_code=True, device_map='auto', revision=C)
+print('4bit 로드:', round(m.get_memory_footprint()/1e9, 2), 'GB')
+m = get_peft_model(prepare_model_for_kbit_training(m),
+    LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, bias='none', task_type='CAUSAL_LM',
+        target_modules=['q_proj','k_proj','v_proj','out_proj','c_fc_0','c_fc_1','c_proj']))
+m.print_trainable_parameters()
+"
+```
+
+기대 출력은 `4bit 로드: 5.17 GB`와 `trainable params: 41,943,040 || ... || 0.5336`이다. 학습 파라미터가 **9,437,184**로 나오면 `target_modules` 이름이 틀린 것이다(섹션 6-(1) [주의] 참조).
 
 ### (1) 접속 방식
 
@@ -272,19 +308,27 @@ JupyterLab (포트 8888)을 통해 브라우저에서 노트북(`.ipynb`) 실행
 ### (2) 필수 라이브러리 설치 (버전 핀 고정 적용)
 
 ```bash
-pip install -q \
+pip install -q --break-system-packages \
     "transformers==4.43.1" \
     "tokenizers<0.20" \
     "trl==0.9.6" \
     "peft==0.12.0" \
-    "bitsandbytes==0.43.3" \
+    "bitsandbytes>=0.50.0" \
     "accelerate==0.33.0" \
     "datasets==2.21.0" \
-    wandb \
+    rich \
     huggingface_hub
 ```
 
 설치 직후 `pip check` 실행, 경고 없음(no broken requirements) 확인 후 다음 단계로 진행한다.
+
+> **[`--break-system-packages`가 필요한 이유]** 컨테이너의 시스템 파이썬은 PEP 668로 보호되어 있어, 이 플래그 없이 설치하면 `externally-managed-environment` 오류로 거부된다. 대화형 셸에서는 이미지가 환경변수로 우회해 두어 성공하기도 하나, **SSH 비대화형 실행(`ssh host "pip install ..."`)에서는 반드시 명시해야 한다.** 컨테이너는 일회성이므로 시스템 파이썬에 직접 설치해도 무방하다.
+>
+> **[`pip check`만으로는 부족하다]** `rich`는 trl 0.9.6이 의존성으로 선언하지 않은 채 import하므로 `pip check`를 통과하고도 학습 시작 시점에 `ModuleNotFoundError`가 난다. 설치 검증은 반드시 아래 임포트 확인까지 수행한다.
+>
+> ```bash
+> python -c "from trl import SFTTrainer; import bitsandbytes, peft, datasets; print('OK')"
+> ```
 
 ### (3) 모델 다운로드 시 hf_transfer 오류 대응
 
