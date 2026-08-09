@@ -524,9 +524,22 @@ QLoRA (Quantized LoRA)를 채택한다. 베이스 모델을 4비트 NF4로 압�
 |---|---|
 | r (rank, 어댑터 행렬 차원) | 16 |
 | lora_alpha (학습률 스케일 계수) | 32 |
-| target_modules | `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj` |
+| target_modules | `q_proj, k_proj, v_proj, out_proj, c_fc_0, c_fc_1, c_proj` |
 | lora_dropout | 0.05 |
 | bias | `"none"` |
+
+> **[주의: target_modules는 EXAONE 전용 이름이다]** EXAONE의 모듈 이름은 Llama 계열 관례와 다르다. Llama 기준 예제를 그대로 붙여넣으면 **에러 없이 조용히 어댑터가 누락된다.**
+>
+> | Llama 계열 관례 | EXAONE 실제 이름 |
+> |---|---|
+> | `o_proj` | `out_proj` |
+> | `gate_proj` | `c_fc_0` |
+> | `up_proj` | `c_fc_1` |
+> | `down_proj` | `c_proj` |
+>
+> `q_proj`, `k_proj`, `v_proj`만 이름이 같아서, 잘못된 이름을 쓰면 어텐션 3개만 붙고 `out_proj`와 MLP 3종 전체가 빠진다. MLP는 도메인 적응 능력의 핵심이라 학습은 되지만 성능이 크게 떨어진다.
+>
+> **검증 방법:** `print_trainable_parameters()` 출력이 **41,943,040 (0.536%)** 이면 정상이고, **9,437,184 (0.121%)** 이면 이름이 잘못 매칭된 것이다. 학습 시작 로그에서 이 값을 반드시 확인한다.
 
 ### (2) 학습 하이퍼파라미터 (에이브 코어)
 

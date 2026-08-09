@@ -59,8 +59,12 @@ ADAPTER_DIR = "/workspace/aib-core-adapter"
 LORA_R = 16
 LORA_ALPHA = 32
 LORA_DROPOUT = 0.05
-TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
-                  "gate_proj", "up_proj", "down_proj"]
+# EXAONE의 실제 모듈 이름을 쓴다. Llama 계열 관례(o_proj/gate_proj/up_proj/
+# down_proj)와 달라서, 그 이름을 쓰면 어텐션 q/k/v 3개만 매칭되고 out_proj와
+# MLP 3종에는 어댑터가 붙지 않는다(에러 없이 조용히 누락되므로 주의).
+# 정상 부착 시 학습 파라미터는 41.9M이며, 잘못된 이름이면 9.4M로 떨어진다.
+TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
+                  "c_fc_0", "c_fc_1", "c_proj"]
 
 # 학습 하이퍼파라미터 (섹션 6-(2))
 PER_DEVICE_BATCH = 2

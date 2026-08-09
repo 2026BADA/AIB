@@ -82,8 +82,11 @@ ADAPTER_DIR = "/workspace/aib-security-adapter"
 LORA_R = 16
 LORA_ALPHA = 32
 LORA_DROPOUT = 0.05
-TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj",
-                  "gate_proj", "up_proj", "down_proj"]
+# EXAONE의 실제 모듈 이름 (CORES04와 동일, 섹션 6-(1) 참조).
+# Llama 계열 이름(o_proj/gate_proj/up_proj/down_proj)을 쓰면 MLP에 어댑터가
+# 붙지 않은 채로 조용히 학습되므로, 병합 코어 위에서도 같은 이름을 써야 한다.
+TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
+                  "c_fc_0", "c_fc_1", "c_proj"]
 
 # 학습 하이퍼파라미터 (섹션 6-(3))
 PER_DEVICE_BATCH = 4
