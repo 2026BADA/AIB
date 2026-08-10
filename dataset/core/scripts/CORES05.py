@@ -41,6 +41,7 @@ import os
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
 
 import argparse
+import json
 import shutil
 from pathlib import Path
 
@@ -110,6 +111,25 @@ def main():
             f"병합 모델이 trust_remote_code로 재로드되지 않을 수 있으니 먼저 확인하십시오."
         )
     print(f"  복사됨: {', '.join(sorted(copied))}")
+
+    # config.json의 auto_map을 로컬 모듈 참조로 바꾼다.
+    # save_pretrained()는 허브에서 로드한 모델의 auto_map을
+    # "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct--configuration_exaone.ExaoneConfig"
+    # 형태로 기록한다. transformers는 값에 "--"가 있으면 앞부분을 리포 ID로
+    # 해석해 허브에서 커스텀 코드를 새로 내려받으므로, 바로 위에서 복사한
+    # 로컬 *.py가 무시되고 커밋 고정(COMMIT)이 무력화된다. 그러면 파생 모델
+    # 로드 시 허브 최신 코드가 끌려와 섹션 2-(1)의 ImportError가 재발한다.
+    # 접두사를 떼어 로컬 파일을 쓰도록 만든다.
+    config_path = args.output / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    auto_map = config.get("auto_map", {})
+    localized = {k: v.split("--")[-1] for k, v in auto_map.items()}
+    if localized != auto_map:
+        config["auto_map"] = localized
+        config_path.write_text(
+            json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        print("  auto_map 로컬 참조로 수정됨 (허브 재다운로드 차단)")
 
     print("\n완료: 병합 모델 →", args.output)
     print("이 경로가 모든 파생 모델(세큐리티·코드 등)의 공통 베이스입니다.")
