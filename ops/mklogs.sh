@@ -13,7 +13,10 @@
 #   security.log  세큐리티 학습 원본
 #   pipeline.log  위 셋을 단계 순으로 이어붙인 통합 원본   <- 이 스크립트가 생성
 #   timeline.log  핵심 이벤트만 뽑은 읽기용 요약           <- 이 스크립트가 생성
-#   ops/          감시·자원·환경검증 등 운영 기록 (학습 기록과 분리)
+#   ops/          운영 기록 (학습 기록과 분리)
+#     watchdog.log  감시 이벤트 (사망 감지·재개·완료)
+#     crash.log     자원 표본 (60초 간격 RSS·메모리·GPU) + 사망 표시선
+#     smoke.log     학습 전 4bit 로드 검증 결과
 set -eu
 
 LOGDIR="${LOGDIR:-/workspace/logs}"
