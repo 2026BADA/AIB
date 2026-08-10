@@ -28,7 +28,13 @@
 사용법:
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
-    python dataset/core/scripts/CORES05.py
+    mkdir -p /workspace/logs
+    nohup python -u dataset/core/scripts/CORES05.py >> /workspace/logs/merge.log 2>&1 &
+    tail -f /workspace/logs/merge.log
+
+    # -u 와 >> 의 이유는 CORES04.py 사용법 주석 참조.
+    # 이 스크립트는 재개 기능이 없으므로(README 섹션 9-(2) 주의) 중간에 끊기면
+    #   처음부터 다시 해야 한다. 로그가 실시간으로 보여야 진행 상황을 판단할 수 있다.
 """
 
 import os

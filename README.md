@@ -146,6 +146,17 @@ ImportError: cannot import name 'use_kernel_forward_from_hub' from 'transformers
 
 이 오류의 원인은 다음과 같다. `trust_remote_code=True`로 로드할 때 허브에서 내려받는 커스텀 코드(`configuration_exaone.py`, `modeling_exaone.py`)가 리포지터리 최신 커밋 기준으로 다운로드되며, 이 최신 커스텀 코드가 transformers 4.47 이상에서 추가된 심볼을 임포트하기 때문이다. 즉, 라이브러리 버전을 고정해도 커스텀 코드가 최신이면 충돌이 재발한다.
 
+또한 **체크포인트 재개 시점에만** 아래 오류가 발생한다. 2026-08-10 코어 학습 중 실제로 확인되었다.
+
+```text
+_pickle.UnpicklingError: Weights only load failed.
+  WeightsUnpickler error: Unsupported global: GLOBAL numpy.core.multiarray._reconstruct
+```
+
+PyTorch 2.6에서 `torch.load`의 `weights_only` 기본값이 `False`에서 `True`로 바뀌었으나, 핀 고정된 transformers 4.43.1은 그 이전 버전이라 재개 경로(`Trainer._load_rng_state`, `_load_optimizer_and_scheduler`)에서 이 인자를 넘기지 않는다. 그 결과 `rng_state.pth`에 들어 있는 numpy 난수 상태를 읽지 못하고 즉시 죽는다.
+
+**이 오류가 위험한 이유는 학습 시작 시점에는 드러나지 않는다는 점이다.** 처음 실행은 재개 경로를 타지 않아 멀쩡히 돌아가고, 수 시간 학습한 뒤 중단되어 재개를 시도하는 순간에야 터진다. 그 시점에는 이미 GPU 시간을 쓴 뒤다. 대응으로 `CORES04.py`와 `SECUS04.py`는 `import torch` 직후 `torch.load`의 기본값을 예전 동작으로 되돌린다. 읽는 대상이 스크립트 자신이 만든 체크포인트로 한정되므로 안전하며, 호출부가 `weights_only`를 명시한 경우는 그 값을 존중한다.
+
 ### (2) 커스텀 코드 커밋 고정을 통한 문제 해결
 
 모델 로드 시 `revision` 인자로 출시 시점 커밋을 명시하여, 커스텀 코드와 가중치를 transformers 4.43.x와 호환되는 초기 버전으로 고정한다.
@@ -256,7 +267,7 @@ Runpod는 **GPU를 실제로 사용하는지와 무관하게, Pod가 running 상
 **(b) 비용을 줄이는 실행 순서**
 
 1. Pod 시작 직후 `git pull`과 `unzip`을 **코어·세큐리티 양쪽 모두** 한 번에 끝낸다(섹션 9-(2) [Runpod 학습 준비]). 단계마다 Pod를 켜고 끄면 준비 작업이 중복된다.
-2. 학습은 `nohup ... &`로 백그라운드 실행한다. SSH나 브라우저 연결이 끊겨도 학습이 중단되지 않아, 재접속하려고 Pod를 켜둘 필요가 없다.
+2. 학습은 `nohup python -u ... >> 로그 &`로 백그라운드 실행한다. SSH나 브라우저 연결이 끊겨도 학습이 중단되지 않아, 재접속하려고 Pod를 켜둘 필요가 없다. `-u`와 `>>`를 빠뜨리면 로그가 유실된다(섹션 9-(2) 참조).
 3. 코어 학습 → 병합 → 세큐리티 학습을 한 세션에서 이어서 수행한다. 특히 병합(`CORES05`)은 체크포인트 재개 기능이 없으므로 중간에 끊기면 처음부터 다시 해야 한다.
 4. 모든 단계가 끝나면 산출물을 내려받고 **즉시 Stop 또는 Terminate**한다.
 
@@ -789,8 +800,44 @@ AI Hub 승인 후:
 **실행 스크립트** (`dataset/core/scripts/`)
 
 ```bash
-python CORES04.py   # 코어 QLoRA 학습 -> /workspace/aib-core-adapter
-python CORES05.py   # 어댑터 병합     -> /workspace/aib-core-merged
+cd /workspace/AIB
+export HF_HUB_ENABLE_HF_TRANSFER=0
+mkdir -p /workspace/logs
+
+# 코어 QLoRA 학습 -> /workspace/aib-core-adapter
+nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/train.log 2>&1 &
+
+# 어댑터 병합 -> /workspace/aib-core-merged (학습 완료 후 실행)
+nohup python -u dataset/core/scripts/CORES05.py >> /workspace/logs/merge.log 2>&1 &
+```
+
+> **[`-u`와 `>>`는 생략하지 않는다]** `-u` 없이 로그를 파일로 리다이렉트하면 파이썬 stdout이 8KB 블록 버퍼링으로 바뀐다. `logging_steps=10`·18초/스텝 기준으로 loss 로그가 **약 3.8시간치씩 묶였다가 한꺼번에** 쏟아져 진행 상황을 볼 수 없고, 프로세스가 SIGKILL로 죽으면 버퍼에 남아 있던 로그가 통째로 유실되어 사인 규명이 불가능하다(2026-08-10 코어 학습에서 실제로 발생). tqdm 진행바는 stderr로 나가 즉시 flush되므로 이 영향을 받지 않는다 — **진행바만 갱신되고 loss 줄이 멈춰 보이면 이 증상이다.**
+>
+> `>>`는 재개할 때마다 로그가 지워지는 것을 막는다. 학습이 여러 번 중단·재개되므로 기록이 이어져야 원인 추적이 가능하다.
+
+**[학습 로그 실시간 확인]**
+
+JupyterLab **파일 뷰어로 `.log`를 열면 안 된다.** 자동 갱신되지 않고, tqdm이 쓰는 `\r`(캐리지 리턴)을 처리하지 못해 진행바가 한 줄로 뭉개지며, `/workspace`가 MooseFS 네트워크 볼륨이라 쓰기 도중 읽으면 아직 내려가지 않은 구간이 **NUL 바이트로 보인다.** 반드시 JupyterLab 터미널(File → New → Terminal)이나 SSH에서 확인한다.
+
+```bash
+# 실시간 스트림 (SSH·터미널에서 진행바가 제자리 갱신된다)
+tail -f /workspace/logs/train.log
+```
+
+```bash
+# 현재 상태 한 번에 요약 (PID는 실제 값으로 교체)
+echo "[$(date -u +%H:%M) UTC]"; ps -p PID >/dev/null && echo "학습 실행 중" || echo "!! 죽었음"
+tr '\r' '\n' < /workspace/logs/train.log | grep -a '/3760' | tail -1
+grep -a "'loss'" /workspace/logs/train.log | tail -3
+ls -1t /workspace/aib-core-ckpt/ | head -1
+```
+
+`tr '\r' '\n'`은 진행바를 줄 단위로 펴서 마지막 상태만 뽑기 위한 것이다. 이 변환 없이 `grep`을 걸면 `tail -c`로 잘린 UTF-8 블록 문자(`█`) 때문에 `binary file matches`만 나오고 내용이 보이지 않는다.
+
+프로세스 사망을 자동으로 포착하려면 감시를 함께 띄운다. 사망 직전의 메모리·GPU 상태가 남아 원인 규명에 쓰인다.
+
+```bash
+nohup bash -c 'P=PID; while ps -p $P >/dev/null 2>&1; do echo "$(date -u +%H:%M:%S) RSS=$(ps -o rss= -p $P) SYS=$(free -m | awk "/Mem:/{print \$3\"/\"\$2}") GPU=$(nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits)"; sleep 20; done; echo "=== 사망 $(date -u) ==="' >> /workspace/logs/resource.log 2>&1 &
 ```
 
 > **[주의]** `CORES04`는 중단되어도 마지막 체크포인트에서 자동 재개되지만, **`CORES05`(병합)는 재개 기능이 없어 중간에 끊기면 처음부터 다시 해야 한다.** 병합 단계까지 끝낼 잔액을 확보한 뒤 시작한다(섹션 3-(4) 참조).
@@ -804,8 +851,15 @@ python CORES05.py   # 어댑터 병합     -> /workspace/aib-core-merged
 **실행 스크립트** (`dataset/security/scripts/`)
 
 ```bash
-python SECUS04.py   # 세큐리티 QLoRA 학습 -> /workspace/aib-security-adapter
+cd /workspace/AIB
+export HF_HUB_ENABLE_HF_TRANSFER=0
+mkdir -p /workspace/logs
+
+# 세큐리티 QLoRA 학습 -> /workspace/aib-security-adapter
+nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/sec_train.log 2>&1 &
 ```
+
+> **[비고]** `-u`·`>>`의 이유와 로그 실시간 확인 방법은 섹션 9-(2)와 동일하다. 진행바 필터의 `/3760`만 세큐리티 총 스텝 수(`/5062`)로 바꾸면 된다.
 
 > **[선행 조건]** `CORES05`의 병합 모델이 있어야 실행된다. 없으면 스크립트가 즉시 중단된다.
 >

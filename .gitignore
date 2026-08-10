@@ -4,6 +4,10 @@ checkpoints/
 trainer_output/
 wandb/
 
+# 학습 로그. Runpod에서 레포 루트에 남을 수 있어 제외한다
+# (표준 위치는 /workspace/logs/ -- 섹션 9-(2) 참조).
+*.log
+
 # Local Python environments and caches
 .venv/
 __pycache__/

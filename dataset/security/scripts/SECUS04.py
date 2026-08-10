@@ -44,9 +44,12 @@
     # 2. 학습 실행 (백그라운드 권장)
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
-    nohup python dataset/security/scripts/SECUS04.py > sec_train.log 2>&1 &
-    tail -f sec_train.log
+    mkdir -p /workspace/logs
+    nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/sec_train.log 2>&1 &
+    tail -f /workspace/logs/sec_train.log
 
+    # -u 와 >> 의 이유는 CORES04.py 사용법 주석 참조(버퍼링으로 인한 로그 유실 방지,
+    #   이전 실행 기록 보존).
     # 중단 후 재개: 같은 명령을 다시 실행하면 마지막 체크포인트에서 이어짐
 """
 
@@ -58,6 +61,20 @@ import json
 from pathlib import Path
 
 import torch
+
+# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2-(1) 참조).
+# 사유와 동작은 CORES04.py의 동일 블록 주석을 참조한다. 이 스크립트도 같은
+# transformers 4.43.1 위에서 resume_from_checkpoint를 쓰므로 똑같이 필요하다.
+_torch_load = torch.load
+
+
+def _torch_load_compat(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _torch_load(*args, **kwargs)
+
+
+torch.load = _torch_load_compat
+
 from datasets import Dataset
 from transformers import (
     AutoModelForCausalLM,

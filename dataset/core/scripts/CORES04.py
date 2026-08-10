@@ -21,9 +21,16 @@
     # 2. 학습 실행 (백그라운드 권장)
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
-    nohup python dataset/core/scripts/CORES04.py > train.log 2>&1 &
-    tail -f train.log
+    mkdir -p /workspace/logs
+    nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/train.log 2>&1 &
+    tail -f /workspace/logs/train.log
 
+    # -u 는 생략하면 안 된다. 파일로 리다이렉트하면 stdout이 8KB 블록 버퍼링으로
+    #   바뀌어, logging_steps=10 · 18초/스텝 기준 loss 로그가 약 3.8시간치씩 묶였다가
+    #   한꺼번에 쏟아진다. 진행 상황을 볼 수 없을 뿐 아니라, 프로세스가 SIGKILL로
+    #   죽으면 버퍼에 남아 있던 로그가 통째로 유실되어 사인 규명이 불가능해진다.
+    #   (tqdm 진행바는 stderr로 나가 즉시 flush되므로 이 영향을 받지 않는다.)
+    # >> 로 이어붙여 이전 실행 기록을 보존한다. > 를 쓰면 재개할 때마다 지워진다.
     # 중단 후 재개: 같은 명령을 다시 실행하면 마지막 체크포인트에서 이어짐
 """
 
@@ -35,6 +42,25 @@ import json
 from pathlib import Path
 
 import torch
+
+# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2-(1) 참조).
+# PyTorch 2.6에서 torch.load의 weights_only 기본값이 False에서 True로 바뀌었으나,
+# 커밋 고정된 transformers 4.43.1은 그 이전 버전이라 재개 경로(_load_rng_state,
+# _load_optimizer_and_scheduler)에서 이 인자를 넘기지 않는다. 그 결과
+# rng_state.pth 안의 numpy 난수 상태를 읽다가 UnpicklingError로 죽어 재개가
+# 아예 불가능하다(오류는 학습 시작 시점이 아니라 재개 시점에만 드러난다).
+# 여기서 읽는 대상은 이 스크립트가 직접 만든 체크포인트뿐이므로 예전 기본값으로
+# 되돌린다. 호출부가 weights_only를 명시한 경우에는 그 값을 그대로 존중한다.
+_torch_load = torch.load
+
+
+def _torch_load_compat(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _torch_load(*args, **kwargs)
+
+
+torch.load = _torch_load_compat
+
 from datasets import Dataset
 from transformers import (
     AutoModelForCausalLM,
