@@ -48,6 +48,16 @@ DTYPE = os.environ.get("AIB_DTYPE", "4bit")
 
 SECURITY_INSTRUCTION = "다음 문자 메시지가 스미싱인지 판단하고, 위험도와 대응 방법을 쉽게 설명하세요."
 
+# 베이스가 EXAONE이라 그대로 두면 "저는 EXAONE입니다"라고 자기소개한다.
+# 베이스를 밝히면서 에이브로 답하게 한다 -- EXAONE 라이선스가 파생 모델에
+# 원본 표기를 요구할 수 있어, 기반을 숨기지 않는 편이 안전하다(섹션 11-(2)).
+IDENTITY = (
+    "당신의 이름은 '에이브(AIB)'입니다. BADA 팀이 LG AI Research의 "
+    "EXAONE-3.5-7.8B-Instruct를 파인튜닝하여 만들었습니다. "
+    "이름이나 정체를 물으면 그렇게 답하십시오."
+)
+USE_IDENTITY = os.environ.get("AIB_IDENTITY", "1") != "0"
+
 PROFILES = {
     "core": {
         "label": "에이브 코어 — 요약·질의응답·조건 판정",
@@ -114,6 +124,21 @@ def build_user(key: str, message: str) -> str:
     return message
 
 
+def system_prompt(profile: dict) -> str:
+    """학습에 쓴 시스템 프롬프트에 정체성 안내를 덧붙인다.
+
+    교체하지 않고 덧붙이는 이유: 코어는 이 문장 그대로 6만 건을 학습했다.
+    통째로 바꾸면 학습으로 익힌 출력 형식(요약 스타일, 조건별 판정 구조)이
+    약해질 수 있다. 앞부분을 보존하면 학습된 동작을 유지하면서 이름만 바뀐다.
+
+    AIB_IDENTITY=0 으로 끄면 학습 때와 완전히 같은 프롬프트가 된다.
+    정체성 안내가 판정 형식을 흐트러뜨리는지 비교할 때 쓴다.
+    """
+    if not USE_IDENTITY:
+        return profile["system"]
+    return profile["system"] + "\n\n" + IDENTITY
+
+
 def normalize_history(history) -> list:
     """Gradio 버전마다 다른 대화 기록 형식을 하나로 맞춘다.
 
@@ -151,7 +176,7 @@ def respond(message, history, model_label, max_new_tokens, temperature):
                "HF_TOKEN이 설정되어 있고 저장소 접근 권한이 있는지 확인하세요.")
         return
 
-    messages = [{"role": "system", "content": profile["system"]}]
+    messages = [{"role": "system", "content": system_prompt(profile)}]
     if profile["multi_turn"]:
         messages += normalize_history(history)
     messages.append({"role": "user", "content": build_user(key, message)})
