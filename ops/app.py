@@ -114,6 +114,28 @@ def build_user(key: str, message: str) -> str:
     return message
 
 
+def normalize_history(history) -> list:
+    """Gradio 버전마다 다른 대화 기록 형식을 하나로 맞춘다.
+
+    4.x는 [[사용자, 모델], ...] 튜플, 5.x 이후는 [{"role":..., "content":...}]
+    딕셔너리로 넘긴다. 6.x에서는 ChatInterface의 type 인자 자체가 제거되어
+    형식을 지정할 수도 없다. 그래서 지정하지 않고 받은 것을 보고 판단한다.
+    """
+    messages = []
+    for turn in history or []:
+        if isinstance(turn, dict):
+            if turn.get("role") in ("user", "assistant"):
+                messages.append({"role": turn["role"],
+                                 "content": str(turn.get("content", ""))})
+        elif isinstance(turn, (list, tuple)) and len(turn) == 2:
+            user_msg, bot_msg = turn
+            if user_msg:
+                messages.append({"role": "user", "content": str(user_msg)})
+            if bot_msg:
+                messages.append({"role": "assistant", "content": str(bot_msg)})
+    return messages
+
+
 def respond(message, history, model_label, max_new_tokens, temperature):
     key = LABEL_TO_KEY[model_label]
     profile = PROFILES[key]
@@ -131,7 +153,7 @@ def respond(message, history, model_label, max_new_tokens, temperature):
 
     messages = [{"role": "system", "content": profile["system"]}]
     if profile["multi_turn"]:
-        messages += [m for m in history if m.get("role") in ("user", "assistant")]
+        messages += normalize_history(history)
     messages.append({"role": "user", "content": build_user(key, message)})
 
     prompt = tokenizer.apply_chat_template(
@@ -160,6 +182,28 @@ def respond(message, history, model_label, max_new_tokens, temperature):
     for token in streamer:
         answer += token
         yield answer
+
+
+EXAMPLES = [
+    ["[Web발신] 택배 주소지가 불분명하여 배송이 보류되었습니다. 확인 http://exmp-le.kr/a1"],
+    ["엄마 나 폰 액정 깨져서 수리 맡겼어. 지금 컴퓨터로 문자 보내는 중이야"],
+    ["내일 3시 회의 장소가 2층 회의실로 변경되었습니다."],
+]
+
+
+def build_chat_interface(fn, additional_inputs):
+    """Gradio 버전 차이를 흡수하며 ChatInterface를 만든다.
+
+    examples는 additional_inputs와 함께 쓸 때 버전마다 요구하는 형태가 달라
+    실패할 수 있다. 예시는 편의 기능일 뿐이므로, 문제가 생기면 예시만 빼고
+    채팅 기능은 살린다.
+    """
+    try:
+        return gr.ChatInterface(fn=fn, additional_inputs=additional_inputs,
+                                examples=EXAMPLES, cache_examples=False)
+    except TypeError as exc:
+        print(f"[경고] 예시 버튼을 비활성화합니다 (gradio 호환): {exc}", flush=True)
+        return gr.ChatInterface(fn=fn, additional_inputs=additional_inputs)
 
 
 DESCRIPTION = """\
@@ -192,17 +236,9 @@ with gr.Blocks(title="에이브(AIB) 채팅", fill_height=True) as demo:
             label="다양성 (0이면 항상 같은 답 — 판정 확인에 적합)",
         )
 
-    gr.ChatInterface(
-        fn=respond,
-        type="messages",
-        additional_inputs=[model_dd, max_tokens, temperature],
-        examples=[
-            ["[Web발신] 택배 주소지가 불분명하여 배송이 보류되었습니다. 확인 http://exmp-le.kr/a1"],
-            ["엄마 나 폰 액정 깨져서 수리 맡겼어. 지금 컴퓨터로 문자 보내는 중이야"],
-            ["내일 3시 회의 장소가 2층 회의실로 변경되었습니다."],
-        ],
-        cache_examples=False,
-    )
+    # type 인자는 넘기지 않는다. 4.x에는 없고 6.x에서는 제거되어, 넘기는 순간
+    # 어느 한쪽에서 TypeError가 난다. 형식 차이는 normalize_history가 흡수한다.
+    build_chat_interface(respond, [model_dd, max_tokens, temperature])
     gr.Markdown(WARNING)
 
 
