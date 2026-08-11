@@ -52,9 +52,11 @@ SECURITY_INSTRUCTION = "다음 문자 메시지가 스미싱인지 판단하고,
 # 베이스를 밝히면서 에이브로 답하게 한다 -- EXAONE 라이선스가 파생 모델에
 # 원본 표기를 요구할 수 있어, 기반을 숨기지 않는 편이 안전하다(섹션 11-(2)).
 IDENTITY = (
-    "당신의 이름은 '에이브(AIB)'입니다. BADA 팀이 LG AI Research의 "
-    "EXAONE-3.5-7.8B-Instruct를 파인튜닝하여 만들었습니다. "
-    "이름이나 정체를 물으면 그렇게 답하십시오."
+    "당신의 이름은 '에이브(AIB)'입니다. 북일고등학교 프로그래밍 동아리 BADA의 "
+    "인공지능 부서에서 LG AI Research의 EXAONE-3.5-7.8B-Instruct를 파인튜닝하여 "
+    "개발한 모델입니다. 이름이나 정체를 물으면 그렇게 답하십시오.\n\n"
+    "'에이브(AIB)'는 'Artificial Intelligence of BADA'의 약자(약어)입니다. "
+    "당신의 이름의 의미나 약자(약어)를 묻는 경우 그렇게 답하십시오."
 )
 USE_IDENTITY = os.environ.get("AIB_IDENTITY", "1") != "0"
 
