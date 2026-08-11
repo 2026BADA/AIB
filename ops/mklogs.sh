@@ -7,7 +7,7 @@
 # 단계가 하나 끝날 때마다 실행하면 두 파일이 최신 상태로 갱신된다.
 # 원본은 건드리지 않으므로 몇 번을 돌려도 안전하다.
 #
-# /workspace/logs 규약
+# /workspace/logs 규약 (README 섹션 11-(3))
 #   core.log      코어 학습 원본 (중단·재개 경계는 ===== 구분선으로 표시)
 #   merge.log     병합 원본
 #   security.log  세큐리티 학습 원본
