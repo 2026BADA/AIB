@@ -881,7 +881,24 @@ nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/security.
 
 ### (4) Step 5 - 통합 및 배포 (예상 1~2일)
 
-에이브 세큐리티 LoRA 어댑터를 코어 병합 모델에 병합하여 `AIB-Security-7.8B`를 만든다. 입력 수집 파이프라인(파일·링크) 및 출력 후처리 연결. Gradio 기반 데모 인터페이스 구현. Hugging Face Hub 업로드(`ops/upload_hf.py`, 산출물 구조와 명명 규범은 섹션 11 참조).
+세큐리티 LoRA 어댑터를 에이브 코어에 병합하여 `AIB-Security-7.8B`를 만든다. 입력 수집 파이프라인(파일·링크) 및 출력 후처리 연결. Gradio 기반 데모 인터페이스 구현. Hugging Face Hub 업로드(`ops/upload_hf.py`, 산출물 구조와 명명 규범은 섹션 11 참조).
+
+**실행 스크립트** (`dataset/security/scripts/`)
+
+```bash
+cd /workspace/AIB
+export HF_HUB_ENABLE_HF_TRANSFER=0
+mkdir -p /workspace/logs
+
+# 세큐리티 병합 -> /workspace/AIB-Security-7.8B
+nohup python -u dataset/security/scripts/SECUS05.py >> /workspace/logs/merge.log 2>&1 &
+```
+
+> **[`CORES05`와 다른 점]** `CORES05`는 허브의 EXAONE을 `revision=COMMIT`으로 고정해 내려받아 베이스로 쓴다. `SECUS05`는 베이스가 허브가 아니라 **로컬의 에이브 코어**(`/workspace/AIB-Core-7.8B`)다. 따라서 revision 고정이 필요 없고, 커스텀 모델링 코드(`*.py`)를 허브 스냅샷이 아니라 베이스 디렉터리에서 복사한다. `auto_map`은 `CORES05`가 이미 로컬 참조로 바꿔둔 것을 승계하되, 승계가 실제로 이루어졌는지 저장 후 검증한다(섹션 2-(1) 참조).
+>
+> **[GPU 없이도 가능하다]** 병합은 학습이 아니라 가중치 덧셈(`merge_and_unload`)이므로 CPU에서도 완료된다. GPU 대비 수 배 느리지만, bf16 기준 시스템 메모리 약 16GB만 있으면 된다. Runpod에서 GPU 재고를 확보하지 못한 상황이라면 CPU Pod으로 시작해 병합과 업로드까지 마칠 수 있다. CPU에서 bf16 연산이 문제되면 `--dtype float32`로 올린다(메모리 2배).
+>
+> **[재개 기능이 없다]** `CORES05`와 마찬가지로 중간에 끊기면 처음부터 다시 해야 한다.
 
 ### (5) 총괄 추정
 

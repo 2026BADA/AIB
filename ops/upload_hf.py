@@ -58,6 +58,15 @@ ARTIFACTS = [
                 f"`{CORE_MODEL}`이다.",
     },
     {
+        "repo": "AIB-Security-7.8B",
+        "local": "/workspace/AIB-Security-7.8B",
+        "kind": "model",
+        "base": CORE_MODEL,
+        "desc": "에이브 코어에 세큐리티 LoRA를 병합한 완결 모델(SECUS05 산출물). "
+                "스미싱 문자 3단계 판정(위험·주의·안전)에 특화되어 있으며, "
+                "코어의 분석·판정 능력을 이어받는다.",
+    },
+    {
         "repo": "AIB-Security-7.8B-LoRA",
         "local": "/workspace/AIB-Security-7.8B-LoRA",
         "kind": "adapter",
