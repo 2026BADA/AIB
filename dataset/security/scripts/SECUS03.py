@@ -723,7 +723,7 @@ def write_reports(result: dict[str, Any]) -> None:
 
 def write_interim_manifest(prepared_checks: dict[str, Any], result: dict[str, Any]) -> None:
     manifest = {
-        "name": "aib-security-dataset",
+        "name": "AIB-Security-dataset",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generator": "scripts/SECUS03.py",
         "prepared_validation_passed": prepared_checks["passed"],

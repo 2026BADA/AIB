@@ -804,10 +804,10 @@ cd /workspace/AIB
 export HF_HUB_ENABLE_HF_TRANSFER=0
 mkdir -p /workspace/logs
 
-# 코어 QLoRA 학습 -> /workspace/aib-core-adapter
-nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/train.log 2>&1 &
+# 코어 QLoRA 학습 -> /workspace/AIB-Core-7.8B-LoRA
+nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/core.log 2>&1 &
 
-# 어댑터 병합 -> /workspace/aib-core-merged (학습 완료 후 실행)
+# 어댑터 병합 -> /workspace/AIB-Core-7.8B (학습 완료 후 실행)
 nohup python -u dataset/core/scripts/CORES05.py >> /workspace/logs/merge.log 2>&1 &
 ```
 
@@ -821,24 +821,35 @@ JupyterLab **파일 뷰어로 `.log`를 열면 안 된다.** 자동 갱신되지
 
 ```bash
 # 실시간 스트림 (SSH·터미널에서 진행바가 제자리 갱신된다)
-tail -f /workspace/logs/train.log
+tail -f /workspace/logs/core.log
 ```
 
 ```bash
 # 현재 상태 한 번에 요약 (PID는 실제 값으로 교체)
 echo "[$(date -u +%H:%M) UTC]"; ps -p PID >/dev/null && echo "학습 실행 중" || echo "!! 죽었음"
-tr '\r' '\n' < /workspace/logs/train.log | grep -a '/3760' | tail -1
-grep -a "'loss'" /workspace/logs/train.log | tail -3
-ls -1t /workspace/aib-core-ckpt/ | head -1
+tr '\r' '\n' < /workspace/logs/core.log | grep -a '/3760' | tail -1
+grep -a "'loss'" /workspace/logs/core.log | tail -3
+ls -1t /workspace/AIB-Core-7.8B-ckpt/ | head -1
 ```
 
 `tr '\r' '\n'`은 진행바를 줄 단위로 펴서 마지막 상태만 뽑기 위한 것이다. 이 변환 없이 `grep`을 걸면 `tail -c`로 잘린 UTF-8 블록 문자(`█`) 때문에 `binary file matches`만 나오고 내용이 보이지 않는다.
 
-프로세스 사망을 자동으로 포착하려면 감시를 함께 띄운다. 사망 직전의 메모리·GPU 상태가 남아 원인 규명에 쓰인다.
+학습이 진행되는 것을 확인했으면 감시를 띄운다. 프로세스가 죽으면 마지막 체크포인트에서 자동 재개하고, 60초 간격 자원 표본을 남겨 사인 규명에 쓴다.
 
 ```bash
-nohup bash -c 'P=PID; while ps -p $P >/dev/null 2>&1; do echo "$(date -u +%H:%M:%S) RSS=$(ps -o rss= -p $P) SYS=$(free -m | awk "/Mem:/{print \$3\"/\"\$2}") GPU=$(nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits)"; sleep 20; done; echo "=== 사망 $(date -u) ==="' >> /workspace/logs/resource.log 2>&1 &
+cd /workspace/AIB && nohup bash ops/watchdog.sh core >/dev/null 2>&1 &
 ```
+
+인자는 `core` 또는 `security`다. 기록은 `/workspace/logs/ops/`에 남는다.
+
+| 파일 | 내용 |
+|---|---|
+| `watchdog.log` | 감시 시작·사망 감지·재개 시도·정상 완료 이벤트 |
+| `crash.log` | 60초 간격 RSS·시스템 메모리·GPU 표본, 사망 표시선 포함 |
+
+사인을 볼 때는 `crash.log`에서 `===== 사망 감지 =====` 표시선 바로 위 표본들을 거슬러 읽는다.
+
+> **[감시를 학습 시작 직후에 걸지 않는다]** 진행바가 실제로 오르는 것을 확인한 뒤에 건다. 시작부터 실패하는 상황이면 감시가 10회까지 헛되이 재시도하며 GPU 시간을 태운다.
 
 > **[주의]** `CORES04`는 중단되어도 마지막 체크포인트에서 자동 재개되지만, **`CORES05`(병합)는 재개 기능이 없어 중간에 끊기면 처음부터 다시 해야 한다.** 병합 단계까지 끝낼 잔액을 확보한 뒤 시작한다(섹션 3-(4) 참조).
 >
@@ -846,7 +857,7 @@ nohup bash -c 'P=PID; while ps -p $P >/dev/null 2>&1; do echo "$(date -u +%H:%M:
 
 ### (3) Step 4 - 에이브 세큐리티 파인튜닝 (예상 1일, $2.2~3.1)
 
-병합된 코어 모델(`/workspace/aib-core-merged`)을 4bit로 읽어 그 위에 세큐리티 LoRA를 학습한다. 병합 모델은 복제하지 않고 읽기만 하므로, 향후 에이브 코드 등 다른 파생 모델의 베이스로 그대로 재사용된다(섹션 1-(1) 보존 원칙).
+병합된 코어 모델(`/workspace/AIB-Core-7.8B`)을 4bit로 읽어 그 위에 세큐리티 LoRA를 학습한다. 병합 모델은 복제하지 않고 읽기만 하므로, 향후 에이브 코드 등 다른 파생 모델의 베이스로 그대로 재사용된다(섹션 1-(1) 보존 원칙).
 
 **실행 스크립트** (`dataset/security/scripts/`)
 
@@ -855,8 +866,8 @@ cd /workspace/AIB
 export HF_HUB_ENABLE_HF_TRANSFER=0
 mkdir -p /workspace/logs
 
-# 세큐리티 QLoRA 학습 -> /workspace/aib-security-adapter
-nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/sec_train.log 2>&1 &
+# 세큐리티 QLoRA 학습 -> /workspace/AIB-Security-7.8B-LoRA
+nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/security.log 2>&1 &
 ```
 
 > **[비고]** `-u`·`>>`의 이유와 로그 실시간 확인 방법은 섹션 9-(2)와 동일하다. 진행바 필터의 `/3760`만 세큐리티 총 스텝 수(`/5062`)로 바꾸면 된다.
@@ -869,7 +880,7 @@ nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/sec_train
 
 ### (4) Step 5 - 통합 및 배포 (예상 1~2일)
 
-에이브 세큐리티 LoRA 어댑터를 코어 병합 모델에 병합. 입력 수집 파이프라인(파일·링크) 및 출력 후처리 연결. Gradio 기반 데모 인터페이스 구현. Hugging Face Hub 업로드(aib-core, aib-security).
+에이브 세큐리티 LoRA 어댑터를 코어 병합 모델에 병합하여 `AIB-Security-7.8B`를 만든다. 입력 수집 파이프라인(파일·링크) 및 출력 후처리 연결. Gradio 기반 데모 인터페이스 구현. Hugging Face Hub 업로드(`ops/upload_hf.py`, 명명 규범은 섹션 9-(4) 참조).
 
 ### (5) 총괄 추정
 

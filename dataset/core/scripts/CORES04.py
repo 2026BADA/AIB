@@ -5,8 +5,8 @@
 실행 위치: Runpod A40 (GPU 필요)
 입력: dataset/core/processed/train.jsonl, valid.jsonl
       (dataset.zip 압축 해제 결과)
-출력: /workspace/aib-core-ckpt/ (체크포인트, 볼륨에 영구 저장)
-      /workspace/aib-core-adapter/ (최종 LoRA 어댑터)
+출력: /workspace/AIB-Core-7.8B-ckpt/ (체크포인트, 볼륨에 영구 저장)
+      /workspace/AIB-Core-7.8B-LoRA/ (최종 LoRA 어댑터)
 
 핵심 설계:
     - 4bit NF4 양자화 + LoRA (QLoRA)
@@ -22,8 +22,8 @@
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
     mkdir -p /workspace/logs
-    nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/train.log 2>&1 &
-    tail -f /workspace/logs/train.log
+    nohup python -u dataset/core/scripts/CORES04.py >> /workspace/logs/core.log 2>&1 &
+    tail -f /workspace/logs/core.log
 
     # -u 는 생략하면 안 된다. 파일로 리다이렉트하면 stdout이 8KB 블록 버퍼링으로
     #   바뀌어, logging_steps=10 · 18초/스텝 기준 loss 로그가 약 3.8시간치씩 묶였다가
@@ -78,8 +78,8 @@ MODEL_NAME = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
 COMMIT = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 
 # 볼륨(영구 저장소)에 저장 — Pod 재시작 후에도 유지
-CKPT_DIR = "/workspace/aib-core-ckpt"
-ADAPTER_DIR = "/workspace/aib-core-adapter"
+CKPT_DIR = "/workspace/AIB-Core-7.8B-ckpt"
+ADAPTER_DIR = "/workspace/AIB-Core-7.8B-LoRA"
 
 # LoRA 설정 (섹션 6-(1))
 LORA_R = 16

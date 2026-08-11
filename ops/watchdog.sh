@@ -27,12 +27,12 @@ STAGE="${1:-}"
 case "$STAGE" in
     core)
         SCRIPT="dataset/core/scripts/CORES04.py"
-        DONE_FILE="/workspace/aib-core-adapter/adapter_model.safetensors"
+        DONE_FILE="/workspace/AIB-Core-7.8B-LoRA/adapter_model.safetensors"
         LOG="/workspace/logs/core.log"
         ;;
     security)
         SCRIPT="dataset/security/scripts/SECUS04.py"
-        DONE_FILE="/workspace/aib-security-adapter/adapter_model.safetensors"
+        DONE_FILE="/workspace/AIB-Security-7.8B-LoRA/adapter_model.safetensors"
         LOG="/workspace/logs/security.log"
         ;;
     *)

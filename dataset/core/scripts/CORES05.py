@@ -3,8 +3,8 @@
 관련 문서: AIB 개발 마크다운 섹션 1-(1), 섹션 9 Step 3
 
 실행 위치: Runpod (GPU 권장, CPU도 가능하나 느림)
-입력: /workspace/aib-core-adapter (CORES04 학습 결과)
-출력: /workspace/aib-core-merged (병합 모델 = 파생 모델 공통 베이스)
+입력: /workspace/AIB-Core-7.8B-LoRA (CORES04 학습 결과)
+출력: /workspace/AIB-Core-7.8B (병합 모델 = 파생 모델 공통 베이스)
 
 역할:
     코어 LoRA 어댑터를 베이스 모델 가중치에 병합하여 하나의 완결된 모델을
@@ -53,8 +53,8 @@ from peft import PeftModel
 MODEL_NAME = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
 COMMIT = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 
-ADAPTER_DIR = "/workspace/aib-core-adapter"
-MERGED_DIR = "/workspace/aib-core-merged"
+ADAPTER_DIR = "/workspace/AIB-Core-7.8B-LoRA"
+MERGED_DIR = "/workspace/AIB-Core-7.8B"
 
 
 def main():

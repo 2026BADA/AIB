@@ -3,11 +3,11 @@
 관련 문서: AIB 개발 마크다운 섹션 1-(1), 6-(1)~(3), 섹션 9 Step 4
 
 실행 위치: Runpod A40 (GPU 필요)
-입력: /workspace/aib-core-merged (CORES05 병합 모델 -- 공통 베이스, 읽기 전용)
+입력: /workspace/AIB-Core-7.8B (CORES05 병합 모델 -- 공통 베이스, 읽기 전용)
       dataset/security/processed/train.jsonl, valid.jsonl
       (dataset.zip 압축 해제 결과. test.jsonl은 최종 평가 전용이라 학습에 쓰지 않는다 -- 섹션 6-(4) 출시 체크리스트)
-출력: /workspace/aib-security-ckpt/ (체크포인트, 볼륨에 영구 저장)
-      /workspace/aib-security-adapter/ (최종 LoRA 어댑터)
+출력: /workspace/AIB-Security-7.8B-ckpt/ (체크포인트, 볼륨에 영구 저장)
+      /workspace/AIB-Security-7.8B-LoRA/ (최종 LoRA 어댑터)
 
 핵심 설계:
     - 병합 코어 모델(CORES05 산출물)을 그대로 두고 4bit로 읽어(read-only), 그 위에
@@ -45,8 +45,8 @@
     cd /workspace/AIB
     export HF_HUB_ENABLE_HF_TRANSFER=0
     mkdir -p /workspace/logs
-    nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/sec_train.log 2>&1 &
-    tail -f /workspace/logs/sec_train.log
+    nohup python -u dataset/security/scripts/SECUS04.py >> /workspace/logs/security.log 2>&1 &
+    tail -f /workspace/logs/security.log
 
     # -u 와 >> 의 이유는 CORES04.py 사용법 주석 참조(버퍼링으로 인한 로그 유실 방지,
     #   이전 실행 기록 보존).
@@ -89,11 +89,11 @@ from trl import SFTTrainer
 # 설정 (마크다운 섹션 1-(1), 6-(1), 6-(3))
 # ─────────────────────────────────────────────────────────────────────────────
 # CORES05.py 산출물. 병합 모델은 여기서 읽기만 하고 복제하지 않는다.
-MERGED_DIR = "/workspace/aib-core-merged"
+MERGED_DIR = "/workspace/AIB-Core-7.8B"
 
 # 볼륨(영구 저장소)에 저장 -- Pod 재시작 후에도 유지
-CKPT_DIR = "/workspace/aib-security-ckpt"
-ADAPTER_DIR = "/workspace/aib-security-adapter"
+CKPT_DIR = "/workspace/AIB-Security-7.8B-ckpt"
+ADAPTER_DIR = "/workspace/AIB-Security-7.8B-LoRA"
 
 # LoRA 설정 (섹션 6-(1), 코어/세큐리티 공통)
 LORA_R = 16
