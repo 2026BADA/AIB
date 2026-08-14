@@ -1,7 +1,7 @@
 """
 [CORES03] Core Script 3/3 -- Merge
 역할: 자연화 결과 병합 및 최종 검증
-관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c), 섹션 6-(4)-(a)
+관련 문서: AIB 개발 마크다운 섹션 5.1.3, 섹션 6.5.1
 
 실행 위치: 로컬 또는 Runpod (GPU 불필요)
 입력: interim/train_pre_naturalize.jsonl, interim/valid_pre_naturalize.jsonl,
@@ -34,7 +34,7 @@ def verdict_of(output: str):
 
 
 def verify(rows):
-    """학습 데이터 무결성 검증 (섹션 6-(4)-(a) 형식 검증)."""
+    """학습 데이터 무결성 검증 (섹션 6.5.1 형식 검증)."""
     errors = Counter()
 
     for r in rows:

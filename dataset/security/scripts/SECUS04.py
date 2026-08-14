@@ -1,25 +1,25 @@
 """
 에이브 세큐리티 QLoRA 파인튜닝 스크립트
-관련 문서: AIB 개발 마크다운 섹션 1-(1), 6-(1)~(3), 섹션 9 Step 4
+관련 문서: AIB 개발 마크다운 섹션 1.2, 6.2~6.4, 섹션 9 Step 4
 
 실행 위치: Runpod A40 (GPU 필요)
 입력: /workspace/AIB-Core-7.8B (CORES05 병합 모델 -- 공통 베이스, 읽기 전용)
       dataset/security/processed/train.jsonl, valid.jsonl
-      (dataset.zip 압축 해제 결과. test.jsonl은 최종 평가 전용이라 학습에 쓰지 않는다 -- 섹션 6-(4) 출시 체크리스트)
+      (dataset.zip 압축 해제 결과. test.jsonl은 최종 평가 전용이라 학습에 쓰지 않는다 -- 섹션 6.5 출시 체크리스트)
 출력: /workspace/AIB-Security-7.8B-ckpt/ (체크포인트, 볼륨에 영구 저장)
       /workspace/AIB-Security-7.8B-LoRA/ (최종 LoRA 어댑터)
 
 핵심 설계:
     - 병합 코어 모델(CORES05 산출물)을 그대로 두고 4bit로 읽어(read-only), 그 위에
-      세큐리티 LoRA를 학습한다 -- 병합 모델을 복제하지 않는다(섹션 1-(1) 보존 원칙,
+      세큐리티 LoRA를 학습한다 -- 병합 모델을 복제하지 않는다(섹션 1.2 보존 원칙,
       CORES05.py 참조). 원본 병합 모델은 향후 에이브 코드 등 다른 파생 모델의
       베이스로도 재사용된다.
-    - LoRA 설정은 코어와 공통(섹션 6-(1)), 학습률은 코어 절반(1e-4)으로 낮춰
-      코어 능력 소실을 억제한다(섹션 6-(3)).
+    - LoRA 설정은 코어와 공통(섹션 6.2), 학습률은 코어 절반(1e-4)으로 낮춰
+      코어 능력 소실을 억제한다(섹션 6.4).
     - 체크포인트를 볼륨(/workspace)에 저장하여 Pod 재시작 후에도 유지, 중단 시
       마지막 체크포인트에서 자동 재개.
 
-감사 게이트 (섹션 5-(1)):
+감사 게이트 (섹션 5.2):
     comprehensive_audit의 passed: true를 로컬에서 확인한 뒤에만 학습을 시작한다.
     이 확인은 SECUS03.py가 로컬에서 생성하는 dataset/security/interim/reports/
     comprehensive_audit.json에 대한 것으로, interim/은 git으로 추적하지 않아
@@ -31,7 +31,7 @@
 
     2026-07-15 기준 알려진 예외: passed: false이나 원인 3건 모두 코드 버그가 아니라
     희귀 피싱 유형(malicious_app_install, investment_loan_scam, gift_card_scam 등)
-    표본 부족 때문으로 확인되어 학습을 그대로 진행하기로 했다(README 섹션 5-(1)
+    표본 부족 때문으로 확인되어 학습을 그대로 진행하기로 했다(README 섹션 5.2
     [알려진 예외] 참조). 해당 유형은 평가 신뢰도가 낮다는 점만 인지하고 사용한다.
 
 사용법:
@@ -62,7 +62,7 @@ from pathlib import Path
 
 import torch
 
-# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2-(1) 참조).
+# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2.2 참조).
 # 사유와 동작은 CORES04.py의 동일 블록 주석을 참조한다. 이 스크립트도 같은
 # transformers 4.43.1 위에서 resume_from_checkpoint를 쓰므로 똑같이 필요하다.
 _torch_load = torch.load
@@ -86,7 +86,7 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from trl import SFTTrainer
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 설정 (마크다운 섹션 1-(1), 6-(1), 6-(3))
+# 설정 (마크다운 섹션 1.2, 6.2, 6.4)
 # ─────────────────────────────────────────────────────────────────────────────
 # CORES05.py 산출물. 병합 모델은 여기서 읽기만 하고 복제하지 않는다.
 MERGED_DIR = "/workspace/AIB-Core-7.8B"
@@ -95,37 +95,37 @@ MERGED_DIR = "/workspace/AIB-Core-7.8B"
 CKPT_DIR = "/workspace/AIB-Security-7.8B-ckpt"
 ADAPTER_DIR = "/workspace/AIB-Security-7.8B-LoRA"
 
-# LoRA 설정 (섹션 6-(1), 코어/세큐리티 공통)
+# LoRA 설정 (섹션 6.2, 코어/세큐리티 공통)
 LORA_R = 16
 LORA_ALPHA = 32
 LORA_DROPOUT = 0.05
-# EXAONE의 실제 모듈 이름 (CORES04와 동일, 섹션 6-(1) 참조).
+# EXAONE의 실제 모듈 이름 (CORES04와 동일, 섹션 6.2 참조).
 # Llama 계열 이름(o_proj/gate_proj/up_proj/down_proj)을 쓰면 MLP에 어댑터가
 # 붙지 않은 채로 조용히 학습되므로, 병합 코어 위에서도 같은 이름을 써야 한다.
 TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
                   "c_fc_0", "c_fc_1", "c_proj"]
 
-# 학습 하이퍼파라미터 (섹션 6-(3))
+# 학습 하이퍼파라미터 (섹션 6.4)
 PER_DEVICE_BATCH = 4
 GRAD_ACCUM = 4                # 실질 배치 16
-# 당초 3 epoch였으나 코어와 동일한 예산 사유로 2로 낮춘다(섹션 6-(2) 참조).
+# 당초 3 epoch였으나 코어와 동일한 예산 사유로 2로 낮춘다(섹션 6.3 참조).
 NUM_EPOCHS = 2
 LEARNING_RATE = 1e-4          # 코어(2e-4) 대비 절반 -- 코어 능력 소실 억제
 MAX_SEQ_LENGTH = 1024         # 스미싱 문자는 단문이라 코어(2048)보다 짧게
 WARMUP_RATIO = 0.05
-SEED = 42                     # 재현성 기록용 (섹션 6-(4))
+SEED = 42                     # 재현성 기록용 (섹션 6.5)
 
-# 학습 중 평가 설정 (섹션 6-(2) [학습 중 평가 비용] 참조, CORES04와 동일 방침)
+# 학습 중 평가 설정 (섹션 6.3 [학습 중 평가 비용] 참조, CORES04와 동일 방침)
 #   전체 valid(5,027건)를 100스텝마다 돌리면 75회 × 5,027건 = 37만 건을
 #   평가에만 쓰게 된다. 주기를 500스텝으로 늘리고 고정 시드 부분집합만 쓴다.
-#   최종 품질 측정은 학습에 쓰지 않은 test.jsonl로 별도 수행한다(섹션 6-(4)-(b)).
+#   최종 품질 측정은 학습에 쓰지 않은 test.jsonl로 별도 수행한다(섹션 6.5.2).
 # 주의: load_best_model_at_end=True는 save_steps가 eval_steps의 배수여야 한다.
 EVAL_STEPS = 500
 SAVE_STEPS = 500
 EVAL_SUBSET_SIZE = 1000       # 0이면 전체 valid 사용
 PER_DEVICE_EVAL_BATCH = 8     # seq 1024라 코어(4)보다 크게 잡아도 여유 있음
 
-# 세큐리티 전용 시스템 프롬프트 및 채팅 템플릿 (섹션 7-(1) 비고)
+# 세큐리티 전용 시스템 프롬프트 및 채팅 템플릿 (섹션 7.2 비고)
 SECURITY_SYSTEM_PROMPT = "당신은 한국어 문자 메시지 보안 분석 도우미입니다."
 
 
@@ -133,7 +133,7 @@ SECURITY_SYSTEM_PROMPT = "당신은 한국어 문자 메시지 보안 분석 도
 # 데이터 로드 및 세큐리티 채팅 템플릿 변환
 # ─────────────────────────────────────────────────────────────────────────────
 def build_text(tokenizer, sample):
-    """instruction/input/output → 세큐리티 채팅 형식 문자열 (섹션 7-(1) 비고)."""
+    """instruction/input/output → 세큐리티 채팅 형식 문자열 (섹션 7.2 비고)."""
     user_content = f"{sample['instruction']}\n\n문자 메시지:\n{sample['input']}"
 
     messages = [
@@ -220,7 +220,7 @@ def main():
 
     print("[확인] 학습을 시작하기 전, 로컬에서 아래 감사 결과를 확인했는지 점검하십시오:")
     print("  dataset/security/interim/reports/comprehensive_audit.json (passed: true)")
-    print("  2026-07-15 기준 알려진 예외는 README 섹션 5-(1) [알려진 예외] 참조.\n")
+    print("  2026-07-15 기준 알려진 예외는 README 섹션 5.2 [알려진 예외] 참조.\n")
 
     print("병합 모델 로드 중 (4bit, LoRA 부착)...")
     model, tokenizer = load_model_tokenizer(args.merged)
@@ -290,7 +290,7 @@ def main():
     tokenizer.save_pretrained(ADAPTER_DIR)
 
     print(f"\n완료: 어댑터 → {ADAPTER_DIR}")
-    print("다음 단계: 세큐리티 평가 (섹션 6-(4)-(b)) -- 학습에 쓰지 않은 test.jsonl로 최종 측정")
+    print("다음 단계: 세큐리티 평가 (섹션 6.5.2) -- 학습에 쓰지 않은 test.jsonl로 최종 측정")
 
 
 if __name__ == "__main__":

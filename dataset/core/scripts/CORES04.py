@@ -1,6 +1,6 @@
 """
 에이브 코어 QLoRA 파인튜닝 스크립트
-관련 문서: AIB 개발 마크다운 섹션 6-(0)~(2), 섹션 9 Step 3
+관련 문서: AIB 개발 마크다운 섹션 6.1~6.3, 섹션 9 Step 3
 
 실행 위치: Runpod A40 (GPU 필요)
 입력: dataset/core/processed/train.jsonl, valid.jsonl
@@ -43,7 +43,7 @@ from pathlib import Path
 
 import torch
 
-# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2-(1) 참조).
+# 체크포인트 재개를 위한 torch.load 호환 처리 (섹션 2.2 참조).
 # PyTorch 2.6에서 torch.load의 weights_only 기본값이 False에서 True로 바뀌었으나,
 # 커밋 고정된 transformers 4.43.1은 그 이전 버전이라 재개 경로(_load_rng_state,
 # _load_optimizer_and_scheduler)에서 이 인자를 넘기지 않는다. 그 결과
@@ -81,7 +81,7 @@ COMMIT = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 CKPT_DIR = "/workspace/AIB-Core-7.8B-ckpt"
 ADAPTER_DIR = "/workspace/AIB-Core-7.8B-LoRA"
 
-# LoRA 설정 (섹션 6-(1))
+# LoRA 설정 (섹션 6.2)
 LORA_R = 16
 LORA_ALPHA = 32
 LORA_DROPOUT = 0.05
@@ -92,24 +92,24 @@ LORA_DROPOUT = 0.05
 TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
                   "c_fc_0", "c_fc_1", "c_proj"]
 
-# 학습 하이퍼파라미터 (섹션 6-(2))
+# 학습 하이퍼파라미터 (섹션 6.3)
 PER_DEVICE_BATCH = 2
 GRAD_ACCUM = 8               # 실질 배치 16
 # 당초 2 epoch였으나 A40 실측 약 17s/step에서 총 35시간($16)이 되어 예산을 넘긴다.
 # 1 epoch(3,760스텝, 약 18시간)로 낮춰 세큐리티 학습까지 예산 안에서 마친다.
-# (섹션 6-(2) [학습 시간 실측과 epoch 조정] 참조)
+# (섹션 6.3 [학습 시간 실측과 epoch 조정] 참조)
 NUM_EPOCHS = 1
 LEARNING_RATE = 2e-4
 MAX_SEQ_LENGTH = 2048
 WARMUP_RATIO = 0.05
-SEED = 42                    # 재현성 기록용 (섹션 6-(4))
+SEED = 42                    # 재현성 기록용 (섹션 6.5)
 
-# 학습 중 평가 설정 (섹션 6-(2) [학습 중 평가 비용] 참조)
+# 학습 중 평가 설정 (섹션 6.3 [학습 중 평가 비용] 참조)
 #   eval은 loss 수렴 확인용이며 모델 품질 측정이 아니다. 전체 valid(6,685건)를
 #   100스텝마다 돌리면 평가 횟수 75회 × 6,685건 = 50만 건으로 학습 시간과
 #   맞먹는 GPU 시간을 평가에만 쓰게 된다. 따라서 주기를 500스텝으로 늘리고
 #   평가는 고정 시드로 뽑은 부분집합만 사용한다(15회 × 1,000건 = 1.5만 건).
-#   최종 품질 측정은 학습과 분리해 전체 세트로 수행한다(섹션 6-(4)).
+#   최종 품질 측정은 학습과 분리해 전체 세트로 수행한다(섹션 6.5).
 # 주의: load_best_model_at_end=True는 save_steps가 eval_steps의 배수일 것을
 #   요구하므로 두 값을 함께 바꿔야 한다.
 EVAL_STEPS = 500

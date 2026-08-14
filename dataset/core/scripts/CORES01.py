@@ -1,7 +1,7 @@
 """
 [CORES01] Core Script 1/3 -- Build
 역할: 에이브 코어 학습 데이터 구축
-관련 문서: AIB 개발 마크다운 섹션 5-(0), 섹션 9-(1)
+관련 문서: AIB 개발 마크다운 섹션 5.1, 섹션 9.2
 
 실행 위치: 로컬 (GPU 불필요)
 입력: raw/{chat, qa, summary/train}/ 원본 파일
@@ -30,14 +30,14 @@ from pathlib import Path
 random.seed(42)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 목표 규모 (섹션 5-(0) 기준)
+# 목표 규모 (섹션 5.1 기준)
 # ─────────────────────────────────────────────────────────────────────────────
 TARGET_SUMMARY = 27000      # 요약 (25,000~30,000)
 TARGET_QA = 17000           # 질의응답 (15,000~20,000)
 TARGET_JUDGMENT = 6000      # 조건 부합성 판정 (5,000~8,000)
 TARGET_CHAT = 17000         # 일반 대화 (15,000~20,000)
 
-# 요약 데이터 도메인 균형 (섹션 5-(0)-(a))
+# 요약 데이터 도메인 균형 (섹션 5.1.1)
 SUMMARY_DOMAIN_RATIO = {"신문기사": 0.60, "사설": 0.25, "법률": 0.15}
 
 VALID_RATIO = 0.10          # train 90 / valid 10
@@ -120,7 +120,7 @@ def build_chat(base: Path, target: int):
     samples = dedup(samples)
     v11 = dedup(v11)
 
-    # v1.1을 60%, v1.0을 40%로 배분 (섹션 5-(0)-(d): v1.1 비중 상향)
+    # v1.1을 60%, v1.0을 40%로 배분 (섹션 5.1.4: v1.1 비중 상향)
     n_v11 = min(len(v11), int(target * 0.6))
     n_v10 = min(len(samples), target - n_v11)
     result = random.sample(v11, n_v11) + random.sample(samples, n_v10)
@@ -145,7 +145,7 @@ def load_korquad(path: Path):
                 if not qa.get("answers"):
                     continue
                 ans = qa["answers"][0]
-                # 정답이 지문에 실제 존재하는지 검증 (섹션 5-(0)-(b))
+                # 정답이 지문에 실제 존재하는지 검증 (섹션 5.1.2)
                 if ans["text"] not in ctx:
                     continue
                 rows.append((ctx, qa["question"].strip(),
@@ -348,7 +348,7 @@ def build_judgment(rows, target: int):
 
 
 def summarize_verdicts(verdicts):
-    """종합 판정 규칙 (섹션 0-(1))."""
+    """종합 판정 규칙 (섹션 0.2)."""
     if "판단불가" in verdicts:
         return "판정 불완전"
     if all(v == "적합" for v in verdicts):
@@ -484,7 +484,7 @@ def build_summary(base: Path, target: int):
 
         picked = random.sample(collected, min(quota, len(collected)))
         for doc, summ in picked:
-            # 요약 길이 다양화 (섹션 5-(0)-(a) 구성 방침)
+            # 요약 길이 다양화 (섹션 5.1.1 구성 방침)
             n_sent = summ.count(".") + 1
             level = "short" if n_sent <= 1 else ("medium" if n_sent <= 3 else "long")
             instruction = random.choice(SUMMARY_INSTRUCTIONS[level])

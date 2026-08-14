@@ -1,5 +1,5 @@
 """
-학습 전 환경 스모크 테스트 (README 섹션 4-(0), 섹션 6-(1))
+학습 전 환경 스모크 테스트 (README 섹션 4.1, 섹션 6.2)
 
 Pod을 새로 띄운 직후, 본 학습(CORES04/SECUS04)에 GPU 시간을 쓰기 전에
 4bit 로드와 LoRA 부착이 정상인지 짧게 확인한다. 여기서 실패하면 수 시간짜리
@@ -18,7 +18,7 @@ import os
 
 os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
 # 캐시를 볼륨에 두어 Pod을 중지·재시작해도 15.6GB를 다시 받지 않는다
-# (컨테이너 디스크는 중지 시 초기화된다 -- 섹션 3-(4) 참조).
+# (컨테이너 디스크는 중지 시 초기화된다 -- 섹션 3.5 참조).
 os.environ["HF_HOME"] = "/workspace/.cache/huggingface"
 
 import torch
@@ -70,7 +70,7 @@ def main():
     if trainable != EXPECTED_TRAINABLE:
         raise SystemExit(
             f"학습 파라미터가 {trainable:,}로 기대값 {EXPECTED_TRAINABLE:,}과 다릅니다.\n"
-            f"target_modules 이름이 EXAONE과 맞지 않을 수 있습니다(섹션 6-(1) 참조).\n"
+            f"target_modules 이름이 EXAONE과 맞지 않을 수 있습니다(섹션 6.2 참조).\n"
             f"이 상태로 학습하면 어댑터가 일부 모듈에만 붙은 채 수 시간이 낭비됩니다."
         )
 

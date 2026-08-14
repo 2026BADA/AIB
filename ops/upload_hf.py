@@ -1,5 +1,5 @@
 """
-학습 산출물을 Hugging Face Hub에 업로드한다 (README 섹션 11-(2)).
+학습 산출물을 Hugging Face Hub에 업로드한다 (README 섹션 11.3).
 
 Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지 사라진다.
 산출물을 허브로 빼두어야 Pod 상태와 무관하게 작업을 이어갈 수 있다.
@@ -10,7 +10,7 @@ Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지
     python ops/upload_hf.py                    # 존재하는 산출물 전부
     python ops/upload_hf.py AIB-Core-7.8B-LoRA # 특정 저장소만
 
-명명 규범 (섹션 11-(0))
+명명 규범 (섹션 11.1)
     AIB-{모델명}-{파라미터수}         완성 모델 (병합 완료, 단독 사용 가능)
     AIB-{모델명}-{파라미터수}-LoRA    어댑터 (베이스 없이는 동작하지 않음)
 

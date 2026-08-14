@@ -1,7 +1,7 @@
 """
 [SECUS01] Security Script 1/3 -- Prepare
 역할: raw/ 원본 정제, 중복 제거, 위험 신호 태깅
-관련 문서: README.md 섹션 5-(1)
+관련 문서: README.md 섹션 5.2
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/security/raw/{smishing, phishing_url, benign_url}/

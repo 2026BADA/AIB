@@ -1,7 +1,7 @@
 """
 [CORES02] Core Script 2/3 -- Naturalize
 역할: 조건 부합성 판정 데이터 자연화 (EXAONE 추론)
-관련 문서: AIB 개발 마크다운 섹션 5-(0)-(c)-(ii)
+관련 문서: AIB 개발 마크다운 섹션 5.1.3
 
 실행 위치: Runpod (EXAONE 추론, GPU 필요)
 입력: dataset/core/interim/judgment_rule.jsonl
@@ -12,7 +12,7 @@
 핵심 원칙:
     판정 라벨(적합/부적합/판단불가)과 근거는 규칙으로 확정된 정답이므로
     절대 변경하지 않는다. EXAONE은 조건문의 표현만 자연스럽게 다듬는다.
-    (섹션 5-(0)-(c) [주의] 참조)
+    (섹션 5.1.3 [주의] 참조)
 
 사용법:
     python CORES02.py --base /workspace/AIB/dataset/core
