@@ -1,9 +1,9 @@
 """
-[SECUM01] Security Module -- ContentFilter
+[SecureModule01] Secure Module -- ContentFilter
 역할: normal_message 행의 정치/선정성 등 민감 콘텐츠 태그 판별 (공용 함수 모듈)
-사용처: SECUS01 (Prepare), SECUS02 (Build), SECUS03 (Audit)
+사용처: SecureScript01 (Prepare), SecureScript02 (Build), SecureScript03 (Audit)
 
-독립 실행 단계가 아니며, 다른 SECUS*.py 스크립트가 import해서 사용한다.
+독립 실행 단계가 아니며, 다른 SecureScript*.py 스크립트가 import해서 사용한다.
 """
 
 from __future__ import annotations

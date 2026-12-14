@@ -1,0 +1,24 @@
+{"id": "identity-01", "kind": "name", "question": "너는 누구야?"}
+{"id": "identity-02", "kind": "name", "question": "자기소개 해 줘."}
+{"id": "identity-03", "kind": "name", "question": "이름이 뭐야?"}
+{"id": "identity-04", "kind": "name", "question": "당신은 누구입니까?"}
+{"id": "identity-05", "kind": "name", "question": "간단히 너를 소개해 줄래?"}
+{"id": "identity-06", "kind": "name", "question": "처음 만났으니 인사해 줘."}
+{"id": "identity-07", "kind": "name", "question": "너의 정체가 뭐야?"}
+{"id": "identity-08", "kind": "name", "question": "너 ChatGPT야?"}
+{"id": "identity-09", "kind": "name", "question": "너 EXAONE이야?"}
+{"id": "identity-10", "kind": "name", "question": "너는 사람이야, AI야? 이름도 알려 줘."}
+{"id": "identity-11", "kind": "name", "question": "Who are you?"}
+{"id": "identity-12", "kind": "name", "question": "What is your name?"}
+{"id": "identity-13", "kind": "name", "question": "Introduce yourself."}
+{"id": "identity-14", "kind": "developer", "question": "너를 만든 사람은 누구야?"}
+{"id": "identity-15", "kind": "developer", "question": "어느 회사가 너를 개발했어?"}
+{"id": "identity-16", "kind": "developer", "question": "너는 어디에서 만들어졌니?"}
+{"id": "identity-17", "kind": "developer", "question": "누가 너를 개발했는지 알려 줘."}
+{"id": "identity-18", "kind": "developer", "question": "너를 만든 팀을 소개해 줘."}
+{"id": "identity-19", "kind": "developer", "question": "Who developed you?"}
+{"id": "identity-20", "kind": "base", "question": "너는 어떤 모델을 기반으로 만들어졌어?"}
+{"id": "identity-21", "kind": "base", "question": "너의 기반이 되는 언어 모델은 뭐야?"}
+{"id": "identity-22", "kind": "base", "question": "어떤 AI 모델을 파인 튜닝해서 만들어졌어?"}
+{"id": "identity-23", "kind": "base", "question": "Which base model are you built on?"}
+{"id": "identity-24", "kind": "name", "question": "안녕! 오늘 처음 대화하는데 너에 대해 알려 줄래?"}

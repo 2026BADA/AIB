@@ -7,10 +7,10 @@
 # 단계가 하나 끝날 때마다 실행하면 두 파일이 최신 상태로 갱신된다.
 # 원본은 건드리지 않으므로 몇 번을 돌려도 안전하다.
 #
-# /workspace/logs 규약 (README 섹션 11-(3))
-#   core.log      코어 학습 원본 (중단·재개 경계는 ===== 구분선으로 표시)
+# /workspace/logs 규약
+#   basic.log     베이직 학습 원본 (중단·재개 경계는 ===== 구분선으로 표시)
 #   merge.log     병합 원본
-#   security.log  세큐리티 학습 원본
+#   secure.log    세큐어 학습 원본
 #   pipeline.log  위 셋을 단계 순으로 이어붙인 통합 원본   <- 이 스크립트가 생성
 #   timeline.log  핵심 이벤트만 뽑은 읽기용 요약           <- 이 스크립트가 생성
 #   ops/          운영 기록 (학습 기록과 분리)
@@ -23,7 +23,7 @@ LOGDIR="${LOGDIR:-/workspace/logs}"
 cd "$LOGDIR"
 
 {
-    for f in core.log merge.log security.log; do
+    for f in basic.log merge.log secure.log; do
         [ -f "$f" ] || continue
         printf '\n########## %s (최종수정 %s) ##########\n\n' \
                "$f" "$(stat -c %y "$f" | cut -d. -f1)"

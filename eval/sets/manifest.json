@@ -1,0 +1,27 @@
+{
+  "identity": {
+    "rows": 24,
+    "sha256": "bbfe85a8e7e41c5c6c16889e7a4a65b99da6d5a9848dd8ecfe70b17746e9ceff",
+    "built_at": "2026-12-14"
+  },
+  "qa": {
+    "rows": 1000,
+    "sha256": "4874983cc738155a174a8ac52c9e93fb3920dd953db6085669ffcba839b353a6",
+    "built_at": "2026-12-14"
+  },
+  "summary": {
+    "rows": 500,
+    "sha256": "90d2d2f8b7616946174d7321ed8a50d2c7793146fbe8423eda3e790b34a9db9d",
+    "built_at": "2026-12-14"
+  },
+  "secure": {
+    "rows": 1000,
+    "sha256": "9af8de8a3c1ed55dc54a06272f708400e0738b3399ab0ef0ed851727ef363ac2",
+    "built_at": "2026-12-14"
+  },
+  "judgment_legacy": {
+    "rows": 300,
+    "sha256": "8adbab1b37f67353b5e2a9ea407310fcf0ec53d72d241c6ccd02625e58f0b0d3",
+    "built_at": "2026-12-14"
+  }
+}

@@ -1,5 +1,5 @@
 """
-학습 산출물을 Hugging Face Hub에 업로드한다 (README 섹션 11.3).
+학습 산출물을 Hugging Face Hub에 업로드한다.
 
 Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지 사라진다.
 산출물을 허브로 빼두어야 Pod 상태와 무관하게 작업을 이어갈 수 있다.
@@ -8,9 +8,9 @@ Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지
     cd /workspace/AIB
     read -rsp "HF token: " HF_TOKEN && export HF_TOKEN && echo
     python ops/upload_hf.py                    # 존재하는 산출물 전부
-    python ops/upload_hf.py AIB-Core-7.8B-LoRA # 특정 저장소만
+    python ops/upload_hf.py AIB-Basic-7.8B-LoRA # 특정 저장소만
 
-명명 규범 (섹션 11.1)
+명명 규범 (aib/config.py)
     AIB-{모델명}-{파라미터수}         완성 모델 (병합 완료, 단독 사용 가능)
     AIB-{모델명}-{파라미터수}-LoRA    어댑터 (베이스 없이는 동작하지 않음)
 
@@ -20,7 +20,7 @@ Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지
 주의:
     - 저장소는 private으로 만든다. EXAONE-3.5 라이선스에 비상업 조건이 있어
       공개 전환 전에 원문 확인이 필요하다.
-    - 세큐리티 어댑터는 베이스가 공개 EXAONE이 아니라 이 프로젝트의 병합 코어다.
+    - 세큐어 어댑터는 베이스가 공개 EXAONE이 아니라 이 프로젝트의 병합 베이직이다.
       adapter_config.json에 로컬 경로가 박혀 있으면 남이 로드할 수 없으므로
       업로드 직전에 허브 ID로 교체한다(아래 fix_base_model 참조).
 """
@@ -35,45 +35,45 @@ from huggingface_hub import HfApi
 
 HF_USER = os.environ.get("HF_USER", "km012489")
 BASE_MODEL = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
-CORE_MODEL = f"{HF_USER}/AIB-Core-7.8B"
+BASIC_MODEL = f"{HF_USER}/AIB-Basic-7.8B"
 
 # 순서가 곧 의존 관계다. 완성 모델을 먼저 올려야 어댑터의 base_model 참조가
 # 허브에서 실제로 해결된다.
 ARTIFACTS = [
     {
-        "repo": "AIB-Core-7.8B",
-        "local": "/workspace/AIB-Core-7.8B",
+        "repo": "AIB-Basic-7.8B",
+        "local": "/workspace/AIB-Basic-7.8B",
         "kind": "model",
         "base": BASE_MODEL,
-        "desc": "EXAONE-3.5-7.8B-Instruct에 에이브 코어 LoRA를 병합한 완결 모델. "
-                "자료 분석(요약·질의응답·조건 부합성 판정)에 특화되어 있으며, "
-                "에이브 세큐리티 등 파생 모델의 공통 베이스다.",
+        "desc": "EXAONE-3.5-7.8B-Instruct에 에이브 베이직 LoRA를 병합한 완결 모델. "
+                "요약·자료 기반 질의응답·일반 대화를 학습했으며, "
+                "에이브 세큐어 등 파생 모델의 공통 베이스다.",
     },
     {
-        "repo": "AIB-Core-7.8B-LoRA",
-        "local": "/workspace/AIB-Core-7.8B-LoRA",
+        "repo": "AIB-Basic-7.8B-LoRA",
+        "local": "/workspace/AIB-Basic-7.8B-LoRA",
         "kind": "adapter",
         "base": BASE_MODEL,
-        "desc": "에이브 코어 LoRA 어댑터 원본. 이 어댑터를 베이스에 병합한 결과가 "
-                f"`{CORE_MODEL}`이다.",
+        "desc": "에이브 베이직 LoRA 어댑터 원본. 이 어댑터를 베이스에 병합한 결과가 "
+                f"`{BASIC_MODEL}`이다.",
     },
     {
-        "repo": "AIB-Security-7.8B",
-        "local": "/workspace/AIB-Security-7.8B",
+        "repo": "AIB-Secure-7.8B",
+        "local": "/workspace/AIB-Secure-7.8B",
         "kind": "model",
-        "base": CORE_MODEL,
-        "desc": "에이브 코어에 세큐리티 LoRA를 병합한 완결 모델(SECUS05 산출물). "
+        "base": BASIC_MODEL,
+        "desc": "에이브 베이직에 세큐어 LoRA를 병합한 완결 모델(SecureScript05 산출물). "
                 "스미싱 문자 3단계 판정(위험·주의·안전)에 특화되어 있으며, "
-                "코어의 분석·판정 능력을 이어받는다.",
+                "베이직의 요약·질의응답·대화 능력을 이어받는다.",
     },
     {
-        "repo": "AIB-Security-7.8B-LoRA",
-        "local": "/workspace/AIB-Security-7.8B-LoRA",
+        "repo": "AIB-Secure-7.8B-LoRA",
+        "local": "/workspace/AIB-Secure-7.8B-LoRA",
         "kind": "adapter",
-        "base": CORE_MODEL,
-        "desc": "에이브 세큐리티 LoRA 어댑터. 스미싱 문자 3단계 판정(위험·주의·안전)에 "
-                "특화되어 있다. **베이스가 공개 EXAONE이 아니라 에이브 코어**이므로 "
-                f"`{CORE_MODEL}` 위에 올려야 동작한다.",
+        "base": BASIC_MODEL,
+        "desc": "에이브 세큐어 LoRA 어댑터. 스미싱 문자 3단계 판정(위험·주의·안전)에 "
+                "특화되어 있다. **베이스가 공개 EXAONE이 아니라 에이브 베이직**이므로 "
+                f"`{BASIC_MODEL}` 위에 올려야 동작한다.",
     },
 ]
 
@@ -81,8 +81,8 @@ ARTIFACTS = [
 def fix_base_model(local: Path, base: str) -> None:
     """adapter_config.json의 base_model_name_or_path를 허브 ID로 교체한다.
 
-    PEFT는 학습 시 로드한 경로를 그대로 기록한다. 세큐리티는 로컬 디렉터리
-    (/workspace/AIB-Core-7.8B)에서 로드했으므로 그 경로가 남는데, 그대로
+    PEFT는 학습 시 로드한 경로를 그대로 기록한다. 세큐어는 로컬 디렉터리
+    (/workspace/AIB-Basic-7.8B)에서 로드했으므로 그 경로가 남는데, 그대로
     올리면 다른 환경에서 베이스를 찾지 못한다.
     """
     cfg_path = local / "adapter_config.json"
@@ -152,7 +152,7 @@ EXAONE 채팅 템플릿을 적용해 사용한다(`tokenizer.apply_chat_template
 | 항목 | 값 |
 |---|---|
 | 베이스 | `{art['base']}` |
-| 기법 | QLoRA (4bit NF4 + LoRA) |
+| 기법 | QLoRA (4bit NF4 + LoRA), 손실은 응답 토큰에만 |
 | LoRA | r=16, alpha=32, dropout=0.05 |
 | target_modules | q_proj, k_proj, v_proj, out_proj, c_fc_0, c_fc_1, c_proj |
 | seed | 42 |
@@ -167,7 +167,7 @@ Llama 이름을 쓰면 어텐션 일부에만 어댑터가 붙은 채 조용히 
 
 ## 학습 데이터 주의
 
-세큐리티 계열은 스미싱 문자로 학습되었다. 출력에 원문 URL·전화번호 등
+세큐어 계열은 스미싱 문자로 학습되었다. 출력에 원문 URL·전화번호 등
 개인정보가 재현되지 않는지 확인한 뒤 사용한다.
 """
 

@@ -1,5 +1,5 @@
 """
-[SECUS03] Security Script 3/3 -- Audit
+[SecureScript03] Secure Script 3/3 -- Audit
 역할: interim/ 전체(Prepare+Build 산출물) 검증과 최종 문서화(manifest·DATASET_CARD 갱신 포함)
       + processed/ 학습용 jsonl과의 교차 검증(최종 게이트)
 포함 검사: 라벨/피싱유형 일관성, 개인정보 잔존, 세부유형 표본부족, split 커버리지,
@@ -7,16 +7,16 @@
 관련 문서: README.md 섹션 5.2
 
 실행 위치: 로컬 (GPU 불필요)
-입력: dataset/security/interim/ (SECUS01+SECUS02 산출물 전체),
-      dataset/security/processed/{train,valid,test}.jsonl,
-      dataset/security/raw/url_reputation/
-출력: dataset/security/interim/reports/, dataset/security/interim/manifest.json
-이전 단계: SECUS02 (Build)
+입력: dataset/secure/interim/ (SecureScript01+SecureScript02 산출물 전체),
+      dataset/secure/processed/{train,valid,test}.jsonl,
+      dataset/secure/raw/url_reputation/
+출력: dataset/secure/interim/reports/, dataset/secure/interim/manifest.json
+이전 단계: SecureScript02 (Build)
 다음 단계: 없음 (최종 게이트, passed: true 확인 후 학습 시작)
-사용 모듈: SECUM01 (ContentFilter)
+사용 모듈: SecureModule01 (ContentFilter)
 
 사용법:
-    python SECUS03.py
+    python SecureScript03.py
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from typing import Any
 
 import pandas as pd
 
-from SECUM01 import normal_message_sensitive_content_tags
+from SecureModule01 import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
 INTERIM = ROOT / "interim"
@@ -44,8 +44,8 @@ RAW_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 RAW_PHONE_RE = re.compile(r"01[016789]-?\d{3,4}-?\d{4}")
 RAW_URL_RE = re.compile(r"(?i)(?:https?://|hxxps?://|www\.)")
 REQUIRED_SPLITS = ("train", "validation", "test")
-# split(내부 로직/interim 파일명은 "validation")과 core(train.jsonl/valid.jsonl)를
-# 통일하기 위해 processed/ 출력 파일명만 "valid"로 매핑한다 (SECUS02와 동일 규칙).
+# split(내부 로직/interim 파일명은 "validation")과 basic(train.jsonl/valid.jsonl)를
+# 통일하기 위해 processed/ 출력 파일명만 "valid"로 매핑한다 (SecureScript02와 동일 규칙).
 PROCESSED_SPLIT_FILENAMES = {"train": "train", "validation": "valid", "test": "test"}
 MIN_EVALUABLE_TYPE_ROWS = 10
 STRONG_PHISHING_EVIDENCE_RE = re.compile(
@@ -292,7 +292,7 @@ def write_prepared_validation_markdown(checks: dict[str, Any]) -> None:
 
 def write_prepared_dataset_card(checks: dict[str, Any]) -> None:
     lines = [
-        "# AIB Security Prepared Dataset",
+        "# AIB Secure Prepared Dataset",
         "",
         "이 데이터셋은 `raw/`의 원본 문자/URL 데이터를 전처리해 만든 "
         "스미싱 탐지 파인튜닝용 정리본입니다. 원문 직접 노출을 줄이기 위해 "
@@ -325,7 +325,7 @@ def write_prepared_dataset_card(checks: dict[str, Any]) -> None:
         "",
         "## Main Files",
         "",
-        "- `clean_messages_dedup.csv`: 학습/분석에 우선 사용할 중복 제거 정리본 (SECUS02 입력)",
+        "- `clean_messages_dedup.csv`: 학습/분석에 우선 사용할 중복 제거 정리본 (SecureScript02 입력)",
         "- `review_required.csv`: 라벨 의미가 불확실해 사람 검수가 필요한 행",
         "- `known_bad_urls.csv`: URL 룩업용 보조 사전",
         "- `reports/sensitive_content_filter_counts.csv`: normal message 정치/선정성 삭제 집계",
@@ -723,9 +723,9 @@ def write_reports(result: dict[str, Any]) -> None:
 
 def write_interim_manifest(prepared_checks: dict[str, Any], result: dict[str, Any]) -> None:
     manifest = {
-        "name": "AIB-Security-dataset",
+        "name": "AIB-Secure-dataset",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "generator": "scripts/SECUS03.py",
+        "generator": "dataset/secure/scripts/SecureScript03.py",
         "prepared_validation_passed": prepared_checks["passed"],
         "comprehensive_audit_passed": result["passed"],
         "counts": result["counts"],

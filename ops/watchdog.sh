@@ -4,7 +4,7 @@
 #
 # 사용법:
 #   cd /workspace/AIB
-#   nohup bash ops/watchdog.sh security >/dev/null 2>&1 &
+#   nohup bash ops/watchdog.sh secure >/dev/null 2>&1 &
 #
 # 남기는 기록 (둘 다 /workspace/logs/ops/)
 #   watchdog.log  이벤트 -- 감시 시작, 사망 감지, 재개 시도, 정상 완료
@@ -14,29 +14,29 @@
 #   표본이 700줄 넘게 쌓이는데, 여기에 이벤트 몇 줄을 섞으면 파묻힌다.
 #   사인을 볼 때는 crash.log에서 사망 표시선 직전 표본들을 거슬러 읽는다.
 #
-# 배경: 2026-08-10 코어 학습에서 traceback 없이 프로세스가 두 번 사라졌다
+# 배경: 2026-08-10 코어(현 베이직) 학습에서 traceback 없이 프로세스가 두 번 사라졌다
 #   (cgroup OOM 아님, 디스크 부족 아님, 원인 미특정). 코드로 막을 수 있는
 #   종류가 아니어서 자동 재개로 유휴 GPU 과금을 막는 쪽으로 대응한다.
 #   실제로 첫 사망은 3시간 29분(약 $1.6)을 그냥 태웠다.
 #
-# 전제: CORES04/SECUS04에 torch.load 호환 처리가 있어야 재개가 성립한다
-#   (README 섹션 2-(1) 참조). 없으면 재개 시도가 전부 실패한다.
+# 전제: aib/training.py의 torch.load 호환 처리가 있어야 재개가 성립한다
+#   없으면 재개 시도가 전부 실패한다.
 set -u
 
 STAGE="${1:-}"
 case "$STAGE" in
-    core)
-        SCRIPT="dataset/core/scripts/CORES04.py"
-        DONE_FILE="/workspace/AIB-Core-7.8B-LoRA/adapter_model.safetensors"
-        LOG="/workspace/logs/core.log"
+    basic)
+        SCRIPT="dataset/basic/scripts/BasicScript02.py"
+        DONE_FILE="/workspace/AIB-Basic-7.8B-LoRA/adapter_model.safetensors"
+        LOG="/workspace/logs/basic.log"
         ;;
-    security)
-        SCRIPT="dataset/security/scripts/SECUS04.py"
-        DONE_FILE="/workspace/AIB-Security-7.8B-LoRA/adapter_model.safetensors"
-        LOG="/workspace/logs/security.log"
+    secure)
+        SCRIPT="dataset/secure/scripts/SecureScript04.py"
+        DONE_FILE="/workspace/AIB-Secure-7.8B-LoRA/adapter_model.safetensors"
+        LOG="/workspace/logs/secure.log"
         ;;
     *)
-        echo "사용법: bash ops/watchdog.sh {core|security}" >&2
+        echo "사용법: bash ops/watchdog.sh {basic|secure}" >&2
         exit 2
         ;;
 esac

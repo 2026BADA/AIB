@@ -1,13 +1,10 @@
 """
-에이브 채팅 인터페이스 (README 섹션 9.5 Step 5)
+에이브 채팅 인터페이스
 
-브라우저에서 대화하는 웹 UI다. 코드를 모르는 사람도 링크만 열면 쓸 수 있다.
-같은 파일이 두 곳에서 그대로 동작한다.
+브라우저에서 대화하는 웹 UI다. 같은 파일이 두 곳에서 그대로 동작한다.
 
     Runpod Pod    실행하면 Gradio가 72시간짜리 공개 URL을 발급한다(share=True).
-                  Space 설정 없이 즉시 확인·공유할 수 있다.
-    HF Space      app.py로 올리면 그대로 뜬다. SPACE_ID 환경변수를 보고
-                  share를 자동으로 끈다.
+    HF Space      app.py로 올리면 그대로 뜬다. SPACE_ID 환경변수를 보고 share를 끈다.
 
 사용법 (Pod):
     pip install -q --break-system-packages gradio "transformers==4.43.1" \
@@ -22,24 +19,32 @@
 
 HF Space로 옮길 때:
     1. huggingface.co/new-space -> SDK: Gradio, Hardware: GPU (T4 이상)
-    2. 이 파일을 app.py로, ops/space_requirements.txt를 requirements.txt로 올린다
+    2. 다음 파일을 올린다
+         ops/app.py                  -> app.py
+         ops/space_requirements.txt  -> requirements.txt
+         aib/__init__.py, aib/prompts.py  -> aib/ 폴더 그대로
     3. Space Settings -> Variables and secrets -> Secret에 HF_TOKEN 추가
        (모델이 private이라 Space가 읽을 권한이 필요하다)
 
-주의:
-    프롬프트 형식을 학습 때와 똑같이 맞춘다. 모델은 학습한 형식으로 물었을 때만
-    학습한 형식으로 답한다. 아래 PROFILES의 system과 build_user()는
-    CORES04.build_text / SECUS04.build_text를 그대로 옮긴 것이므로, 학습
-    스크립트를 고치면 여기도 함께 고쳐야 한다.
+프롬프트:
+    시스템 프롬프트와 사용자 발화 형식은 aib/prompts.py에서 가져온다. 학습 스크립트도
+    같은 파일을 쓰므로 학습 조건과 배포 조건이 어긋나지 않는다.
 """
 
 import os
 import re
+import sys
 import threading
+from pathlib import Path
 
 import gradio as gr
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, TextIteratorStreamer
+
+# Pod에서는 ops/의 상위(리포지터리 루트), Space에서는 app.py 옆에 aib/가 있다.
+_here = Path(__file__).resolve().parent
+sys.path[:0] = [str(_here), str(_here.parent)]
+from aib.prompts import BASIC_SYSTEM, SECURE_INSTRUCTION, SECURE_SYSTEM  # noqa: E402
 
 HF_USER = os.environ.get("HF_USER", "km012489")
 HF_TOKEN = os.environ.get("HF_TOKEN")
@@ -47,40 +52,8 @@ HF_TOKEN = os.environ.get("HF_TOKEN")
 # bf16은 모델당 15.6GB이므로 둘 다 쓰려면 40GB급 GPU가 필요하다.
 DTYPE = os.environ.get("AIB_DTYPE", "4bit")
 
-SECURITY_INSTRUCTION = "다음 문자 메시지가 스미싱인지 판단하고, 위험도와 대응 방법을 쉽게 설명하세요."
-
-# 베이스가 EXAONE이라 그대로 두면 "저는 EXAONE입니다"라고 자기소개한다.
-# 베이스를 밝히면서 에이브로 답하게 한다 -- EXAONE 라이선스가 파생 모델에
-# 원본 표기를 요구할 수 있어, 기반을 숨기지 않는 편이 안전하다(섹션 11.3).
-#   서술문이 아니라 항목형으로 적는다. 7.8B는 문장을 그대로 옮기지 못하고 자기
-#   말로 바꾸면서 왜곡한다. 특히 코어는 요약·바꿔쓰기를 6만 건 학습해서
-#   "자기소개해줘"를 "이 텍스트를 요약해줘"처럼 처리한다. 실제로 서술문으로
-#   적었을 때 개발 주체가 LG로 뒤바뀌고 '북일고등학교'를 'Northill High School'로
-#   지어냈다. 항목형 사실 나열 + 금지 사항 명시가 이 왜곡을 크게 줄인다.
-#   약어 풀이는 일부러 넣지 않았다. 외워야 할 사실이 늘수록 왜곡될 자리도
-#   늘어난다. 이름만 정확히 말하면 되므로, 풀이는 알려주지 않고 지어내지도
-#   못하게 아래 금지 항목만 남긴다.
-IDENTITY = (
-    "당신의 이름은 '에이브(AIB)'입니다.\n"
-    "- 개발: 북일고등학교 프로그래밍 동아리 BADA의 인공지능 부서\n"
-    "- 기반 모델: LG AI Research의 EXAONE-3.5-7.8B-Instruct\n"
-    "\n"
-    "정체나 이름을 물으면 위 사실만 사용해 답하고, 아래를 지키십시오.\n"
-    "- 'AIB'를 다른 말로 풀지 마십시오.\n"
-    "- '북일고등학교'를 영어로 번역하지 마십시오.\n"
-    "- LG AI Research가 에이브를 개발했다고 말하지 마십시오. "
-    "LG AI Research는 기반 모델만 제공했습니다."
-)
-USE_IDENTITY = os.environ.get("AIB_IDENTITY", "1") != "0"
-
 # 화면에 처음 뜨는 자기소개다. 모델에게 생성시키지 않고 여기 고정한다.
-#   위 IDENTITY를 시스템 프롬프트로 넣어도 7.8B는 그 사실 나열을 자기 말로 바꿔
-#   쓰면서 왜곡한다(개발 주체가 LG로 뒤바뀌고 '북일고등학교'를 영어로 지어냈다).
-#   정체성 데이터를 한 건도 학습하지 않았으므로 프롬프트 문구를 아무리 다듬어도
-#   확률만 낮아질 뿐 시연에서 안 틀린다는 보장이 없다. 첫인상을 결정하는 문장은
-#   확률에 맡기지 않는다.
-#   모델이 지어낸 말이 아니라 제품 고지이므로, EXAONE 라이선스가 파생 모델에
-#   요구할 수 있는 원본 표기(섹션 11.3)도 이 자리가 더 확실히 충족한다.
+# 제품 고지이므로 EXAONE 라이선스가 요구할 수 있는 원본 표기도 이 자리가 확실히 충족한다.
 GREETING = (
     "안녕하세요, 저는 **에이브(AIB)**입니다.\n\n"
     "저는 북일고등학교 프로그래밍 동아리 BADA의 인공지능 부서에서 "
@@ -89,19 +62,20 @@ GREETING = (
 )
 
 PROFILES = {
-    "core": {
-        "label": "에이브 코어 — 요약·질의응답·조건 판정",
-        "repo": f"{HF_USER}/AIB-Core-7.8B",
-        "system": "You are EXAONE model from LG AI Research, a helpful assistant.",
-        # 코어는 이어지는 대화를 학습에 쓰지 않았으나, 베이스가 대화 모델이라
-        # 맥락을 유지해도 무리가 없다.
+    "basic": {
+        "label": "에이브 베이직 — 요약·질의응답·대화",
+        "repo": os.environ.get("AIB_BASIC_REPO", f"{HF_USER}/AIB-Basic-7.8B"),
+        # 학습 때와 같은 시스템 프롬프트 (정체성 문장 포함)
+        "system": BASIC_SYSTEM,
         "multi_turn": True,
-        "placeholder": "자료를 붙여넣고 요약·질문·조건 판정을 요청해 보세요.",
+        "placeholder": "자료를 붙여넣고 요약이나 질문을 요청해 보세요.",
     },
-    "security": {
-        "label": "에이브 세큐리티 — 스미싱 문자 판정",
-        "repo": f"{HF_USER}/AIB-Security-7.8B",
-        "system": "당신은 한국어 문자 메시지 보안 분석 도우미입니다.",
+    "secure": {
+        "label": "에이브 세큐어 — 스미싱 문자 판정",
+        "repo": os.environ.get("AIB_SECURE_REPO", f"{HF_USER}/AIB-Secure-7.8B"),
+        # 세큐어는 SECURE_SYSTEM으로 학습했다. 정체성 문장은 학습에 없으므로 뒤에 덧붙여
+        # 이름을 물었을 때 답할 수 있게 한다(학습된 앞부분은 그대로 둔다).
+        "system": SECURE_SYSTEM + "\n\n" + BASIC_SYSTEM,
         # 문자 한 건마다 독립적으로 판정하도록 학습했다. 이전 대화를 넣으면
         # 앞 문자의 판정에 끌려가므로 매번 새로 판단하게 한다.
         "multi_turn": False,
@@ -143,8 +117,8 @@ def get_model(key: str):
         return _loaded[key]
 
 
-# 세큐리티에게 건넨 말이 '판정할 문자'가 아니라 '에이브에게 하는 질문'인지 본다.
-# 좁게 잡는다. 문자 본문을 질문으로 잘못 보면 판정 자체가 사라져 세큐리티의
+# 세큐어에게 건넨 말이 '판정할 문자'가 아니라 '에이브에게 하는 질문'인지 본다.
+# 좁게 잡는다. 문자 본문을 질문으로 잘못 보면 판정 자체가 사라져 세큐어의
 # 본래 기능이 망가지지만, 질문을 문자로 잘못 보면 판정문이 하나 더 나올 뿐이다.
 CHAT_QUESTION_RE = re.compile(
     r"자기\s*소개|소개\s*(해|좀|부탁)|"
@@ -158,7 +132,7 @@ CHAT_QUESTION_RE = re.compile(
     re.IGNORECASE,
 )
 # 실제 문자에 흔한 표시·어휘. 하나라도 있으면 판정 대상으로 본다.
-# 판정이 세큐리티의 본래 기능이므로, 조금이라도 문자 같으면 판정 쪽으로 보낸다.
+# 판정이 세큐어의 본래 기능이므로, 조금이라도 문자 같으면 판정 쪽으로 보낸다.
 SMS_MARKER_RE = re.compile(
     r"https?://|www\.|\[?\s*web\s*발신|\[?\s*국제\s*발신|<URL>|<KNOWN_BAD_URL>|<PHONE>|"
     r"고객님|발신|결제|승인|입금|송금|계좌|대출|배송|택배|주소지|"
@@ -170,12 +144,12 @@ SMS_MARKER_RE = re.compile(
 def looks_like_chat(message: str) -> bool:
     """판정할 문자가 아니라 에이브에게 건네는 말이면 True.
 
-    세큐리티는 학습 데이터가 전부 "{지시문}\n\n문자 메시지:\n{본문}" 한 가지
+    세큐어는 학습 데이터가 전부 "{지시문}\n\n문자 메시지:\n{본문}" 한 가지
     형태라, 넣는 것마다 스미싱 위험도로 판정한다. "자기소개해줘"도 판정 대상
     문자가 되어 위험도가 붙어 나온다. 모델이 이상한 게 아니라 시킨 대로 한
     것이므로, 애초에 지시문을 붙이지 않아야 한다.
 
-    판정이 세큐리티의 존재 이유이므로 이 함수는 좁게 잡는다. 이름을 답하려다
+    판정이 세큐어의 존재 이유이므로 이 함수는 좁게 잡는다. 이름을 답하려다
     판정을 놓치면 기능이 사라지지만, 반대로 놓쳐도 판정문이 하나 나올 뿐이다.
     그래서 짧고, 문자다운 표시가 없고, 질문 표현이 있을 때만 True다.
     """
@@ -190,32 +164,17 @@ def looks_like_chat(message: str) -> bool:
 def build_user(key: str, message: str) -> str:
     """학습 때와 동일하게 사용자 메시지를 조립한다.
 
-    세큐리티는 사용자가 문자 본문만 붙여넣으면 되도록 지시문을 여기서 붙인다.
+    세큐어는 사용자가 문자 본문만 붙여넣으면 되도록 지시문을 여기서 붙인다.
     학습 데이터가 "{지시문}\n\n문자 메시지:\n{본문}" 형태였다.
 
     다만 에이브에게 건네는 질문에는 붙이지 않는다. 붙이면 그 질문이 판정할
     문자가 되어 버린다(looks_like_chat 참조). 지시문 없이 들어간 입력은 학습
-    분포 밖이지만, 세큐리티의 베이스가 병합 코어라 일반 대화 능력이 가중치에
+    분포 밖이지만, 세큐어의 베이스가 병합 베이직라 일반 대화 능력이 가중치에
     남아 있어 그쪽으로 응답한다.
     """
-    if key == "security" and not looks_like_chat(message):
-        return f"{SECURITY_INSTRUCTION}\n\n문자 메시지:\n{message}"
+    if key == "secure" and not looks_like_chat(message):
+        return f"{SECURE_INSTRUCTION}\n\n문자 메시지:\n{message}"
     return message
-
-
-def system_prompt(profile: dict) -> str:
-    """학습에 쓴 시스템 프롬프트에 정체성 안내를 덧붙인다.
-
-    교체하지 않고 덧붙이는 이유: 코어는 이 문장 그대로 6만 건을 학습했다.
-    통째로 바꾸면 학습으로 익힌 출력 형식(요약 스타일, 조건별 판정 구조)이
-    약해질 수 있다. 앞부분을 보존하면 학습된 동작을 유지하면서 이름만 바뀐다.
-
-    AIB_IDENTITY=0 으로 끄면 학습 때와 완전히 같은 프롬프트가 된다.
-    정체성 안내가 판정 형식을 흐트러뜨리는지 비교할 때 쓴다.
-    """
-    if not USE_IDENTITY:
-        return profile["system"]
-    return profile["system"] + "\n\n" + IDENTITY
 
 
 def normalize_history(history) -> list:
@@ -226,7 +185,7 @@ def normalize_history(history) -> list:
     형식을 지정할 수도 없다. 그래서 지정하지 않고 받은 것을 보고 판단한다.
 
     화면에 띄운 인사말(GREETING)은 모델이 만든 말이 아니므로 맥락에서 뺀다.
-    넣으면 코어가 매 요청마다 자기소개를 직전 발화로 보게 되어, 자료를 주고
+    넣으면 베이직이 매 요청마다 자기소개를 직전 발화로 보게 되어, 자료를 주고
     요약을 시켜도 자기 이야기를 섞을 수 있다. 이름을 보여주는 것 때문에 본래
     기능이 흔들리면 안 된다.
     """
@@ -260,7 +219,7 @@ def respond(message, history, model_label, max_new_tokens, temperature):
                "HF_TOKEN이 설정되어 있고 저장소 접근 권한이 있는지 확인하세요.")
         return
 
-    messages = [{"role": "system", "content": system_prompt(profile)}]
+    messages = [{"role": "system", "content": profile["system"]}]
     if profile["multi_turn"]:
         messages += normalize_history(history)
     messages.append({"role": "user", "content": build_user(key, message)})
@@ -351,8 +310,8 @@ DESCRIPTION = """\
 **에이브(AIB)** — 북일고등학교 프로그래밍 동아리 BADA 인공지능 부서가
 LG AI Research의 **EXAONE-3.5-7.8B-Instruct**를 파인 튜닝하여 개발한 모델입니다.
 
-- **에이브 코어** — 자료 요약, 자료 기반 질의응답, 조건 부합성 판정
-- **에이브 세큐리티** — 문자 메시지의 스미싱 위험도 판정 (문자를 그대로 붙여넣으면 됩니다)
+- **에이브 베이직** — 자료 요약, 자료 기반 질의응답, 일반 대화
+- **에이브 세큐어** — 문자 메시지의 스미싱 위험도 판정 (문자를 그대로 붙여넣으면 됩니다)
 
 처음 고른 모델은 불러오는 데 1~2분 걸립니다. 이후에는 바로 응답합니다.
 """
@@ -368,7 +327,7 @@ with gr.Blocks(title="에이브(AIB) 채팅", fill_height=True) as demo:
 
     model_dd = gr.Dropdown(
         choices=[p["label"] for p in PROFILES.values()],
-        value=PROFILES["security"]["label"],
+        value=PROFILES["secure"]["label"],
         label="모델",
     )
     with gr.Accordion("생성 설정", open=False):

@@ -1,78 +1,55 @@
 """
-학습 전 환경 스모크 테스트 (README 섹션 4.1, 섹션 6.2)
+학습 전 환경 점검 (수 분)
 
-Pod을 새로 띄운 직후, 본 학습(CORES04/SECUS04)에 GPU 시간을 쓰기 전에
-4bit 로드와 LoRA 부착이 정상인지 짧게 확인한다. 여기서 실패하면 수 시간짜리
-학습을 시작한 뒤에야 문제를 발견하는 사태를 막을 수 있다.
+Pod을 새로 띄운 직후, 수 시간짜리 학습(BasicScript02/SecureScript04)을 시작하기 전에
+아래 세 가지를 확인한다. 하나라도 틀리면 멈춘다.
+
+    1. 4bit 로드 (약 5.2GB)
+    2. LoRA 부착 (학습 파라미터 41,943,040개)
+    3. 응답 토큰에만 손실이 걸리는지 (aib/training.encode)
+       - 손실 구간을 디코딩하면 정확히 '응답 + 턴 종료 토큰'이어야 한다.
 
 사용법:
     cd /workspace/AIB
     python -u ops/smoke.py 2>&1 | tee -a /workspace/logs/ops/smoke.log
-
-통과 기준 두 가지를 반드시 눈으로 확인한다.
-    4bit 로드 OK: 5.17 GB
-    trainable params: 41,943,040 || ... || 0.5336
 """
 
 import os
+import sys
+from pathlib import Path
 
-os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "0"
-# 캐시를 볼륨에 두어 Pod을 중지·재시작해도 15.6GB를 다시 받지 않는다
-# (컨테이너 디스크는 중지 시 초기화된다 -- 섹션 3.5 참조).
-os.environ["HF_HOME"] = "/workspace/.cache/huggingface"
+# 캐시를 볼륨에 두어 Pod을 재시작해도 15.6GB를 다시 받지 않는다.
+os.environ.setdefault("HF_HOME", "/workspace/.cache/huggingface")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from aib import config  # noqa: E402
+from aib.modeling import load_model, load_tokenizer  # noqa: E402
+from aib.prompts import BASIC_SYSTEM  # noqa: E402
+from aib.training import IGNORE, attach_lora, encode  # noqa: E402
 
-MODEL_NAME = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
-COMMIT = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 
-# CORES04/SECUS04와 반드시 같은 값을 써야 스모크 테스트가 의미를 갖는다.
-# EXAONE의 실제 모듈 이름이며 Llama 계열 관례(o_proj/gate_proj/up_proj/
-# down_proj)와 다르다. 그 이름을 쓰면 어텐션 q/k/v 3개만 매칭되고 out_proj와
-# MLP 3종에는 어댑터가 조용히 누락된다 -- 오류가 나지 않아 알아채기 어렵다.
-# 정상이면 41,943,040(0.5336%), 이름이 틀리면 9,437,184(0.121%)로 떨어진다.
-TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "out_proj",
-                  "c_fc_0", "c_fc_1", "c_proj"]
-
-EXPECTED_TRAINABLE = 41_943_040
+def check_masking(tokenizer):
+    answer = "에이브는 자료를 요약하고 질문에 답하는 한국어 AI 어시스턴트입니다."
+    item = encode(tokenizer, BASIC_SYSTEM, "자기소개 해 줘.", answer, 2048)
+    loss_ids = [t for t in item["labels"] if t != IGNORE]
+    n_prompt = len(item["labels"]) - len(loss_ids)
+    decoded = tokenizer.decode(loss_ids)
+    print(f"프롬프트 {n_prompt}토큰(손실 제외) / 응답 {len(loss_ids)}토큰(손실 대상)")
+    print(f"손실 구간: {decoded!r}")
+    if not decoded.startswith(answer) or tokenizer.eos_token not in decoded:
+        raise SystemExit("손실 구간이 '응답 + 턴 종료 토큰'이 아닙니다. 채팅 템플릿을 확인하십시오.")
 
 
 def main():
-    bnb = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16,
-        bnb_4bit_use_double_quant=True,
-    )
+    tokenizer = load_tokenizer(config.BASE_MODEL)
+    check_masking(tokenizer)
 
-    AutoTokenizer.from_pretrained(MODEL_NAME, trust_remote_code=True, revision=COMMIT)
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_NAME,
-        quantization_config=bnb,
-        torch_dtype=torch.bfloat16,
-        trust_remote_code=True,
-        device_map="auto",
-        revision=COMMIT,
-    )
-    print("4bit 로드 OK:", round(model.get_memory_footprint() / 1e9, 2), "GB")
-
-    model = prepare_model_for_kbit_training(model)
-    model = get_peft_model(model, LoraConfig(
-        r=16, lora_alpha=32, lora_dropout=0.05, bias="none",
-        task_type="CAUSAL_LM", target_modules=TARGET_MODULES,
-    ))
-    model.print_trainable_parameters()
-
-    # 눈으로 확인하는 절차에만 기대지 않고 스크립트가 직접 판정한다.
+    model = load_model(config.BASE_MODEL, precision="4bit")
+    print("4bit 로드:", round(model.get_memory_footprint() / 1e9, 2), "GB")
+    model = attach_lora(model)
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    if trainable != EXPECTED_TRAINABLE:
-        raise SystemExit(
-            f"학습 파라미터가 {trainable:,}로 기대값 {EXPECTED_TRAINABLE:,}과 다릅니다.\n"
-            f"target_modules 이름이 EXAONE과 맞지 않을 수 있습니다(섹션 6.2 참조).\n"
-            f"이 상태로 학습하면 어댑터가 일부 모듈에만 붙은 채 수 시간이 낭비됩니다."
-        )
+    if trainable != config.EXPECTED_TRAINABLE_PARAMS:
+        raise SystemExit("LoRA가 일부 모듈에만 붙었습니다. config.LORA_TARGET_MODULES를 확인하십시오.")
 
     print("SMOKE TEST PASSED")
 

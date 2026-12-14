@@ -1,19 +1,19 @@
 """
-[SECUS01] Security Script 1/3 -- Prepare
+[SecureScript01] Secure Script 1/3 -- Prepare
 역할: raw/ 원본 정제, 중복 제거, 위험 신호 태깅
 관련 문서: README.md 섹션 5.2
 
 실행 위치: 로컬 (GPU 불필요)
-입력: dataset/security/raw/{smishing, phishing_url, benign_url}/
-출력: dataset/security/interim/
+입력: dataset/secure/raw/{smishing, phishing_url, benign_url}/
+출력: dataset/secure/interim/
       (clean_messages_all.csv, clean_messages_dedup.csv, known_bad_urls.csv,
        review_required.csv, reports/)
 이전 단계: 없음 (최초 단계)
-다음 단계: SECUS02 (Build)
-사용 모듈: SECUM01 (ContentFilter)
+다음 단계: SecureScript02 (Build)
+사용 모듈: SecureModule01 (ContentFilter)
 
 사용법:
-    python SECUS01.py
+    python SecureScript01.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from urllib.parse import urlparse
 
 import pandas as pd
 
-from SECUM01 import normal_message_sensitive_content_tags
+from SecureModule01 import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "raw"
@@ -575,7 +575,7 @@ def write_report(
             "## Files",
             "- `clean_messages_all.csv`: 민감 normal message와 중복을 제거한 전체 정리본",
             "- `clean_messages_dedup.csv`: `clean_messages_all.csv`와 동일한 중복 제거 정리본",
-            "  (`split` 컬럼은 SECUS02가 그대로 이어받아 최종 분할에 사용)",
+            "  (`split` 컬럼은 SecureScript02가 그대로 이어받아 최종 분할에 사용)",
             "- `review_required.csv`: 원본 라벨 의미가 불확실해 사람 검수가 필요한 행",
             "- `known_bad_urls.csv`: URL 보조 사전 정리본",
             "- `reports/source_label_audit.csv`: 원본 라벨과 최종 분류의 교차 집계",

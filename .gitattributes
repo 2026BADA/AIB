@@ -1,0 +1,3 @@
+# 고정 평가셋은 sha256으로 대조하므로 줄바꿈 변환을 막는다.
+eval/sets/*.jsonl -text
+eval/sets/*.json -text

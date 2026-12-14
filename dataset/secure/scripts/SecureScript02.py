@@ -1,25 +1,25 @@
 """
-[SECUS02] Security Script 2/3 -- Build
+[SecureScript02] Secure Script 2/3 -- Build
 역할: interim/의 정제본을 최종 라벨로 확정하고(포함/수동검토/제외 판정),
       수동검토 대상은 같은 자리에서 우선순위(P0~P2)·유형 버킷까지 함께 매긴다.
-출력 구조: processed/ 최상위엔 학습용 jsonl 3개만 두고(core와 동일한 평면 구조),
-          검토·감사·부가자료는 전부 interim/ 밑에 둔다(SECUS01의 정리본과 같은 위치).
+출력 구조: processed/ 최상위엔 학습용 jsonl 3개만 두고(basic과 동일한 평면 구조),
+          검토·감사·부가자료는 전부 interim/ 밑에 둔다(SecureScript01의 정리본과 같은 위치).
 관련 문서: README.md 섹션 5.2
 
 실행 위치: 로컬 (GPU 불필요)
-입력: dataset/security/interim/clean_messages_dedup.csv
-출력: dataset/security/processed/{train,valid,test}.jsonl, processed/dataset.zip
+입력: dataset/secure/interim/clean_messages_dedup.csv
+출력: dataset/secure/processed/{train,valid,test}.jsonl, processed/dataset.zip
       (개별 jsonl은 용량과 무관하게 재생성 대상이라 git 추적 제외, dataset.zip만 추적.
-       core와 동일 패턴 -- Runpod에서는 git pull 후 이 zip만 풀면 학습 입력이 갖춰진다),
-      dataset/security/interim/** (messages_all.csv, messages_train_ready.csv,
+       basic과 동일 패턴 -- Runpod에서는 git pull 후 이 zip만 풀면 학습 입력이 갖춰진다),
+      dataset/secure/interim/** (messages_all.csv, messages_train_ready.csv,
       manual_review_required.csv[우선순위·버킷 포함], excluded_from_training.csv,
       reviewed_adjustments.csv, splits/, by_category/, review_queues/, reports/)
-이전 단계: SECUS01 (Prepare)
-다음 단계: SECUS03 (Audit)
-사용 모듈: SECUM01 (ContentFilter), SECUM02 (ReviewSampling)
+이전 단계: SecureScript01 (Prepare)
+다음 단계: SecureScript03 (Audit)
+사용 모듈: SecureModule01 (ContentFilter), SecureModule02 (ReviewSampling)
 
 사용법:
-    python SECUS02.py
+    python SecureScript02.py
 """
 
 from __future__ import annotations
@@ -35,8 +35,8 @@ from typing import Any
 
 import pandas as pd
 
-from SECUM01 import normal_message_sensitive_content_tags
-from SECUM02 import current_type, review_row
+from SecureModule01 import normal_message_sensitive_content_tags
+from SecureModule02 import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
 INTERIM = ROOT / "interim"
@@ -44,7 +44,7 @@ PROCESSED = ROOT / "processed"
 REPORTS = INTERIM / "reports"
 QUEUE_DIR = INTERIM / "review_queues"
 
-# split(내부 로직/interim 파일명은 "validation")과 core(train.jsonl/valid.jsonl)를
+# split(내부 로직/interim 파일명은 "validation")과 basic(train.jsonl/valid.jsonl)를
 # 통일하기 위해 processed/ 출력 파일명만 "valid"로 매핑한다.
 PROCESSED_SPLIT_FILENAMES = {"train": "train", "validation": "valid", "test": "test"}
 
@@ -111,7 +111,7 @@ SFT_REQUIRED_KEYS = {
     "known_bad_url_match",
 }
 
-# --- Triage 규칙 (구 SECUS03) -----------------------------------------------
+# --- Triage 규칙 (구 SecureScript03) -----------------------------------------------
 # manual_review로 분류된 행에 한해, 사람이 어떤 순서로 확인할지 우선순위와
 # 유형 버킷을 매긴다. Build가 라벨을 확정하는 같은 패스에서 함께 계산해
 # 별도 단계/파일 없이 처리한다.
@@ -417,7 +417,7 @@ def count_jsonl(path: Path) -> tuple[int, int]:
 def reset_owned_outputs() -> None:
     """Build가 소유한 산출물만 초기화한다.
 
-    interim/에는 SECUS01의 정리본(clean_messages_*.csv 등)도 함께 있으므로
+    interim/에는 SecureScript01의 정리본(clean_messages_*.csv 등)도 함께 있으므로
     interim/ 전체를 지우지 않고 Build가 생성하는 하위 폴더만 비운다.
     """
     if PROCESSED.exists():
@@ -796,7 +796,7 @@ def write_reports(
         "- `interim/splits/train.csv`, `validation.csv`, `test.csv`: 그룹 해시 기반 분할 (CSV 감사용)",
         "- `interim/by_category/*.csv`: 최종 라벨/유형별 CSV",
         "- `interim/reports/final_validation.md`: 검증 결과와 적용 정책",
-        "- `interim/reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과 (SECUS03 생성)",
+        "- `interim/reports/comprehensive_audit.md`: 전체 파일 간 교차 검증 결과 (SecureScript03 생성)",
         "",
         "## Label Policy",
         "",
@@ -889,8 +889,8 @@ def main() -> None:
         write_csv(INTERIM / "splits" / f"{split}.csv", rows, MESSAGE_COLUMNS)
         write_jsonl(PROCESSED / f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl", rows)
 
-    # core와 동일하게 개별 jsonl 대신 압축본(dataset.zip)만 git으로 추적한다
-    # (일관성 목적 -- security의 jsonl은 100MB 미만이라 용량 제약 때문은 아니다).
+    # basic과 동일하게 개별 jsonl 대신 압축본(dataset.zip)만 git으로 추적한다
+    # (일관성 목적 -- secure의 jsonl은 100MB 미만이라 용량 제약 때문은 아니다).
     with zipfile.ZipFile(PROCESSED / "dataset.zip", "w", zipfile.ZIP_DEFLATED) as zf:
         for split in ["train", "validation", "test"]:
             filename = f"{PROCESSED_SPLIT_FILENAMES[split]}.jsonl"
