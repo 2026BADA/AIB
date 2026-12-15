@@ -1,7 +1,7 @@
 """
 [SecureScript01] Secure Script 1/3 -- Prepare
 역할: raw/ 원본 정제, 중복 제거, 위험 신호 태깅
-관련 문서: README.md 섹션 5.2
+관련 문서: README.md의 "Model Card: Secure 플러그인"
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/secure/raw/{smishing, phishing_url, benign_url}/

@@ -1,25 +1,45 @@
-"""모든 스크립트가 함께 쓰는 설정값."""
+"""모든 스크립트가 함께 쓰는 설정값. 이름 규범은 README의 '명칭 규범'을 따른다."""
 
 import os
 from pathlib import Path
 
-# ── 베이스 모델 ──────────────────────────────────────────────────────────────
+# ── 베이스 모델 (LG AI Research) ─────────────────────────────────────────────
 # EXAONE은 커스텀 모델링 코드(trust_remote_code)에 의존한다. 허브의 최신 코드는
 # transformers 4.43.1과 맞지 않으므로 반드시 이 커밋으로 고정해 내려받는다.
 BASE_MODEL = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
 BASE_REVISION = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 
-# ── 모델 이름 ────────────────────────────────────────────────────────────────
-# 로컬 폴더 이름과 허브 저장소 이름을 똑같이 맞춘다.
-#   {이름}        병합이 끝난 완성 모델
-#   {이름}-LoRA   어댑터
-#   {이름}-ckpt   학습 체크포인트
-BASIC_NAME = "AIB-Basic-7.8B"
-SECURE_NAME = "AIB-Secure-7.8B"
+# ── 에이브 이름 ──────────────────────────────────────────────────────────────
+# 공식 명칭은 "AIB 1.1"이다. 코드와 폴더에서는 기본 모델을 basic, 플러그인을 secure 등
+# 소문자 구분명으로 부른다. 저장소 이름은 아래 함수로만 만든다.
+AIB_VERSION = "1.1"
+PARAMS = "7.8B"
+# 허깅페이스 조직 "BADA AI"의 ID. 화면 이름과 달리 주소·코드에는 이 ID를 쓴다.
+HF_NAMESPACE = os.environ.get("AIB_HF_NAMESPACE", "2026BADA")
+
+# 기본 모델: AIB-1.1-7.8B (병합 완성 모델), AIB-1.1-7.8B-LoRA (학습 원본 어댑터)
+BASIC_NAME = f"AIB-{AIB_VERSION}-{PARAMS}"
+
+# 플러그인: 기본 모델 위에 얹어 켜고 끄는 LoRA 어댑터. 병합하지 않고 배포한다.
+# 구분명(소문자) → 표기명. 새 플러그인은 여기와 aib/prompts.py의 PLUGIN_PROMPTS에 추가한다.
+PLUGINS = {
+    "secure": "Secure",
+}
+
+
+def plugin_name(plugin: str) -> str:
+    """플러그인 이름의 줄기. 어댑터 저장소는 여기에 -LoRA가 붙는다. 예: AIB-1.1-Secure"""
+    return f"AIB-{AIB_VERSION}-{PLUGINS[plugin]}"
+
+
+def hub_id(name: str) -> str:
+    return f"{HF_NAMESPACE}/{name}"
+
 
 # ── 경로 ─────────────────────────────────────────────────────────────────────
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Runpod 볼륨. Pod을 재시작해도 남는 곳이라 체크포인트·모델을 여기 둔다.
+# 로컬 폴더 이름은 허브 저장소 이름과 똑같이 맞춘다.
 WORKSPACE = Path(os.environ.get("AIB_WORKSPACE", "/workspace"))
 
 
@@ -35,7 +55,7 @@ def ckpt_dir(name: str) -> Path:
     return WORKSPACE / f"{name}-ckpt"
 
 
-# ── LoRA (베이직·세큐어 공통) ────────────────────────────────────────────────
+# ── LoRA (기본 모델·플러그인 공통) ────────────────────────────────────────────────
 # EXAONE의 실제 모듈 이름이다. Llama 관례(o_proj, gate_proj ...)를 쓰면
 # 오류 없이 q/k/v에만 어댑터가 붙는다. 정상이면 학습 파라미터가 41,943,040개다.
 LORA_R = 16

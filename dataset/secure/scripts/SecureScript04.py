@@ -1,12 +1,17 @@
 """
-[SecureScript04] 에이브 세큐어 QLoRA 학습
+[SecureScript04] 세큐어 플러그인 학습 (QLoRA)
 
 실행 위치: Runpod A40 (GPU 필요)
-입력:  /workspace/AIB-Basic-7.8B (BasicScript03 병합 모델, 읽기만 한다)
+입력:  /workspace/AIB-1.1-7.8B   AIB 1.1 기본 모델 (BasicScript03 결과, 읽기만 한다)
        dataset/secure/processed/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
        test.jsonl은 평가 전용이라 학습에 쓰지 않는다.
-출력:  /workspace/AIB-Secure-7.8B-ckpt/, /workspace/AIB-Secure-7.8B-LoRA/
-다음:  SecureScript05 (병합)
+출력:  /workspace/AIB-1.1-Secure-ckpt/  체크포인트
+       /workspace/AIB-1.1-Secure-LoRA/  플러그인 (이것이 최종 산출물이다)
+다음:  eval/EvalScript02.py --tasks secure --plugin secure, ops/upload_hf.py
+
+플러그인은 기본 모델에 병합하지 않는다. 쓰는 쪽에서 기본 모델을 한 번 올리고 필요한 플러그인만
+붙였다 뗐다 한다(aib/modeling.attach_plugins). 그래서 병합 스크립트가 없다.
+플러그인은 학습한 기본 모델 버전에서만 동작한다. 기본 모델이 1.2로 바뀌면 다시 학습한다.
 
 학습 전 확인 (로컬):
     SecureScript03이 만든 dataset/secure/interim/reports/comprehensive_audit.json의
@@ -21,8 +26,8 @@
 
     같은 명령을 다시 실행하면 마지막 체크포인트에서 이어진다.
 
-학습 조건: 손실은 응답 토큰에만 건다(aib/training.py, 베이직과 같음).
-    학습률은 베이직의 절반(1e-4)으로 낮춰 베이직 능력 소실을 줄인다.
+학습 조건: 손실은 응답 토큰에만 건다(aib/training.py, 기본 모델과 같음).
+    학습률은 기본 모델의 절반(1e-4)으로 낮춘다.
 """
 
 import argparse
@@ -33,31 +38,34 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
 from aib import config  # noqa: E402
-from aib.prompts import SECURE_SYSTEM, secure_user  # noqa: E402
+from aib.prompts import PLUGIN_PROMPTS  # noqa: E402
 from aib.training import TrainSettings, run  # noqa: E402
 
+PLUGIN = "secure"
 DATA = REPO / "dataset" / "secure" / "processed"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=str(config.merged_dir(config.BASIC_NAME)),
-                    help="베이직 병합 모델 폴더")
-    ap.add_argument("--name", default=config.SECURE_NAME)
+                    help="기본 모델 폴더 또는 허브 ID (예: 2026BADA/AIB-1.1-7.8B)")
     args = ap.parse_args()
 
-    if not Path(args.base).is_dir():
-        raise SystemExit(f"베이직 병합 모델이 없습니다: {args.base}\n"
-                         "BasicScript02 → BasicScript03을 먼저 실행하십시오.")
+    is_local_path = args.base.startswith(("/", ".")) or Path(args.base).exists()
+    if is_local_path and not Path(args.base).is_dir():
+        raise SystemExit(f"기본 모델이 없습니다: {args.base}\n"
+                         "BasicScript02 → BasicScript03을 먼저 실행하거나, 허브 ID를 --base로 주십시오.")
 
+    prompts = PLUGIN_PROMPTS[PLUGIN]
+    name = config.plugin_name(PLUGIN)
     run(TrainSettings(
         base_model=args.base,
-        system_prompt=SECURE_SYSTEM,
-        build_user=secure_user,
+        system_prompt=prompts["system"],
+        build_user=prompts["build_user"],
         train_file=DATA / "train.jsonl",
         valid_file=DATA / "valid.jsonl",
-        ckpt_dir=config.ckpt_dir(args.name),
-        adapter_dir=config.adapter_dir(args.name),
+        ckpt_dir=config.ckpt_dir(name),
+        adapter_dir=config.adapter_dir(name),
         epochs=2,
         learning_rate=1e-4,
         batch_size=4,
@@ -65,7 +73,7 @@ def main():
         eval_batch_size=8,
         max_seq_length=1024,         # 문자 메시지는 짧다
     ))
-    print("다음 단계: SecureScript05.py (병합)")
+    print("다음 단계: eval/EvalScript02.py --tasks secure --plugin secure")
 
 
 if __name__ == "__main__":

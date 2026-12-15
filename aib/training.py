@@ -1,4 +1,4 @@
-"""QLoRA 학습 (베이직·세큐어 공통).
+"""QLoRA 학습 (기본 모델·플러그인 공통).
 
 핵심: 손실은 어시스턴트 응답 토큰에만 건다(completion-only).
     예전 학습(SFTTrainer 기본값)은 시스템·지시문·자료까지 전부 손실에 넣었다.
@@ -47,7 +47,7 @@ IGNORE = -100
 
 @dataclass
 class TrainSettings:
-    """학습 한 번에 필요한 값. 베이직·세큐어 스크립트가 각자 채워서 넘긴다."""
+    """학습 한 번에 필요한 값. 기본 모델·플러그인 학습 스크립트가 각자 채워서 넘긴다."""
     base_model: str            # 허브 ID 또는 로컬 병합 모델 폴더
     system_prompt: str
     build_user: Callable       # 데이터 한 건 → 사용자 발화 문자열

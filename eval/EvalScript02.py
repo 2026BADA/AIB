@@ -9,20 +9,24 @@
 사용법:
     pip install -q --break-system-packages rouge-score kiwipiepy   # 요약 지표용
 
-    # 새 베이직 (학습 조건 = 에이브 시스템 프롬프트)
-    python eval/EvalScript02.py --model /workspace/AIB-Basic-7.8B --alias AIB-Basic --system aib
+    # AIB 1.1 기본 모델 (학습 조건 = 에이브 시스템 프롬프트)
+    python eval/EvalScript02.py --model /workspace/AIB-1.1-7.8B --alias AIB-1.1 --system aib
 
-    # 기존 AIB-Core와 EXAONE 베이스를 같은 조건으로
+    # 기존 AIB 1.0(구 AIB-Core)과 EXAONE 베이스를 같은 조건으로
     python eval/EvalScript02.py --system legacy \
-        --model km012489/AIB-Core-7.8B --alias AIB-Core \
+        --model 2026BADA/AIB-1.0-7.8B --alias AIB-1.0 \
         --model LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct --alias EXAONE
+
+    # 플러그인을 붙여서 (기본 모델 + 세큐어 플러그인)
+    python eval/EvalScript02.py --tasks secure --model /workspace/AIB-1.1-7.8B \
+        --plugin /workspace/AIB-1.1-Secure-LoRA --alias AIB-1.1+Secure
 
     # 시스템 프롬프트 유무에 따른 정체성 응답 비교
     python eval/EvalScript02.py --tasks identity --system none --model ... --alias ...
 
---system (베이직 과제에 넣는 시스템 프롬프트, aib/prompts.py)
+--system (기본 모델 과제에 넣는 시스템 프롬프트, aib/prompts.py)
     aib     에이브 시스템 프롬프트 (새 학습 조건)
-    legacy  "You are EXAONE model ..." (기존 AIB-Core 학습 조건, EXAONE 기본값)
+    legacy  "You are EXAONE model ..." (AIB 1.0(구 AIB-Core) 학습 조건, EXAONE 기본값)
     none    시스템 프롬프트 없음
     secure 과제는 언제나 세큐어 학습 조건(SECURE_SYSTEM)으로 묻는다. none이면 없이 묻는다.
 
@@ -59,7 +63,7 @@ sys.path.insert(0, str(REPO))
 
 import torch  # noqa: E402
 
-from aib.modeling import load_model, load_tokenizer  # noqa: E402
+from aib.modeling import attach_plugins, load_model, load_tokenizer  # noqa: E402
 from aib.prompts import (SECURE_SYSTEM, SYSTEM_PROMPTS, basic_user,  # noqa: E402
                          build_messages, secure_user)
 
@@ -326,11 +330,14 @@ def evaluate_model(model_id, alias, args, tasks):
     print(f"\n=== {alias} ({model_id}) / system={args.system} / {args.precision} ===", flush=True)
     t0 = time.time()
     tokenizer = load_tokenizer(model_id, padding_side="left")
-    model = load_model(model_id, precision=args.precision).eval()
+    model = load_model(model_id, precision=args.precision)
+    if args.plugin:                        # 플러그인을 병합하지 않고 붙인 상태로 평가
+        model = attach_plugins(model, {"plugin": args.plugin})
+    model.eval()
     system = SYSTEM_PROMPTS[args.system]
     manifest = json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
 
-    result = {"model": model_id, "alias": alias, "system": args.system,
+    result = {"model": model_id, "plugin": args.plugin, "alias": alias, "system": args.system,
               "precision": args.precision, "metrics": {},
               "sets": {t: manifest[t]["sha256"] for t in tasks}}
     out_dir = REPO / args.out
@@ -367,6 +374,8 @@ def main():
     ap.add_argument("--system", choices=list(SYSTEM_PROMPTS), default="aib")
     ap.add_argument("--tasks", default="identity,qa,summary,kmmlu",
                     help=f"쉼표로 구분. 가능: {','.join(ALL_TASKS)}")
+    ap.add_argument("--plugin", default=None,
+                    help="모든 모델에 붙일 플러그인 어댑터 (폴더 또는 허브 ID)")
     ap.add_argument("--precision", choices=["bf16", "4bit"], default="bf16")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="과제당 앞에서 N건만 (0이면 전부, 점검용)")

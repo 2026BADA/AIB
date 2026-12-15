@@ -4,7 +4,7 @@
       수동검토 대상은 같은 자리에서 우선순위(P0~P2)·유형 버킷까지 함께 매긴다.
 출력 구조: processed/ 최상위엔 학습용 jsonl 3개만 두고(basic과 동일한 평면 구조),
           검토·감사·부가자료는 전부 interim/ 밑에 둔다(SecureScript01의 정리본과 같은 위치).
-관련 문서: README.md 섹션 5.2
+관련 문서: README.md의 "Model Card: Secure 플러그인"
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/secure/interim/clean_messages_dedup.csv

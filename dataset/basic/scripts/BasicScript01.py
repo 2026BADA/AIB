@@ -1,5 +1,5 @@
 """
-[BasicScript01] 에이브 베이직 학습 데이터 구축
+[BasicScript01] AIB basic(기본 모델) 학습 데이터 구축
 
 실행 위치: 로컬 (GPU 불필요)
 입력:  dataset/basic/raw/chat/     KoAlpaca v1.0, v1.1

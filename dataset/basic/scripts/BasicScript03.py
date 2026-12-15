@@ -1,10 +1,10 @@
 """
-[BasicScript03] 에이브 베이직 어댑터 병합
+[BasicScript03] AIB basic(기본 모델) 어댑터 병합
 
 실행 위치: Runpod (GPU 권장)
-입력:  /workspace/AIB-Basic-7.8B-LoRA  (BasicScript02 결과)
-출력:  /workspace/AIB-Basic-7.8B       병합 완성 모델 = 에이브 세큐어의 베이스
-다음:  eval/EvalScript02.py (평가), dataset/secure/scripts/SecureScript04.py (세큐어 학습)
+입력:  /workspace/AIB-1.1-7.8B-LoRA  (BasicScript02 결과)
+출력:  /workspace/AIB-1.1-7.8B       AIB 1.1 기본 모델(병합 완성 모델). 플러그인은 모두 이 위에 얹는다
+다음:  eval/EvalScript02.py (평가), 플러그인 학습(SecureScript04 등)
 
 사용법:
     cd /workspace/AIB

@@ -1,5 +1,5 @@
 """
-학습 산출물을 Hugging Face Hub에 업로드한다.
+학습 산출물을 Hugging Face Hub의 BADA AI 조직(ID: 2026BADA)에 업로드한다.
 
 Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지 사라진다.
 산출물을 허브로 빼두어야 Pod 상태와 무관하게 작업을 이어갈 수 있다.
@@ -7,22 +7,19 @@ Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지
 사용법:
     cd /workspace/AIB
     read -rsp "HF token: " HF_TOKEN && export HF_TOKEN && echo
-    python ops/upload_hf.py                    # 존재하는 산출물 전부
-    python ops/upload_hf.py AIB-Basic-7.8B-LoRA # 특정 저장소만
+    python ops/upload_hf.py                        # 존재하는 산출물 전부
+    python ops/upload_hf.py AIB-1.1-Secure-LoRA    # 특정 저장소만
 
-명명 규범 (aib/config.py)
-    AIB-{모델명}-{파라미터수}         완성 모델 (병합 완료, 단독 사용 가능)
-    AIB-{모델명}-{파라미터수}-LoRA    어댑터 (베이스 없이는 동작하지 않음)
-
-    로컬 디렉터리 이름을 저장소 이름과 동일하게 맞춰 두었으므로, 어느 폴더가
-    어느 저장소인지 대조할 필요가 없다.
+올리는 것 (이름은 aib/config.py가 정한다, README '명칭 규범' 참조)
+    AIB-1.1-7.8B           기본 모델. 병합 완성 모델이며 단독으로 쓴다
+    AIB-1.1-7.8B-LoRA      기본 모델의 학습 원본 어댑터 (EXAONE 위)
+    AIB-1.1-{플러그인}-LoRA  플러그인. 기본 모델 위에 얹어 쓴다
 
 주의:
     - 저장소는 private으로 만든다. EXAONE-3.5 라이선스에 비상업 조건이 있어
       공개 전환 전에 원문 확인이 필요하다.
-    - 세큐어 어댑터는 베이스가 공개 EXAONE이 아니라 이 프로젝트의 병합 베이직이다.
-      adapter_config.json에 로컬 경로가 박혀 있으면 남이 로드할 수 없으므로
-      업로드 직전에 허브 ID로 교체한다(아래 fix_base_model 참조).
+    - 플러그인의 adapter_config.json에는 학습 때 읽은 기본 모델의 로컬 경로가 남는다.
+      그대로 올리면 다른 환경에서 기본 모델을 찾지 못하므로 허브 ID로 교체한다(fix_base_model).
 """
 
 import argparse
@@ -33,57 +30,53 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
-HF_USER = os.environ.get("HF_USER", "km012489")
-BASE_MODEL = "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct"
-BASIC_MODEL = f"{HF_USER}/AIB-Basic-7.8B"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from aib import config  # noqa: E402
 
-# 순서가 곧 의존 관계다. 완성 모델을 먼저 올려야 어댑터의 base_model 참조가
-# 허브에서 실제로 해결된다.
-ARTIFACTS = [
-    {
-        "repo": "AIB-Basic-7.8B",
-        "local": "/workspace/AIB-Basic-7.8B",
-        "kind": "model",
-        "base": BASE_MODEL,
-        "desc": "EXAONE-3.5-7.8B-Instruct에 에이브 베이직 LoRA를 병합한 완결 모델. "
-                "요약·자료 기반 질의응답·일반 대화를 학습했으며, "
-                "에이브 세큐어 등 파생 모델의 공통 베이스다.",
-    },
-    {
-        "repo": "AIB-Basic-7.8B-LoRA",
-        "local": "/workspace/AIB-Basic-7.8B-LoRA",
-        "kind": "adapter",
-        "base": BASE_MODEL,
-        "desc": "에이브 베이직 LoRA 어댑터 원본. 이 어댑터를 베이스에 병합한 결과가 "
-                f"`{BASIC_MODEL}`이다.",
-    },
-    {
-        "repo": "AIB-Secure-7.8B",
-        "local": "/workspace/AIB-Secure-7.8B",
-        "kind": "model",
-        "base": BASIC_MODEL,
-        "desc": "에이브 베이직에 세큐어 LoRA를 병합한 완결 모델(SecureScript05 산출물). "
-                "스미싱 문자 3단계 판정(위험·주의·안전)에 특화되어 있으며, "
-                "베이직의 요약·질의응답·대화 능력을 이어받는다.",
-    },
-    {
-        "repo": "AIB-Secure-7.8B-LoRA",
-        "local": "/workspace/AIB-Secure-7.8B-LoRA",
-        "kind": "adapter",
-        "base": BASIC_MODEL,
-        "desc": "에이브 세큐어 LoRA 어댑터. 스미싱 문자 3단계 판정(위험·주의·안전)에 "
-                "특화되어 있다. **베이스가 공개 EXAONE이 아니라 에이브 베이직**이므로 "
-                f"`{BASIC_MODEL}` 위에 올려야 동작한다.",
-    },
-]
+BASE_MODEL = config.BASE_MODEL
+BASIC_MODEL = config.hub_id(config.BASIC_NAME)
+VERSION = config.AIB_VERSION
+
+
+def artifacts() -> list:
+    """올릴 산출물 목록. 순서가 곧 의존 관계다(기본 모델을 먼저 올려야 플러그인의 참조가 풀린다)."""
+    items = [
+        {
+            "repo": config.BASIC_NAME,
+            "local": config.merged_dir(config.BASIC_NAME),
+            "kind": "model",
+            "base": BASE_MODEL,
+            "desc": f"에이브 AIB {VERSION} 기본 모델. EXAONE-3.5-7.8B-Instruct에 요약·자료 기반 "
+                    "질의응답·일반 대화를 학습한 LoRA를 병합한 완성 모델이다. "
+                    "플러그인은 모두 이 모델 위에 얹어 쓴다.",
+        },
+        {
+            "repo": f"{config.BASIC_NAME}-LoRA",
+            "local": config.adapter_dir(config.BASIC_NAME),
+            "kind": "adapter",
+            "base": BASE_MODEL,
+            "desc": f"AIB {VERSION} 기본 모델의 학습 원본 어댑터. EXAONE에 병합한 결과가 `{BASIC_MODEL}`이다.",
+        },
+    ]
+    for plugin, title in config.PLUGINS.items():
+        name = config.plugin_name(plugin)
+        items.append({
+            "repo": f"{name}-LoRA",
+            "local": config.adapter_dir(name),
+            "kind": "plugin",
+            "base": BASIC_MODEL,
+            "desc": f"AIB {VERSION}용 {title} 플러그인(LoRA 어댑터). **베이스가 공개 EXAONE이 아니라 "
+                    f"`{BASIC_MODEL}`**이므로 그 위에 붙여야 동작한다. 다른 버전의 기본 모델에는 쓸 수 없다.",
+        })
+    return items
 
 
 def fix_base_model(local: Path, base: str) -> None:
     """adapter_config.json의 base_model_name_or_path를 허브 ID로 교체한다.
 
-    PEFT는 학습 시 로드한 경로를 그대로 기록한다. 세큐어는 로컬 디렉터리
-    (/workspace/AIB-Basic-7.8B)에서 로드했으므로 그 경로가 남는데, 그대로
-    올리면 다른 환경에서 베이스를 찾지 못한다.
+    PEFT는 학습 시 로드한 경로를 그대로 기록한다. 플러그인은 로컬 기본 모델
+    (/workspace/AIB-1.1-7.8B)에서 학습하므로 그 경로가 남는데, 그대로
+    올리면 다른 환경에서 기본 모델을 찾지 못한다.
     """
     cfg_path = local / "adapter_config.json"
     if not cfg_path.exists():
@@ -99,7 +92,7 @@ def fix_base_model(local: Path, base: str) -> None:
 
 def model_card(art: dict) -> str:
     """허브가 기계적으로 읽는 YAML 머리말 + 사람이 읽는 본문."""
-    is_adapter = art["kind"] == "adapter"
+    is_adapter = art["kind"] in ("adapter", "plugin")
     library = "peft" if is_adapter else "transformers"
     tags = ["korean", "exaone"] + (["lora", "peft"] if is_adapter else [])
 
@@ -111,14 +104,14 @@ from peft import PeftModel
 BASE = "{art['base']}"
 model = AutoModelForCausalLM.from_pretrained(BASE, trust_remote_code=True,
                                              device_map="auto")
-model = PeftModel.from_pretrained(model, "{HF_USER}/{art['repo']}")
+model = PeftModel.from_pretrained(model, "{config.hub_id(art['repo'])}")
 tokenizer = AutoTokenizer.from_pretrained(BASE, trust_remote_code=True)
 ```"""
     else:
         usage = f"""```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-REPO = "{HF_USER}/{art['repo']}"
+REPO = "{config.hub_id(art['repo'])}"
 model = AutoModelForCausalLM.from_pretrained(REPO, trust_remote_code=True,
                                              device_map="auto")
 tokenizer = AutoTokenizer.from_pretrained(REPO, trust_remote_code=True)
@@ -189,7 +182,7 @@ def main() -> int:
     api = HfApi(token=token)
     print("계정:", api.whoami()["name"])
 
-    targets = [a for a in ARTIFACTS if not args.repos or a["repo"] in args.repos]
+    targets = [a for a in artifacts() if not args.repos or a["repo"] in args.repos]
     if not targets:
         print("해당하는 저장소가 없습니다:", args.repos, file=sys.stderr)
         return 2
@@ -200,10 +193,10 @@ def main() -> int:
             print(f"건너뜀(없음): {local}")
             continue
 
-        repo_id = f"{HF_USER}/{art['repo']}"
+        repo_id = config.hub_id(art['repo'])
         print(f"\n[{repo_id}] {local}")
 
-        if art["kind"] == "adapter":
+        if art["kind"] in ("adapter", "plugin"):
             fix_base_model(local, art["base"])
 
         (local / "README.md").write_text(model_card(art), encoding="utf-8")

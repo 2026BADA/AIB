@@ -1,10 +1,10 @@
 """
-[BasicScript02] 에이브 베이직 QLoRA 학습
+[BasicScript02] AIB basic(기본 모델) QLoRA 학습
 
 실행 위치: Runpod A40 (GPU 필요)
 입력:  dataset/basic/processed/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
-출력:  /workspace/AIB-Basic-7.8B-ckpt/  체크포인트 (중단되면 여기서 이어 학습)
-       /workspace/AIB-Basic-7.8B-LoRA/  최종 어댑터
+출력:  /workspace/AIB-1.1-7.8B-ckpt/  체크포인트 (중단되면 여기서 이어 학습)
+       /workspace/AIB-1.1-7.8B-LoRA/  최종 어댑터
 다음:  BasicScript03 (병합)
 
 사용법:
@@ -17,7 +17,7 @@
     >>  : 이어 학습할 때 이전 로그를 지우지 않는다.
     같은 명령을 다시 실행하면 마지막 체크포인트에서 이어진다.
 
-학습 조건 (이전 AIB-Core 대비 바뀐 점에 ★)
+학습 조건 (AIB 1.0(구 AIB-Core) 대비 바뀐 점에 ★)
     ★ 시스템 프롬프트: 에이브 정체성 문장 (aib/prompts.py BASIC_SYSTEM)
       이전에는 "You are EXAONE model from LG AI Research"를 6만 건 전부에 붙였다.
     ★ 손실: 어시스턴트 응답 토큰에만 (aib/training.py)

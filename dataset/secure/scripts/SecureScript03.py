@@ -4,7 +4,7 @@
       + processed/ 학습용 jsonl과의 교차 검증(최종 게이트)
 포함 검사: 라벨/피싱유형 일관성, 개인정보 잔존, 세부유형 표본부족, split 커버리지,
           url_reputation(raw/url_reputation/)의 신뢰/악성 도메인 중복·상한·상호충돌
-관련 문서: README.md 섹션 5.2
+관련 문서: README.md의 "Model Card: Secure 플러그인"
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/secure/interim/ (SecureScript01+SecureScript02 산출물 전체),

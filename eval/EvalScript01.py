@@ -8,7 +8,7 @@
 사용법:
     python eval/EvalScript01.py                       # 없는 세트만 만든다
     python eval/EvalScript01.py --with-kmmlu          # KMMLU 부분집합까지 (pip install datasets)
-    python eval/EvalScript01.py --legacy-zip <경로>   # 기존 AIB-Core 판정 세트 (아래 참조)
+    python eval/EvalScript01.py --legacy-zip <경로>   # AIB 1.0(구 AIB-Core) 판정 세트 (아래 참조)
 
 평가셋은 한 번 만들면 이후 모든 실험에서 그대로 쓴다. 그래서 이미 있는 파일은
 다시 만들지 않는다(--force 로만 덮어쓴다). manifest.json에 각 파일의 sha256을
@@ -20,9 +20,9 @@ qa.jsonl              KorQuAD 1.0 dev                 학습은 train만 사용
 summary.jsonl         AI Hub 문서요약 valid           학습은 train만 사용
 kmmlu.jsonl           KMMLU test (HF 허브)            학습에 없음 (지식 유지 측정)
 secure.jsonl          dataset/secure/processed/test   세큐어 학습에 쓰지 않는 test 분할
-judgment_legacy.jsonl 기존 AIB-Core의 검증셋(판정)    기존 모델 측정 전용, 아래 참조
+judgment_legacy.jsonl AIB 1.0(구 AIB-Core)의 검증셋(판정)    기존 모델 측정 전용, 아래 참조
 
-judgment_legacy: 판정 과제는 새 학습에서 뺐으므로 기존 AIB-Core를 측정할 때만 쓴다.
+judgment_legacy: 판정 과제는 새 학습에서 뺐으므로 AIB 1.0을 측정할 때만 쓴다.
     원천은 커밋 f445963의 dataset/core/processed/dataset.zip 이다. 받는 법:
         git show f445963:dataset/core/processed/dataset.zip > legacy.zip
     그 검증셋 지문의 약 88%가 학습셋에도 있었으므로, 각 행에 seen_in_legacy_train을
@@ -151,7 +151,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true", help="이미 있는 세트도 다시 만든다")
     ap.add_argument("--with-kmmlu", action="store_true")
-    ap.add_argument("--legacy-zip", type=Path, help="기존 AIB-Core dataset.zip (판정 세트용)")
+    ap.add_argument("--legacy-zip", type=Path, help="AIB 1.0(구 AIB-Core) dataset.zip (판정 세트용)")
     args = ap.parse_args()
 
     builders = {

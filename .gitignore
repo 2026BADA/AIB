@@ -5,7 +5,7 @@ trainer_output/
 wandb/
 
 # 학습 로그. Runpod에서 레포 루트에 남을 수 있어 제외한다
-# (표준 위치는 /workspace/logs/ -- 섹션 9-(2) 참조).
+# (표준 위치는 /workspace/logs/ -- README '작업 규범' 참조).
 *.log
 
 # Local Python environments and caches
@@ -32,3 +32,6 @@ dataset/basic/processed/*.jsonl
 dataset/secure/interim/
 dataset/secure/processed/*.jsonl
 !dataset/secure/processed/dataset.zip
+
+# 개인 개발 기록. 로컬에만 두고 git으로 공유하지 않는다.
+docs/history.md

@@ -14,7 +14,7 @@
 #   표본이 700줄 넘게 쌓이는데, 여기에 이벤트 몇 줄을 섞으면 파묻힌다.
 #   사인을 볼 때는 crash.log에서 사망 표시선 직전 표본들을 거슬러 읽는다.
 #
-# 배경: 2026-08-10 코어(현 베이직) 학습에서 traceback 없이 프로세스가 두 번 사라졌다
+# 배경: 2026-08-10 AIB 1.0(구 코어) 학습에서 traceback 없이 프로세스가 두 번 사라졌다
 #   (cgroup OOM 아님, 디스크 부족 아님, 원인 미특정). 코드로 막을 수 있는
 #   종류가 아니어서 자동 재개로 유휴 GPU 과금을 막는 쪽으로 대응한다.
 #   실제로 첫 사망은 3시간 29분(약 $1.6)을 그냥 태웠다.
@@ -27,12 +27,12 @@ STAGE="${1:-}"
 case "$STAGE" in
     basic)
         SCRIPT="dataset/basic/scripts/BasicScript02.py"
-        DONE_FILE="/workspace/AIB-Basic-7.8B-LoRA/adapter_model.safetensors"
+        DONE_FILE="/workspace/AIB-1.1-7.8B-LoRA/adapter_model.safetensors"
         LOG="/workspace/logs/basic.log"
         ;;
     secure)
         SCRIPT="dataset/secure/scripts/SecureScript04.py"
-        DONE_FILE="/workspace/AIB-Secure-7.8B-LoRA/adapter_model.safetensors"
+        DONE_FILE="/workspace/AIB-1.1-Secure-LoRA/adapter_model.safetensors"
         LOG="/workspace/logs/secure.log"
         ;;
     *)
