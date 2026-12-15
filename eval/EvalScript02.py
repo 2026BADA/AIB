@@ -3,8 +3,11 @@
 
 실행 위치: Runpod (GPU 필요)
 입력:  eval/sets/*.jsonl (EvalScript01이 만든 고정 평가셋)
-출력:  results/{별칭}__{시스템}.json              지표
-       results/{별칭}__{시스템}.predictions.jsonl 모델 출력 전체 (사람이 다시 볼 수 있게)
+출력:  results/{버전}/{별칭}__{시스템}.json              지표
+       results/{버전}/{별칭}__{시스템}.predictions.jsonl 모델 출력 전체 (사람이 다시 볼 수 있게)
+       {버전}은 평가 코드의 버전(aib/config.py의 AIB_VERSION, 지금은 1.1)이다. 같은 평가 코드로
+       잰 결과(AIB 1.0, EXAONE 대조군 포함)는 모두 이 폴더에 모은다. 옛 평가 코드의 결과는
+       results/1.0 (legacy)/에 있다.
 
 사용법:
     pip install -q --break-system-packages rouge-score kiwipiepy   # 요약 지표용
@@ -63,6 +66,7 @@ sys.path.insert(0, str(REPO))
 
 import torch  # noqa: E402
 
+from aib.config import AIB_VERSION  # noqa: E402
 from aib.modeling import attach_plugins, load_model, load_tokenizer  # noqa: E402
 from aib.prompts import (SECURE_SYSTEM, SYSTEM_PROMPTS, basic_user,  # noqa: E402
                          build_messages, secure_user)
@@ -372,19 +376,26 @@ def main():
     ap.add_argument("--model", action="append", required=True, help="여러 번 지정 가능")
     ap.add_argument("--alias", action="append", required=True, help="--model과 같은 개수")
     ap.add_argument("--system", choices=list(SYSTEM_PROMPTS), default="aib")
-    ap.add_argument("--tasks", default="identity,qa,summary,kmmlu",
-                    help=f"쉼표로 구분. 가능: {','.join(ALL_TASKS)}")
+    ap.add_argument("--tasks", default=None,
+                    help=f"쉼표로 구분. 가능: {','.join(ALL_TASKS)}. "
+                         "생략하면 identity,qa,summary,kmmlu 중 만들어 둔 세트")
     ap.add_argument("--plugin", default=None,
                     help="모든 모델에 붙일 플러그인 어댑터 (폴더 또는 허브 ID)")
     ap.add_argument("--precision", choices=["bf16", "4bit"], default="bf16")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="과제당 앞에서 N건만 (0이면 전부, 점검용)")
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default=f"results/{AIB_VERSION}")
     args = ap.parse_args()
 
     if len(args.model) != len(args.alias):
         raise SystemExit("--model과 --alias 개수가 다릅니다.")
-    tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
+    if args.tasks is None:
+        manifest = json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
+        tasks = [t for t in ["identity", "qa", "summary", "kmmlu"] if t in manifest]
+        if "kmmlu" not in tasks:
+            print("참고: kmmlu 평가셋이 없어 건너뜁니다 (EvalScript01 --with-kmmlu로 만든다).", flush=True)
+    else:
+        tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
     unknown = set(tasks) - set(ALL_TASKS)
     if unknown:
         raise SystemExit(f"알 수 없는 과제: {unknown}")
