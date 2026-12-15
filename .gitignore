@@ -34,4 +34,4 @@ dataset/secure/processed/*.jsonl
 !dataset/secure/processed/dataset.zip
 
 # 개인 개발 기록. 로컬에만 두고 git으로 공유하지 않는다.
-docs/history.md
+review.md
