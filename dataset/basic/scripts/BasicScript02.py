@@ -1,7 +1,7 @@
 """
 [BasicScript02] AIB basic(기본 모델) QLoRA 학습
 
-실행 위치: Runpod A40 (GPU 필요)
+실행 위치: Runpod H100 (GPU 필요)
 입력:  dataset/basic/processed/1.1/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
 출력:  /workspace/{모델명}-ckpt/  체크포인트 (중단되면 여기서 이어 학습)
        /workspace/{모델명}-LoRA/  최종 어댑터
@@ -11,15 +11,13 @@
 다음:  BasicScript03 (병합, 같은 --scale)
 
 사용법:
-    cd /workspace/AIB/dataset/basic/processed/1.1 && unzip -o dataset.zip
-    cd /workspace/AIB && mkdir -p /workspace/logs
-    nohup python -u dataset/basic/scripts/BasicScript02.py --scale d100 >> /workspace/logs/basic-d100.log 2>&1 &
-    nohup bash ops/watchdog.sh basic d100 >/dev/null 2>&1 &      # 예기치 않은 종료 시 자동 재개
-    tail -f /workspace/logs/basic-d100.log
+    보통은 ops/pipeline.sh가 실행한다 (자동 재개, 병합·평가까지 이어서).
+        nohup bash ops/pipeline.sh d100 --finish >> /workspace/logs/pipeline.log 2>&1 &
+    직접 실행할 때 (데이터는 dataset.zip을 먼저 푼다):
+        cd /workspace/AIB
+        nohup python -u dataset/basic/scripts/BasicScript02.py --scale d100 >> /workspace/logs/basic-d100.log 2>&1 &
 
-    규모마다 Pod을 따로 띄워 동시에 돌린다. 예상 시간(A40, 1 epoch):
-    d25 약 3시간, d50 약 6시간, d100 약 11.5시간, d200 약 23시간.
-
+    예상 시간(H100, 1 epoch, 추정): d25 약 1시간, d50 약 2시간, d100 약 4시간, d200 약 8시간.
     -u  : 빼면 로그가 8KB씩 묶여 늦게 찍히고, 프로세스가 죽으면 버퍼째 사라진다.
     >>  : 이어 학습할 때 이전 로그를 지우지 않는다.
     같은 명령을 다시 실행하면 마지막 체크포인트에서 이어진다.

@@ -16,6 +16,9 @@
     같은 모델을 과제를 나눠 여러 번 평가하면 한 결과로 합쳐진다. 같은 이름에 다른 모델을
     넣으면 모델을 올리기 전에 멈춘다.
 
+    과제가 하나 끝날 때마다 저장한다. 도중에 끊기면 같은 명령을 다시 실행하면 되고,
+    이미 끝난 과제는 건너뛴다 (다시 재려면 --redo). ops/pipeline.sh가 이렇게 실행한다.
+
 results 폴더 구조
     results/
     ├─ 1.0 (invalid)/        옛 evaluate.py로 잰 AIB 1.0 결과 (오류가 있어 비교에 쓰지 않음)
@@ -31,7 +34,7 @@ results 폴더 구조
        └─ eval.json          실험 결과를 반영한 AIB 1.2
 
 사용법:
-    pip install -q --break-system-packages rouge-score kiwipiepy   # 요약 지표용
+    pip install -q --break-system-packages -r ops/TrainRequirements.txt   # 평가 패키지 포함
 
     # AIB 1.1: 실험의 d100이자 1.1 버전 결과. 한 번 평가해 두 곳에 쓴다.
     python eval/EvalScript02.py --out results/1.2/exp --also results/1.1 \
@@ -519,22 +522,41 @@ def check_targets(folders, model_id, alias, args):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
+def is_finished(result, task, sha) -> bool:
+    """이 과제를 같은 평가셋으로, 전부(--limit 없이) 이미 평가했는가."""
+    return (task in result.get("metrics", {}) and not result.get("limit", {}).get(task)
+            and result.get("sets", {}).get(task) == sha)
+
+
 def evaluate_model(model_id, alias, args, tasks, folders):
     print(f"\n=== {alias} ({model_id}) / {args.precision} ===", flush=True)
+    manifest = read_manifest()
+
+    # 같은 모델의 기존 결과가 있으면 과제별로 덮어쓰며 합친다.
+    result = read_result(folders[0], alias) or {
+        "alias": alias, "model": model_id, "plugin": args.plugin, "precision": args.precision,
+        "metrics": {}, "outputs": {}, "sets": {}, "limit": {}, "elapsed_sec": 0}
+
+    # 이어하기: 이미 끝난 과제는 건너뛴다 (--redo면 다시 잰다). 도중에 끊겨도 같은 명령을
+    # 다시 실행하면 남은 과제만 평가한다.
+    todo = [t for t in tasks
+            if args.redo or args.limit or not is_finished(result, t, manifest[set_key(t)]["sha256"])]
+    for t in tasks:
+        if t not in todo:
+            print(f"[건너뜀] {t} (이미 평가함)", flush=True)
+    if not todo:
+        for folder in folders:                 # --also 폴더에도 같은 결과를 맞춰 둔다
+            write_result(folder, alias, result)
+        return
+
     t0 = time.time()
     tokenizer = load_tokenizer(model_id, padding_side="left")
     model = load_model(model_id, precision=args.precision)
     if args.plugin:                        # 플러그인을 병합하지 않고 붙인 상태로 평가
         model = attach_plugins(model, {"plugin": args.plugin})
     model.eval()
-    manifest = read_manifest()
 
-    # 같은 모델의 기존 결과가 있으면 과제별로 덮어쓰며 합친다.
-    result = read_result(folders[0], alias) or {
-        "alias": alias, "model": model_id, "plugin": args.plugin, "precision": args.precision,
-        "metrics": {}, "outputs": {}, "sets": {}, "limit": {}}
-
-    for task in tasks:
+    for task in todo:
         rows = load_set(task, args.limit)
         outputs = generate_all(tokenizer, model, [make_messages(task, r) for r in rows],
                                MAX_NEW_TOKENS[task], args.batch_size, task)
@@ -545,11 +567,12 @@ def evaluate_model(model_id, alias, args, tasks, folders):
         result["sets"][task] = manifest[set_key(task)]["sha256"]
         result["limit"][task] = args.limit       # 0이 아니면 점검용 부분 실행
         print(json.dumps({task: metrics}, ensure_ascii=False)[:600], flush=True)
-
-    result["evaluated_at"] = time.strftime("%Y-%m-%d %H:%M")
-    result["elapsed_sec"] = round(time.time() - t0, 1)
-    for folder in folders:
-        write_result(folder, alias, result)
+        # 과제가 끝날 때마다 저장한다. 도중에 프로세스가 죽어도 끝난 과제는 남는다.
+        result["evaluated_at"] = time.strftime("%Y-%m-%d %H:%M")
+        result["elapsed_sec"] = round(result.get("elapsed_sec", 0) + time.time() - t0, 1)
+        t0 = time.time()
+        for folder in folders:
+            write_result(folder, alias, result)
 
     del model
     gc.collect()
@@ -570,6 +593,8 @@ def main():
     ap.add_argument("--precision", choices=["bf16", "4bit"], default="bf16")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="과제당 앞에서 N건만 (0이면 전부, 점검용)")
+    ap.add_argument("--redo", action="store_true",
+                    help="이미 평가한 과제도 다시 잰다 (기본은 끝난 과제를 건너뛰고 이어서 평가)")
     ap.add_argument("--compare-only", action="store_true",
                     help="모델을 실행하지 않고 --out(exp 폴더)의 모델별 결과로 비교표 eval.json만 다시 만든다. "
                          "여러 Pod의 결과 파일을 한 폴더에 모은 뒤 쓴다 (torch 불필요)")
@@ -585,7 +610,7 @@ def main():
     if not args.model:
         raise SystemExit("--model과 --alias를 지정합니다.")
     if torch is None:
-        raise SystemExit("평가에는 torch와 GPU 환경이 필요합니다 (ops/train_requirements.txt).")
+        raise SystemExit("평가에는 torch와 GPU 환경이 필요합니다 (ops/TrainRequirements.txt).")
     if len(args.model) != len(args.alias):
         raise SystemExit("--model과 --alias 개수가 다릅니다.")
     folders = [REPO / args.out] + ([REPO / args.also] if args.also else [])

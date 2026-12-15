@@ -1,10 +1,10 @@
 # HF Space로 옮길 때 이 파일을 requirements.txt 이름으로 올린다.
-# 버전 핀 사유는 ops/train_requirements.txt 참조 -- EXAONE 커스텀 코드가 transformers 4.47
+# 버전 핀 사유는 ops/TrainRequirements.txt 참조 -- EXAONE 커스텀 코드가 transformers 4.47
 # 이상에서 추가된 심볼을 임포트하지 않도록 4.43.1로 고정해야 한다.
 transformers==4.43.1
 tokenizers<0.20
 accelerate==0.33.0
 peft==0.12.0
-bitsandbytes>=0.50.0
+bitsandbytes==0.51.0
 gradio>=4.44
 huggingface_hub

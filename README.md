@@ -94,7 +94,7 @@ AIB 1.1은 EXAONE-3.5-7.8B-Instruct에 자료 요약, 자료 기반 질의응답
 * 라이브러리 버전을 반드시 맞춘다. EXAONE 커스텀 코드가 최신 transformers에서 동작하지 않는다.
 
 ```bash
-pip install "transformers==4.43.1" "tokenizers<0.20" "peft==0.12.0" "accelerate==0.33.0" "bitsandbytes>=0.50.0" torch
+pip install "transformers==4.43.1" "tokenizers<0.20" "peft==0.12.0" "accelerate==0.33.0" "bitsandbytes==0.51.0" torch
 ```
 
 ### 2. 기본 모델만 쓰기
@@ -180,11 +180,11 @@ python ops/app.py                       # 실행하면 접속 주소가 출력�
 
 ### 하드웨어
 
-Runpod NVIDIA A40 (48GB)
+Runpod NVIDIA H100 80GB
 
 ### 소프트웨어
 
-transformers 4.43.1, peft 0.12.0, accelerate 0.33.0, datasets 2.21.0, bitsandbytes 0.50 이상. 정확한 버전은 `ops/train_requirements.txt`에 있다.
+transformers 4.43.1, peft 0.12.0, accelerate 0.33.0, datasets 2.21.0, bitsandbytes 0.51.0. 정확한 버전은 `ops/TrainRequirements.txt`에 있다.
 
 ## 평가
 

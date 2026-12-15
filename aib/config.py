@@ -1,4 +1,4 @@
-"""모든 스크립트가 함께 쓰는 설정값. 이름 규범은 README의 '명칭 규범'을 따른다."""
+"""모든 스크립트가 함께 쓰는 설정값. 이름 규범은 README의 '모델 정보'를 따른다."""
 
 import os
 from pathlib import Path

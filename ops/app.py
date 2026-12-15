@@ -9,9 +9,7 @@
     HF Space      app.py로 올리면 그대로 뜬다. SPACE_ID 환경변수를 보고 share를 끈다.
 
 사용법 (Pod):
-    pip install -q --break-system-packages gradio "transformers==4.43.1" \
-        "tokenizers<0.20" "peft==0.12.0" "accelerate==0.33.0" \
-        "bitsandbytes>=0.50.0" huggingface_hub
+    pip install -q --break-system-packages -r ops/SpaceRequirements.txt
     cd /workspace/AIB
     read -rsp "HF token: " HF_TOKEN && export HF_TOKEN && echo
     python ops/app.py
@@ -25,7 +23,7 @@ HF Space로 옮길 때:
     1. huggingface.co/new-space -> SDK: Gradio, Hardware: GPU (T4 이상)
     2. 다음 파일을 올린다
          ops/app.py                  -> app.py
-         ops/space_requirements.txt  -> requirements.txt
+         ops/SpaceRequirements.txt   -> requirements.txt
          aib/ 폴더                   -> aib/ (그대로)
     3. Space Settings -> Variables and secrets -> Secret에 HF_TOKEN 추가
        (모델이 private이라 Space가 읽을 권한이 필요하다)
@@ -41,13 +39,16 @@ import sys
 import threading
 from pathlib import Path
 
-import gradio as gr
-from transformers import TextIteratorStreamer
-
 # Pod에서는 ops/의 상위(리포지터리 루트), Space에서는 app.py 옆에 aib/가 있다.
 _here = Path(__file__).resolve().parent
 sys.path[:0] = [str(_here), str(_here.parent)]
+# aib를 gradio·transformers보다 먼저 불러온다. 허브 캐시 위치(HF_HOME)를 aib/__init__.py가
+# 정하는데, 허깅페이스 라이브러리는 처음 import될 때 그 값을 고정하기 때문이다.
 from aib import config  # noqa: E402
+
+import gradio as gr  # noqa: E402
+from transformers import TextIteratorStreamer  # noqa: E402
+
 from aib.modeling import attach_plugins, load_model, load_tokenizer, use_plugin  # noqa: E402
 from aib.prompts import BASIC_SYSTEM, PLUGIN_PROMPTS  # noqa: E402
 

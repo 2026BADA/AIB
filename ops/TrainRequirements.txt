@@ -1,13 +1,13 @@
-# Runpod 학습·평가 환경 (pip install -q --break-system-packages -r ops/train_requirements.txt)
+# Runpod 학습·평가 환경 (pip install -q --break-system-packages -r ops/TrainRequirements.txt)
 # EXAONE 3.5 커스텀 코드가 transformers 4.43.x에서만 안정적으로 동작하므로 버전을 고정한다.
-# pip install -U 는 쓰지 않는다. 설치 후 python ops/smoke.py 로 확인한다.
+# pip install -U 는 쓰지 않는다. 설치 후 python -u ops/check.py 로 확인한다.
 transformers==4.43.1
 tokenizers<0.20
 peft==0.12.0
 accelerate==0.33.0
 datasets==2.21.0
 # 컨테이너(CUDA 12.8 / torch 2.8 / triton 3.4)에서 0.43.x는 import부터 실패한다.
-bitsandbytes>=0.50.0
+bitsandbytes==0.51.0
 huggingface_hub
 # 평가 (EvalScript02 요약 지표)
 rouge-score

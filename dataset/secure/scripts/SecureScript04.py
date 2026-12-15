@@ -1,13 +1,13 @@
 """
 [SecureScript04] 세큐어 플러그인 학습 (QLoRA)
 
-실행 위치: Runpod A40 (GPU 필요)
+실행 위치: Runpod H100 (GPU 필요)
 입력:  /workspace/AIB-1.1-7.8B   AIB 1.1 기본 모델 (BasicScript03 결과, 읽기만 한다)
        dataset/secure/processed/1.0/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
        test.jsonl은 평가 전용이라 학습에 쓰지 않는다.
 출력:  /workspace/AIB-1.1-Secure-ckpt/  체크포인트
        /workspace/AIB-1.1-Secure-LoRA/  플러그인 (이것이 최종 산출물이다)
-다음:  eval/EvalScript02.py --tasks secure --plugin secure, ops/upload_hf.py
+다음:  eval/EvalScript02.py --tasks secure --plugin ..., ops/hub.py models
 
 플러그인은 기본 모델에 병합하지 않는다. 쓰는 쪽에서 기본 모델을 한 번 올리고 필요한 플러그인만
 붙였다 뗐다 한다(aib/modeling.attach_plugins). 그래서 병합 스크립트가 없다.
@@ -20,9 +20,10 @@
     코드 결함이 아니어서 학습을 진행하기로 했다. 해당 유형의 평가 신뢰도는 낮다.
 
 사용법:
-    cd /workspace/AIB/dataset/secure/processed/1.0 && unzip -o dataset.zip
-    cd /workspace/AIB && mkdir -p /workspace/logs
-    nohup python -u dataset/secure/scripts/SecureScript04.py >> /workspace/logs/secure.log 2>&1 &
+    보통은 ops/pipeline.sh d100 --secure가 d100 병합 직후 실행한다 (자동 재개, 평가·업로드까지).
+    직접 실행할 때 (데이터는 dataset.zip을 먼저 푼다):
+        cd /workspace/AIB
+        nohup python -u dataset/secure/scripts/SecureScript04.py >> /workspace/logs/secure.log 2>&1 &
 
     같은 명령을 다시 실행하면 마지막 체크포인트에서 이어진다.
 
