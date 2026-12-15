@@ -51,7 +51,7 @@ def load_model(model_path, precision: str = "bf16"):
 def attach_plugins(model, plugins: dict):
     """기본 모델에 플러그인(LoRA 어댑터)을 병합하지 않고 붙인다.
 
-    plugins: {구분명: 어댑터 경로 또는 허브 ID}. 예) {"secure": "2026BADA/AIB-1.1-Secure-LoRA"}
+    plugins: {구분명: 어댑터 경로 또는 허브 ID}. 예) {"secure": "BADA-AI/AIB-1.1-Secure-LoRA"}
     반환값은 PeftModel이다. 쓸 플러그인은 use_plugin()으로 고른다.
     """
     from peft import PeftModel

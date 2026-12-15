@@ -48,7 +48,7 @@ DATA = REPO / "dataset" / "secure" / "processed"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default=str(config.merged_dir(config.BASIC_NAME)),
-                    help="기본 모델 폴더 또는 허브 ID (예: 2026BADA/AIB-1.1-7.8B)")
+                    help="기본 모델 폴더 또는 허브 ID (예: BADA-AI/AIB-1.1-7.8B)")
     args = ap.parse_args()
 
     is_local_path = args.base.startswith(("/", ".")) or Path(args.base).exists()

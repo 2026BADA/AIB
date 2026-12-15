@@ -1,5 +1,5 @@
 """
-학습 산출물을 Hugging Face Hub의 BADA AI 조직(ID: 2026BADA)에 업로드한다.
+학습 산출물을 Hugging Face Hub의 BADA 조직(ID: BADA-AI)에 업로드한다.
 
 Runpod Pod은 켜져 있기만 해도 과금되고, Terminate하면 볼륨까지 사라진다.
 산출물을 허브로 빼두어야 Pod 상태와 무관하게 작업을 이어갈 수 있다.

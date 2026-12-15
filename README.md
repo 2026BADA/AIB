@@ -17,7 +17,7 @@
 **자료:**
 
 * [GitHub 리포지터리](https://github.com/2026BADA/AIB)
-* [허깅페이스 조직 BADA AI](https://huggingface.co/2026BADA) (저장소는 private)
+* [허깅페이스 조직 BADA](https://huggingface.co/BADA-AI) (저장소는 private)
 * [베이스 모델: EXAONE-3.5-7.8B-Instruct](https://huggingface.co/LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct)
 * [EXAONE 3.5 기술 보고서](https://arxiv.org/abs/2412.04862)
 
@@ -83,7 +83,7 @@ AIB 1.1은 EXAONE-3.5-7.8B-Instruct에 요약, 자료 기반 질의응답, 일�
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-REPO = "2026BADA/AIB-1.1-7.8B"
+REPO = "BADA-AI/AIB-1.1-7.8B"
 tokenizer = AutoTokenizer.from_pretrained(REPO, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(REPO, trust_remote_code=True,
                                              torch_dtype="bfloat16", device_map="auto")
@@ -98,7 +98,7 @@ print(tokenizer.decode(model.generate(inputs, max_new_tokens=512)[0][inputs.shap
                        skip_special_tokens=True))
 ```
 
-저장소가 private이므로 BADA AI 조직 구성원의 토큰(`HF_TOKEN`)이 필요하다. 리포지터리의 `aib/modeling.py`를 쓰면 4bit 로드와 플러그인 연결까지 한 줄로 할 수 있다([공통 규범 4](#4-플러그인-쓰기와-만들기)).
+저장소가 private이므로 BADA 조직(`BADA-AI`) 구성원의 토큰(`HF_TOKEN`)이 필요하다. 리포지터리의 `aib/modeling.py`를 쓰면 4bit 로드와 플러그인 연결까지 한 줄로 할 수 있다([공통 규범 4](#4-플러그인-쓰기와-만들기)).
 
 ## 학습 정보
 
@@ -148,7 +148,7 @@ print(tokenizer.decode(model.generate(inputs, max_new_tokens=512)[0][inputs.shap
 ```bibtex
 @misc{bada2026aib,
     title  = {AIB: Korean Assistant Fine-tuned from EXAONE 3.5},
-    author = {{BADA AI, Bugil High School}},
+    author = {{BADA, Bugil High School}},
     year   = {2026},
     url    = {https://github.com/2026BADA/AIB}
 }

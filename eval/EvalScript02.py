@@ -14,7 +14,7 @@
 
     # 기존 AIB 1.0(구 AIB-Core)과 EXAONE 베이스를 같은 조건으로
     python eval/EvalScript02.py --system legacy \
-        --model 2026BADA/AIB-1.0-7.8B --alias AIB-1.0 \
+        --model BADA-AI/AIB-1.0-7.8B --alias AIB-1.0 \
         --model LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct --alias EXAONE
 
     # 플러그인을 붙여서 (기본 모델 + 세큐어 플러그인)
