@@ -8,8 +8,8 @@
 # 원본은 건드리지 않으므로 몇 번을 돌려도 안전하다.
 #
 # /workspace/logs 규약
-#   basic.log     기본 모델 학습 원본 (중단·재개 경계는 ===== 구분선으로 표시)
-#   merge.log     병합 원본
+#   basic-{규모}.log  기본 모델 학습 원본 (예: basic-d100.log. 중단·재개 경계는 ===== 구분선)
+#   merge-{규모}.log  병합 원본
 #   secure.log    Secure 플러그인 학습 원본
 #   pipeline.log  위 셋을 단계 순으로 이어붙인 통합 원본   <- 이 스크립트가 생성
 #   timeline.log  핵심 이벤트만 뽑은 읽기용 요약           <- 이 스크립트가 생성
@@ -23,7 +23,7 @@ LOGDIR="${LOGDIR:-/workspace/logs}"
 cd "$LOGDIR"
 
 {
-    for f in basic.log merge.log secure.log; do
+    for f in basic-*.log merge-*.log secure.log; do
         [ -f "$f" ] || continue
         printf '\n########## %s (최종수정 %s) ##########\n\n' \
                "$f" "$(stat -c %y "$f" | cut -d. -f1)"

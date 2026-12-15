@@ -3,7 +3,7 @@
 
 실행 위치: Runpod A40 (GPU 필요)
 입력:  /workspace/AIB-1.1-7.8B   AIB 1.1 기본 모델 (BasicScript03 결과, 읽기만 한다)
-       dataset/secure/processed/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
+       dataset/secure/processed/1.0/train.jsonl, valid.jsonl (dataset.zip을 풀어서)
        test.jsonl은 평가 전용이라 학습에 쓰지 않는다.
 출력:  /workspace/AIB-1.1-Secure-ckpt/  체크포인트
        /workspace/AIB-1.1-Secure-LoRA/  플러그인 (이것이 최종 산출물이다)
@@ -20,7 +20,7 @@
     코드 결함이 아니어서 학습을 진행하기로 했다. 해당 유형의 평가 신뢰도는 낮다.
 
 사용법:
-    cd /workspace/AIB/dataset/secure/processed && unzip -o dataset.zip
+    cd /workspace/AIB/dataset/secure/processed/1.0 && unzip -o dataset.zip
     cd /workspace/AIB && mkdir -p /workspace/logs
     nohup python -u dataset/secure/scripts/SecureScript04.py >> /workspace/logs/secure.log 2>&1 &
 
@@ -42,7 +42,7 @@ from aib.prompts import PLUGIN_PROMPTS  # noqa: E402
 from aib.training import TrainSettings, run  # noqa: E402
 
 PLUGIN = "secure"
-DATA = REPO / "dataset" / "secure" / "processed"
+DATA = config.data_dir("secure")  # dataset/secure/processed/1.0/ (1.0 데이터 그대로 사용)
 
 
 def main():
@@ -72,8 +72,10 @@ def main():
         grad_accum=4,                # 실질 배치 16
         eval_batch_size=8,
         max_seq_length=1024,         # 문자 메시지는 짧다
+        load_best=True,              # 2 epoch라 과적합되면 eval_loss가 가장 낮던 지점을 쓴다
     ))
-    print("다음 단계: eval/EvalScript02.py --tasks secure --plugin secure")
+    print(f"다음 단계: python eval/EvalScript02.py --out results/{config.AIB_VERSION} --tasks secure "
+          f"--model {args.base} --plugin {config.adapter_dir(name)} --alias AIB-{config.AIB_VERSION}+Secure")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 """
 [SecureScript03] Secure Script 3/3 -- Audit
 역할: interim/ 전체(Prepare+Build 산출물) 검증과 최종 문서화(manifest·DATASET_CARD 갱신 포함)
-      + processed/ 학습용 jsonl과의 교차 검증(최종 게이트)
+      + processed/{버전}/ 학습용 jsonl과의 교차 검증(최종 게이트)
 포함 검사: 라벨/피싱유형 일관성, 개인정보 잔존, 세부유형 표본부족, split 커버리지,
           url_reputation(raw/url_reputation/)의 신뢰/악성 도메인 중복·상한·상호충돌
 관련 문서: README.md의 "Model Card: Secure 플러그인"
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/secure/interim/ (SecureScript01+SecureScript02 산출물 전체),
-      dataset/secure/processed/{train,valid,test}.jsonl,
+      dataset/secure/processed/1.0/{train,valid,test}.jsonl,
       dataset/secure/raw/url_reputation/
 출력: dataset/secure/interim/reports/, dataset/secure/interim/manifest.json
 이전 단계: SecureScript02 (Build)
@@ -26,6 +26,7 @@ import hashlib
 import json
 import re
 from datetime import datetime, timezone
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -34,9 +35,11 @@ import pandas as pd
 from SecureModule01 import normal_message_sensitive_content_tags
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1]))  # 리포지터리 루트
+from aib import config  # noqa: E402
 INTERIM = ROOT / "interim"
 REPORTS = INTERIM / "reports"
-PROCESSED = ROOT / "processed"
+PROCESSED = config.data_dir("secure")  # processed/1.0/ (aib/config.py DATA_VERSION)
 QUEUE_DIR = INTERIM / "review_queues"
 URL_REPUTATION = ROOT / "raw" / "url_reputation"
 

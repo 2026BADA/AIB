@@ -2,13 +2,13 @@
 [SecureScript02] Secure Script 2/3 -- Build
 역할: interim/의 정제본을 최종 라벨로 확정하고(포함/수동검토/제외 판정),
       수동검토 대상은 같은 자리에서 우선순위(P0~P2)·유형 버킷까지 함께 매긴다.
-출력 구조: processed/ 최상위엔 학습용 jsonl 3개만 두고(basic과 동일한 평면 구조),
+출력 구조: processed/{버전}/ 폴더엔 학습용 jsonl 3개만 두고(basic과 동일한 평면 구조),
           검토·감사·부가자료는 전부 interim/ 밑에 둔다(SecureScript01의 정리본과 같은 위치).
 관련 문서: README.md의 "Model Card: Secure 플러그인"
 
 실행 위치: 로컬 (GPU 불필요)
 입력: dataset/secure/interim/clean_messages_dedup.csv
-출력: dataset/secure/processed/{train,valid,test}.jsonl, processed/dataset.zip
+출력: dataset/secure/processed/1.0/{train,valid,test}.jsonl, dataset.zip
       (개별 jsonl은 용량과 무관하게 재생성 대상이라 git 추적 제외, dataset.zip만 추적.
        basic과 동일 패턴 -- Runpod에서는 git pull 후 이 zip만 풀면 학습 입력이 갖춰진다),
       dataset/secure/interim/** (messages_all.csv, messages_train_ready.csv,
@@ -30,6 +30,7 @@ import re
 import shutil
 import zipfile
 from collections import Counter
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -39,8 +40,10 @@ from SecureModule01 import normal_message_sensitive_content_tags
 from SecureModule02 import current_type, review_row
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parents[1]))  # 리포지터리 루트
+from aib import config  # noqa: E402
 INTERIM = ROOT / "interim"
-PROCESSED = ROOT / "processed"
+PROCESSED = config.data_dir("secure")  # processed/1.0/ (aib/config.py DATA_VERSION)
 REPORTS = INTERIM / "reports"
 QUEUE_DIR = INTERIM / "review_queues"
 
@@ -767,7 +770,7 @@ def write_reports(
     card = [
         "# AIB Final Fine-Tuning Dataset",
         "",
-        "`processed/`는 `interim/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
+        f"`processed/{config.DATA_VERSION['secure']}/`은 `interim/`의 약지도 결과를 표본 검수 정책으로 다시 정리한",
         "파인튜닝 기준 데이터셋입니다. 첫 학습에는 이 디렉터리의 `{train,valid,test}.jsonl`을",
         "사용합니다. 감사·검토·부가자료는 전부 `interim/` 밑에 있습니다.",
         "",

@@ -6,6 +6,10 @@
 import os
 
 os.environ.setdefault("HF_HUB_ENABLE_HF_TRANSFER", "0")
+# Runpod에서는 허브 캐시를 볼륨(/workspace)에 둔다. 컨테이너 디스크는 작고 Pod을 재시작하면
+# 지워지므로, 여기 두지 않으면 15.6GB 베이스를 매번 다시 받거나 디스크가 찬다.
+if os.path.isdir("/workspace"):
+    os.environ.setdefault("HF_HOME", "/workspace/.cache/huggingface")
 
 import torch  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig  # noqa: E402

@@ -13,20 +13,9 @@ BASIC_SYSTEM = (
     "LG AI Research의 EXAONE-3.5-7.8B-Instruct를 기반으로 파인 튜닝한 인공지능 모델입니다."
 )
 
-# AIB 1.0(구 AIB-Core, 2026-08 학습)이 실제로 학습한 시스템 프롬프트.
-# 새 학습에는 쓰지 않는다. 기존 모델을 학습 조건 그대로 평가할 때만 쓴다.
-LEGACY_SYSTEM = "You are EXAONE model from LG AI Research, a helpful assistant."
-
 # Secure 플러그인의 시스템 프롬프트와 지시문.
 SECURE_SYSTEM = "당신은 한국어 문자 메시지 보안 분석 도우미입니다."
 SECURE_INSTRUCTION = "다음 문자 메시지가 스미싱인지 판단하고, 위험도와 대응 방법을 쉽게 설명하세요."
-
-# 평가에서 --system 으로 고르는 이름
-SYSTEM_PROMPTS = {
-    "aib": BASIC_SYSTEM,
-    "legacy": LEGACY_SYSTEM,
-    "none": None,
-}
 
 
 def basic_user(sample: dict) -> str:

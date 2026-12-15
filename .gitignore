@@ -21,17 +21,18 @@ __pycache__/
 # train/valid.jsonl은 GitHub 100MB 제한에 걸려 압축본 dataset.zip만 추적한다.
 # Runpod에서는 git pull 후 dataset.zip을 풀어 학습 입력을 얻는다.
 # dataset.zip은 위 전역 *.zip 규칙의 예외이므로 반드시 그 규칙보다 아래에 둔다.
+# processed/는 버전별 폴더(1.0 (invalid)/, 1.1/ ...)로 나눈다. 폴더 이름 = aib/config.py DATA_VERSION.
 # interim/은 이전 파이프라인(CORES01~03)의 중간 산출물 자리로, 지금은 쓰지 않는다.
 dataset/basic/interim/
-dataset/basic/processed/*.jsonl
-!dataset/basic/processed/dataset.zip
+dataset/basic/processed/*/*.jsonl
+!dataset/basic/processed/*/dataset.zip
 
 # dataset/secure: SecureScript01(Prepare) -> SecureScript02(Build) -> SecureScript03(Audit)
 # 으로 raw/에서 다시 만드는 산출물. interim/은 사람이 편집한 내용을 스크립트가 다시
 # 읽지 않는 순수 출력이라 통째로 제외한다. raw/url_reputation/은 수동 큐레이션 자료라 추적한다.
 dataset/secure/interim/
-dataset/secure/processed/*.jsonl
-!dataset/secure/processed/dataset.zip
+dataset/secure/processed/*/*.jsonl
+!dataset/secure/processed/*/dataset.zip
 
 # 개인 개발 기록. 로컬에만 두고 git으로 공유하지 않는다.
 review.md

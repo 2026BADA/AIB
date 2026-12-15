@@ -5,7 +5,8 @@
 입력:  dataset/basic/raw/chat/     KoAlpaca v1.0, v1.1
        dataset/basic/raw/qa/       KorQuAD 1.0 train
        dataset/basic/raw/summary/train/   AI Hub 문서요약 (신문기사·사설·법률)
-출력:  dataset/basic/processed/train.jsonl, valid.jsonl, dataset.zip
+출력:  dataset/basic/processed/{버전}/train.jsonl, valid.jsonl, dataset.zip
+       ({버전}은 aib/config.py DATA_VERSION. 지금은 1.1)
 다음:  BasicScript02 (학습, Runpod)
 
 사용법:
@@ -13,7 +14,19 @@
 
 한 건의 형식:
     {"task": "chat|qa|summary", "instruction": ..., "input": ..., "output": ...,
-     "source": 같은 원문에서 나온 데이터를 묶는 키}
+     "source": 같은 원문에서 나온 데이터를 묶는 키,
+     "scale": 이 데이터가 처음 들어가는 규모 (25, 50, 100, 200)}
+
+데이터 규모 실험 (소논문, results/1.2/exp)
+    학습 데이터를 기준량(100%)의 25%, 50%, 100%, 200%로 바꿔 학습한다. 작은 규모는 큰
+    규모에 그대로 포함된다(25% ⊂ 50% ⊂ 100% ⊂ 200%). 그래서 train.jsonl 하나에 200%를
+    모두 담고, 각 행의 scale에 그 행이 처음 들어가는 규모를 적는다. 50% 학습은
+    scale이 50 이하인 행만 쓴다(BasicScript02 --scale d50).
+      - 200%도 반복 없이 서로 다른 원문으로 채운다. 같은 데이터를 두 번 넣으면
+        규모가 아니라 epoch를 바꾼 것이 되기 때문이다.
+      - 과제 비율(대화·질의응답·요약)과 과제 안의 구성(KoAlpaca 장문/단문, 요약 도메인)은
+        모든 규모에서 같다.
+      - valid.jsonl은 모든 규모가 같은 것을 쓴다(100% 규모의 검증 분할).
 
 이전 버전(CORES01~03) 대비 바뀐 점:
     1. 학습/검증을 원문 단위로 나눈다. 같은 지문의 질문이 양쪽에 나뉘어 들어가
@@ -34,16 +47,21 @@ import random
 import re
 import zipfile
 from collections import Counter
+import sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]          # dataset/basic
+sys.path.insert(0, str(BASE.parents[1]))            # 리포지터리 루트
+from aib import config  # noqa: E402
+
 RAW = BASE / "raw"
-OUT = BASE / "processed"
+OUT = config.data_dir("basic")                     # processed/1.1/ (DATA_VERSION)
 
 SEED = 42
 VALID_RATIO = 0.10
 
-TARGET = {"chat": 17000, "qa": 17000, "summary": 27000}
+TARGET = {"chat": 17000, "qa": 17000, "summary": 27000}   # 기준량(100%). 원문 단위 분리 전
+SCALES = [25, 50, 100, 200]                                  # 기준량 대비 % (작은 것부터)
 CHAT_V11_SHARE = 0.6                                 # 장문 응답(v1.1) 비중
 SUMMARY_DOMAINS = {"신문기사": 0.60, "사설": 0.25, "법률": 0.15}
 
@@ -116,13 +134,17 @@ def build_chat(rng):
                 v11.append(sample("chat", row["instruction"].strip(), row["output"].strip()))
 
     v10, v11 = dedup(v10), dedup(v11)
-    n11 = min(len(v11), int(TARGET["chat"] * CHAT_V11_SHARE))
-    n10 = min(len(v10), TARGET["chat"] - n11)
-    rows = rng.sample(v11, n11) + rng.sample(v10, n10)
-    for r in rows:                       # 대화는 지시문 자체가 원문 단위다
-        r["source"] = "chat:" + short_hash(r["instruction"])
-    print(f"  일반 대화 {len(rows):,}건 (v1.1 {n11:,}, v1.0 {n10:,})")
-    return rows
+    total = TARGET["chat"] * max(SCALES) // 100
+    n11 = int(total * CHAT_V11_SHARE)
+    n10 = total - n11
+    if len(v11) < n11 or len(v10) < n10:
+        raise SystemExit(f"대화 원본 부족: v1.1 {len(v11):,}/{n11:,}, v1.0 {len(v10):,}/{n10:,}")
+    strata = {"v1.1": rng.sample(v11, n11), "v1.0": rng.sample(v10, n10)}
+    for rows in strata.values():
+        for r in rows:                   # 대화는 지시문 자체가 원문 단위다
+            r["source"] = "chat:" + short_hash(r["instruction"])
+    print(f"  일반 대화 {total:,}건 (v1.1 {n11:,}, v1.0 {n10:,})")
+    return strata
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -144,9 +166,12 @@ def build_qa(rng):
                 rows.append(sample("qa", instruction, answer, context,
                                    "korquad:" + short_hash(context)))
     rows = dedup(rows)
-    rows = rng.sample(rows, min(TARGET["qa"], len(rows)))
+    total = TARGET["qa"] * max(SCALES) // 100
+    if len(rows) < total:
+        raise SystemExit(f"질의응답 원본 부족: {len(rows):,}/{total:,}")
+    rows = rng.sample(rows, total)
     print(f"  질의응답 {len(rows):,}건")
-    return rows
+    return {"korquad": rows}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -213,6 +238,33 @@ def build_summary(rng, split="train", targets=None):
 # ─────────────────────────────────────────────────────────────────────────────
 # 학습/검증 분리: 원문(source) 단위
 # ─────────────────────────────────────────────────────────────────────────────
+def assign_scales(strata: dict) -> list:
+    """층(대화의 v1.1/v1.0, 요약의 도메인 등)마다 앞에서부터 잘라 규모를 매긴다.
+    각 층은 이미 무작위 순서이므로, 앞쪽 25%가 25% 규모, 그다음이 50% 규모에 새로 들어간다.
+    층마다 같은 비율로 자르므로 어느 규모에서나 과제 안의 구성이 같다."""
+    rows = []
+    for stratum in strata.values():
+        top = max(SCALES)
+        for i, r in enumerate(stratum):
+            r["scale"] = next(sc for sc in SCALES if i < len(stratum) * sc // top)
+            rows.append(r)
+    return rows
+
+
+def summary_strata(rng) -> dict:
+    """요약은 도메인별로 200% 규모를 뽑아 도메인을 층으로 쓴다."""
+    targets = {d: int(TARGET["summary"] * max(SCALES) // 100 * ratio)
+               for d, ratio in SUMMARY_DOMAINS.items()}
+    rows = build_summary(rng, split="train", targets=targets)
+    strata = {}
+    for r in rows:
+        strata.setdefault(r["source"].split(":")[1], []).append(r)
+    for domain, quota in targets.items():
+        if len(strata.get(domain, [])) < quota:
+            raise SystemExit(f"요약 원본 부족: {domain} {len(strata.get(domain, [])):,}/{quota:,}")
+    return strata
+
+
 def is_valid_source(source: str) -> bool:
     """source 해시로 정하므로 실행할 때마다 같은 원문이 같은 쪽으로 간다."""
     return int(hashlib.md5(source.encode("utf-8")).hexdigest(), 16) % 1000 < VALID_RATIO * 1000
@@ -226,11 +278,12 @@ def write_jsonl(path: Path, rows):
 
 def report(train, valid):
     print("\n─── 결과 ───")
-    print(f"train {len(train):,}건 / valid {len(valid):,}건")
-    for name, rows in (("train", train), ("valid", valid)):
-        print(f"  {name} 과제별:", dict(Counter(r["task"] for r in rows)))
-    levels = Counter(r["level"] for r in train if r["task"] == "summary")
-    print("  train 요약 길이 지시문:", dict(levels))
+    print(f"valid {len(valid):,}건 (모든 규모 공통):", dict(Counter(r["task"] for r in valid)))
+    for sc in SCALES:
+        rows = [r for r in train if r["scale"] <= sc]
+        print(f"train d{sc:<3} {len(rows):>7,}건:", dict(Counter(r["task"] for r in rows)))
+    levels = Counter(r["level"] for r in train if r["task"] == "summary" and r["scale"] <= 100)
+    print("  d100 요약 길이 지시문:", dict(levels))
     overlap = {r["source"] for r in train} & {r["source"] for r in valid}
     print(f"  학습·검증 공통 원문: {len(overlap)}건 (0이어야 한다)")
     if overlap:
@@ -239,16 +292,18 @@ def report(train, valid):
 
 def main():
     rng = random.Random(SEED)
-    print("[1/3] 일반 대화")
-    chat = build_chat(rng)
+    print(f"[1/3] 일반 대화 (최대 규모 {max(SCALES)}%)")
+    chat = assign_scales(build_chat(rng))
     print("[2/3] 질의응답")
-    qa = build_qa(rng)
+    qa = assign_scales(build_qa(rng))
     print("[3/3] 요약")
-    summary = build_summary(rng)
+    summary = assign_scales(summary_strata(rng))
 
     rows = chat + qa + summary
     rng.shuffle(rows)
-    valid = [r for r in rows if is_valid_source(r["source"])]
+    # 원문 해시로 학습/검증을 나눈다. 검증은 100% 규모 안의 것만 쓰고(모든 규모 공통),
+    # 100% 밖에서 검증 쪽으로 떨어진 행은 버린다(그 원문은 어느 학습에도 들어가지 않는다).
+    valid = [r for r in rows if is_valid_source(r["source"]) and r["scale"] <= 100]
     train = [r for r in rows if not is_valid_source(r["source"])]
     report(train, valid)
 

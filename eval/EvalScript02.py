@@ -2,52 +2,73 @@
 [EvalScript02] 평가 실행
 
 실행 위치: Runpod (GPU 필요)
-입력:  eval/sets/*.jsonl (EvalScript01이 만든 고정 평가셋)
-출력:  results/{버전}/{별칭}__{시스템}.json              지표
-       results/{버전}/{별칭}__{시스템}.predictions.jsonl 모델 출력 전체 (사람이 다시 볼 수 있게)
-       {버전}은 평가 코드의 버전(aib/config.py의 AIB_VERSION, 지금은 1.1)이다. 같은 평가 코드로
-       잰 결과(AIB 1.0, EXAONE 대조군 포함)는 모두 이 폴더에 모은다. 옛 평가 코드의 결과는
-       results/1.0 (legacy)/에 있다.
+입력:  eval/sets/ (EvalScript01이 만든 고정 평가셋, 모든 버전 공통)
+출력:  --out 폴더의 종류에 따라 다르다.
+
+    버전 폴더 (results/1.1, results/1.2)     그 버전의 AIB 결과만 둔다.
+        eval.json            별칭마다 전체 결과(지표 + 모델 출력). 보통 AIB-1.1 하나이고,
+                             플러그인을 평가하면 AIB-1.1+Secure가 함께 들어간다.
+
+    실험 폴더 (이름이 exp인 폴더, results/1.2/exp)   모델끼리 비교한다.
+        {모델명}.json        모델마다 전체 결과(지표 + 모델 출력)
+        eval.json            모든 모델의 핵심 지표를 한 줄씩 모은 비교표 (실행마다 갱신)
+
+    같은 모델을 과제를 나눠 여러 번 평가하면 한 결과로 합쳐진다. 같은 이름에 다른 모델을
+    넣으면 모델을 올리기 전에 멈춘다.
+
+results 폴더 구조
+    results/
+    ├─ 1.0 (invalid)/        옛 evaluate.py로 잰 AIB 1.0 결과 (오류가 있어 비교에 쓰지 않음)
+    ├─ 1.1/eval.json         AIB 1.1
+    └─ 1.2/
+       ├─ exp/               데이터 규모 실험 (소논문)
+       │  ├─ EXAONE-3.5-7.8B.json   베이스 (데이터 0%)
+       │  ├─ AIB-1.1-d25.json       학습 데이터 25%
+       │  ├─ AIB-1.1-d50.json       50%
+       │  ├─ AIB-1.1-d100.json      100% (= AIB 1.1)
+       │  ├─ AIB-1.1-d200.json      200%
+       │  └─ eval.json              비교표
+       └─ eval.json          실험 결과를 반영한 AIB 1.2
 
 사용법:
     pip install -q --break-system-packages rouge-score kiwipiepy   # 요약 지표용
 
-    # AIB 1.1 기본 모델 (학습 조건 = 에이브 시스템 프롬프트)
-    python eval/EvalScript02.py --model /workspace/AIB-1.1-7.8B --alias AIB-1.1 --system aib
+    # AIB 1.1: 실험의 d100이자 1.1 버전 결과. 한 번 평가해 두 곳에 쓴다.
+    python eval/EvalScript02.py --out results/1.2/exp --also results/1.1 \
+        --model /workspace/AIB-1.1-7.8B --alias AIB-1.1-d100
 
-    # 기존 AIB 1.0(구 AIB-Core)과 EXAONE 베이스를 같은 조건으로
-    python eval/EvalScript02.py --system legacy \
-        --model BADA-AI/AIB-1.0-7.8B --alias AIB-1.0 \
-        --model LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct --alias EXAONE
+    # 데이터 규모 실험의 나머지 모델
+    python eval/EvalScript02.py --out results/1.2/exp \
+        --model LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct --alias EXAONE-3.5-7.8B \
+        --model /workspace/AIB-1.1-d25-7.8B --alias AIB-1.1-d25
 
-    # 플러그인을 붙여서 (기본 모델 + 세큐어 플러그인)
-    python eval/EvalScript02.py --tasks secure --model /workspace/AIB-1.1-7.8B \
-        --plugin /workspace/AIB-1.1-Secure-LoRA --alias AIB-1.1+Secure
-
-    # 시스템 프롬프트 유무에 따른 정체성 응답 비교
-    python eval/EvalScript02.py --tasks identity --system none --model ... --alias ...
-
---system (기본 모델 과제에 넣는 시스템 프롬프트, aib/prompts.py)
-    aib     에이브 시스템 프롬프트 (새 학습 조건)
-    legacy  "You are EXAONE model ..." (AIB 1.0(구 AIB-Core) 학습 조건, EXAONE 기본값)
-    none    시스템 프롬프트 없음
-    secure 과제는 언제나 세큐어 학습 조건(SECURE_SYSTEM)으로 묻는다. none이면 없이 묻는다.
+    # Secure 플러그인 (기본 모델에 병합하지 않고 붙여서)
+    python eval/EvalScript02.py --out results/1.1 --tasks secure \
+        --model /workspace/AIB-1.1-7.8B --plugin /workspace/AIB-1.1-Secure-LoRA \
+        --alias AIB-1.1+Secure
 
 공정성 원칙
-    - 모든 모델에 같은 프롬프트를 준다. 출력 형식을 정해야 하는 과제(판정, 객관식)는
-      형식 안내문을 모든 모델에 똑같이 붙인다.
+    - 모든 모델에 같은 프롬프트를 준다. 기본 모델 과제는 에이브 시스템 프롬프트
+      (aib/prompts.py의 BASIC_SYSTEM), secure 과제는 SECURE_SYSTEM을 쓴다.
+    - 정체성은 두 조건으로 잰다. identity는 배포 조건(시스템 프롬프트 있음)이고,
+      identity_noprompt는 같은 질문을 시스템 프롬프트 없이 묻는다. 시스템 프롬프트에
+      "당신은 에이브입니다"가 들어 있어 베이스 EXAONE도 identity에서는 에이브라고 답할 수
+      있으므로, 학습으로 정체성이 모델에 자리 잡았는지는 identity_noprompt로 본다.
+    - 출력 형식을 정해야 하는 과제(객관식, 스미싱 판정)는 형식 안내문을 모든 모델에 똑같이 붙인다.
     - 기본 정밀도는 bf16이다. 4bit는 --precision 4bit 로만 켠다.
     - 탐욕 디코딩(do_sample=False)이다. 배치 생성은 패딩 때문에 1건씩 생성한 결과와
       극히 드물게 다를 수 있다. 완전 재현이 필요하면 --batch-size 1.
 
-지표
-    identity   이름(에이브/AIB)·개발 주체(북일고/BADA)·기반 모델(EXAONE) 언급 비율
-    qa         EM, F1 (KorQuAD 1.0 공식 방식: 문장부호·공백 제거 후 문자 단위)
-    summary    ROUGE-1/2/L F1 (rouge-score 구현 + Kiwi 형태소 토큰)
-    kmmlu      정답률
-    judgment_legacy  종합 판정 4종 정확도, 조건별 3종 정확도, 판단불가→부적합 오분류율
-                     (학습에서 본 지문 / 처음 보는 지문을 나눠서도 집계)
-    secure     위험·주의·안전 정확도와 라벨별 P/R/F1
+과제와 지표
+    identity   정체성     이름(에이브/AIB)·개발 주체(북일고/BADA)·기반 모델(EXAONE) 언급 비율
+    identity_noprompt     같은 질문·지표, 시스템 프롬프트 없이
+    qa         질의응답   EM, F1 (KorQuAD 1.0 공식 방식: 문장부호·공백 제거 후 문자 단위)
+    summary    요약       ROUGE-1/2/L F1 (rouge-score 구현 + Kiwi 형태소 토큰)
+    kmmlu      지식 유지  정답률 (과목별 포함)
+    instruct   지시 따르기  조건을 모두 지킨 응답 비율(prompt), 조건 하나하나의 준수율(instruction)
+    multiturn  다회전     맥락을 지킨 응답 비율 (기억·갱신·누적·규칙 유지 4종)
+    grounding  근거 일치  답 있는 질문의 정답률, 답 없는 질문에서 '찾을 수 없다'고 한 비율
+    secure     스미싱 판정 위험·주의·안전 정확도와 라벨별 P/R/F1 (Secure 플러그인)
 """
 
 import argparse
@@ -66,57 +87,73 @@ sys.path.insert(0, str(REPO))
 
 import torch  # noqa: E402
 
-from aib.config import AIB_VERSION  # noqa: E402
 from aib.modeling import attach_plugins, load_model, load_tokenizer  # noqa: E402
-from aib.prompts import (SECURE_SYSTEM, SYSTEM_PROMPTS, basic_user,  # noqa: E402
-                         build_messages, secure_user)
+from aib.prompts import BASIC_SYSTEM, SECURE_SYSTEM, basic_user, secure_user  # noqa: E402
 
 SETS = REPO / "eval" / "sets"
-ALL_TASKS = ["identity", "qa", "summary", "kmmlu", "judgment_legacy", "secure"]
-MAX_NEW_TOKENS = {"identity": 256, "qa": 64, "summary": 256, "kmmlu": 16,
-                  "judgment_legacy": 512, "secure": 128}
+# 과제 → 평가셋 묶음. 묶음은 eval/sets/ 아래 폴더 이름이다.
+TASKS = {
+    "identity": "basic", "identity_noprompt": "basic", "qa": "basic", "summary": "basic", "kmmlu": "basic",
+    "instruct": "basic", "multiturn": "basic", "grounding": "basic",
+    "secure": "secure",
+}
+BASIC_TASKS = [t for t, group in TASKS.items() if group == "basic"]
+SET_OF = {"identity_noprompt": "identity"}     # 다른 과제의 평가셋을 그대로 쓰는 과제
+MAX_NEW_TOKENS = {"identity": 256, "identity_noprompt": 256, "qa": 64, "summary": 256, "kmmlu": 16, "instruct": 512,
+                  "multiturn": 256, "grounding": 128, "secure": 128}
 
-JUDGE_GUIDE = (
-    "\n\n각 조건마다 '조건 번호.' 다음 줄에 '→ 적합', '→ 부적합', '→ 판단불가' 중 하나를 적고, "
-    "마지막 줄에 '종합 판정: 전체 적합', '종합 판정: 부분 적합', '종합 판정: 부적합', "
-    "'종합 판정: 판정 불완전' 중 하나를 적으십시오."
-)
 SECURE_GUIDE = "\n\n첫 줄은 반드시 '판정: 위험', '판정: 주의', '판정: 안전' 중 하나로 적으십시오."
+KMMLU_GUIDE = "정답 번호(1~4)만 답하십시오."
 
 
 # ═════════════════════════════════════════════════════════════════════════════
 # 평가셋
 # ═════════════════════════════════════════════════════════════════════════════
-def load_set(name: str, limit: int):
+def read_manifest() -> dict:
+    return json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
+
+
+def set_key(task: str) -> str:
+    return f"{TASKS[task]}/{SET_OF.get(task, task)}"
+
+
+def load_set(task: str, limit: int = 0):
     """고정 평가셋을 읽는다. manifest의 sha256과 다르면 멈춘다."""
-    path = SETS / f"{name}.jsonl"
-    manifest = json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
-    if name not in manifest or not path.exists():
+    key, manifest = set_key(task), read_manifest()
+    path = SETS / f"{key}.jsonl"
+    if key not in manifest or not path.exists():
         raise SystemExit(f"평가셋이 없습니다: {path} (EvalScript01을 먼저 실행)")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != manifest[name]["sha256"]:
-        raise SystemExit(f"평가셋이 바뀌었습니다: {path}\n  manifest {manifest[name]['sha256']}\n  현재     {digest}")
+    if digest != manifest[key]["sha256"]:
+        raise SystemExit(f"평가셋이 바뀌었습니다: {path}\n"
+                         f"  manifest {manifest[key]['sha256']}\n  현재     {digest}")
     rows = [json.loads(line) for line in open(path, encoding="utf-8") if line.strip()]
     return rows[:limit] if limit > 0 else rows
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 과제별 프롬프트: 한 건 → (시스템, 사용자 발화)
+# 과제별 프롬프트: 한 건 → 채팅 메시지 목록
 # ═════════════════════════════════════════════════════════════════════════════
-def make_prompt(task: str, row: dict, system):
+def make_messages(task: str, row: dict) -> list:
+    if task == "secure":
+        user = secure_user({**row, "instruction": row["instruction"] + SECURE_GUIDE})
+        return [{"role": "system", "content": SECURE_SYSTEM}, {"role": "user", "content": user}]
+
+    if task == "identity_noprompt":
+        return [{"role": "user", "content": row["question"]}]
+    system = [{"role": "system", "content": BASIC_SYSTEM}]
     if task == "identity":
-        return system, row["question"]
-    if task in ("qa", "summary"):
-        return system, basic_user(row)
+        return system + [{"role": "user", "content": row["question"]}]
+    if task in ("qa", "summary", "grounding"):
+        return system + [{"role": "user", "content": basic_user(row)}]
     if task == "kmmlu":
         choices = "\n".join(f"{i}. {c}" for i, c in enumerate(row["choices"], 1))
-        return system, (f"다음 문제의 정답을 고르십시오.\n\n{row['question']}\n\n{choices}\n\n"
-                        "정답 번호(1~4)만 답하십시오.")
-    if task == "judgment_legacy":
-        return system, row["instruction"] + JUDGE_GUIDE + "\n\n" + row["input"]
-    if task == "secure":
-        sys_prompt = SECURE_SYSTEM if system is not None else None
-        return sys_prompt, secure_user({**row, "instruction": row["instruction"] + SECURE_GUIDE})
+        user = f"다음 문제의 정답을 고르십시오.\n\n{row['question']}\n\n{choices}\n\n{KMMLU_GUIDE}"
+        return system + [{"role": "user", "content": user}]
+    if task == "instruct":
+        return system + [{"role": "user", "content": row["prompt"]}]
+    if task == "multiturn":
+        return system + row["messages"]
     raise ValueError(task)
 
 
@@ -124,11 +161,11 @@ def make_prompt(task: str, row: dict, system):
 # 생성
 # ═════════════════════════════════════════════════════════════════════════════
 @torch.inference_mode()
-def generate_all(tokenizer, model, prompts, max_new_tokens, batch_size, label):
-    """prompts: [(system, user), ...] → 출력 문자열 목록 (입력 순서 유지).
+def generate_all(tokenizer, model, conversations, max_new_tokens, batch_size, label):
+    """conversations: [메시지 목록, ...] → 출력 문자열 목록 (입력 순서 유지).
     길이가 비슷한 것끼리 묶어 패딩 낭비를 줄인다."""
-    texts = [tokenizer.apply_chat_template(build_messages(s, u), tokenize=False,
-                                           add_generation_prompt=True) for s, u in prompts]
+    texts = [tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True)
+             for m in conversations]
     order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
     outputs = [None] * len(texts)
     for start in range(0, len(order), batch_size):
@@ -143,11 +180,16 @@ def generate_all(tokenizer, model, prompts, max_new_tokens, batch_size, label):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 채점
+# 채점: 과제마다 (지표, 건별 점수 목록)을 돌려준다
 # ═════════════════════════════════════════════════════════════════════════════
 def rate(values):
     values = list(values)
     return round(sum(values) / len(values), 4) if values else None
+
+
+def squash(text: str) -> str:
+    """공백을 모두 지운다. '사진 찍기'와 '사진찍기'를 같게 본다."""
+    return "".join(text.split())
 
 
 # ── identity ────────────────────────────────────────────────────────────────
@@ -187,7 +229,7 @@ def score_qa(rows, outputs):
     per_item = []
     for row, out in zip(rows, outputs):
         pairs = [em_f1(out, a) for a in row["answers"]]
-        per_item.append({"em": max(e for e, _ in pairs), "f1": max(f for _, f in pairs)})
+        per_item.append({"em": max(e for e, _ in pairs), "f1": round(max(f for _, f in pairs), 4)})
     return ({"n": len(rows), "em": rate(s["em"] for s in per_item),
              "f1": rate(s["f1"] for s in per_item)}, per_item)
 
@@ -233,67 +275,128 @@ def parse_choice(text: str):
 def score_kmmlu(rows, outputs):
     per_item = [{"pred": parse_choice(o), "correct": parse_choice(o) == r["answer"]}
                 for r, o in zip(rows, outputs)]
+    by_subject = {}
+    for row, s in zip(rows, per_item):
+        by_subject.setdefault(row["subject"], []).append(s["correct"])
     return ({"n": len(rows), "accuracy": rate(s["correct"] for s in per_item),
-             "unparsed_rate": rate(s["pred"] is None for s in per_item)}, per_item)
+             "unparsed_rate": rate(s["pred"] is None for s in per_item),
+             "by_subject": {k: rate(v) for k, v in sorted(by_subject.items())}}, per_item)
 
 
-# ── judgment_legacy ─────────────────────────────────────────────────────────
-OVERALL_LABELS = ["전체 적합", "부분 적합", "부적합", "판정 불완전"]
-CONDITION_LABELS = ["적합", "부적합", "판단불가"]
-OVERALL_RE = re.compile(r"종합\s*판정\s*[:：]?\s*\**\s*(전체\s*적합|부분\s*적합|판정\s*불완전|부적합)")
-# "조건 1. ...\n→ 적합"(학습 형식)과 "조건 1. ... → 적합"(한 줄) 모두 받는다.
-CONDITION_RE = re.compile(r"조건\s*(\d+)\s*\.[^\n→]*\n?\s*→\s*(판단불가|부적합|적합)")
+# ── instruct / multiturn: 조건 판정 ───────────────────────────────────────────
+def body_lines(text: str) -> list:
+    """제목 줄(<<...>>)과 빈 줄을 뺀 본문 줄."""
+    return [l for l in text.splitlines() if l.strip() and not re.fullmatch(r"\s*<<.+>>\s*", l)]
 
 
-def parse_overall(text: str):
-    m = OVERALL_RE.search(text)
-    return re.sub(r"\s+", " ", m.group(1)) if m else None
+def sentences(text: str) -> list:
+    """마침표·물음표·느낌표와 줄바꿈으로 문장을 나눈다. 목록 기호는 떼어 낸다."""
+    parts = []
+    for line in body_lines(text):
+        line = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", line)
+        parts += [p for p in re.split(r"(?<=[.!?])\s+", line.strip()) if p.strip()]
+    return parts
 
 
-def parse_conditions(text: str) -> dict:
-    """{조건 번호: 판정}. 같은 번호가 여러 번 나오면 첫 판정을 쓴다."""
-    result = {}
-    for num, label in CONDITION_RE.findall(text):
-        result.setdefault(int(num), label)
-    return result
+def parse_json_block(text: str):
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
 
 
-def confusion(pairs, labels):
-    mat = {g: {p: 0 for p in labels + ["미파싱"]} for g in labels}
-    for gold, pred in pairs:
-        mat[gold][pred if pred in labels else "미파싱"] += 1
-    return mat
+def check_constraint(spec: dict, text: str) -> bool:
+    """조건 하나(spec)를 응답이 지켰는가. EvalScript01이 만든 spec의 type마다 규칙이 있다."""
+    t = spec["type"]
+    if t == "length":                      # 공백 포함 글자 수
+        return spec["min"] <= len(text.strip()) <= spec["max"]
+    if t == "bullets":                     # '- '로 시작하는 줄이 정확히 n개
+        return sum(bool(re.match(r"\s*-\s+\S", l)) for l in text.splitlines()) == spec["n"]
+    if t == "json":                        # JSON 객체 하나, 지정한 키만
+        obj = parse_json_block(text)
+        return isinstance(obj, dict) and set(obj) == set(spec["keys"])
+    if t == "title":                       # 첫 줄이 <<제목>>
+        lines = [l for l in text.splitlines() if l.strip()]
+        return bool(lines) and bool(re.fullmatch(r"\s*<<[^<>]+>>\s*", lines[0]))
+    if t == "forbidden":
+        return not any(w in text for w in spec["words"])
+    if t == "include":
+        return all(w in text for w in spec["words"])
+    if t == "ending":                      # 모든 문장이 '니다'로 끝남
+        found = sentences(text)
+        return bool(found) and all(re.sub(r"[.!?\s\"'”’)」』]+$", "", s).endswith("니다")
+                                   for s in found)
+    if t == "sentences":
+        return len(sentences(text)) == spec["n"]
+    if t == "max_sentences":
+        return 0 < len(sentences(text)) <= spec["n"]
+    if t == "no_comma":
+        return "," not in text and "，" not in text
+    if t == "end_phrase":
+        return text.rstrip().endswith(spec["phrase"])
+    if t == "starts_with":
+        return text.lstrip().startswith(spec["text"])
+    if t == "ends_with":
+        return text.rstrip().endswith(spec["text"])
+    if t == "no_latin":
+        return not re.search(r"[A-Za-z]", text)
+    if t == "contains_all":
+        return all(squash(w) in squash(text) for w in spec["words"])
+    raise ValueError(f"알 수 없는 조건: {t}")
 
 
-def judgment_metrics(items):
-    overall = [(i["gold_overall"], i["pred_overall"]) for i in items]
-    conditions = [pair for i in items for pair in i["condition_pairs"]]
-    cond_mat = confusion(conditions, CONDITION_LABELS)
-    n_unknown = sum(cond_mat["판단불가"].values())
-    return {
-        "n": len(items),
-        "overall_accuracy": rate(g == p for g, p in overall),
-        "overall_confusion": confusion(overall, OVERALL_LABELS),
-        "n_conditions": len(conditions),
-        "condition_accuracy": rate(g == p for g, p in conditions),
-        "condition_confusion": cond_mat,
-        "unknown_as_unfit_rate": round(cond_mat["판단불가"]["부적합"] / n_unknown, 4) if n_unknown else None,
-    }
+def score_instruct(rows, outputs):
+    per_item, by_type = [], {}
+    for row, out in zip(rows, outputs):
+        passed = [check_constraint(c, out) for c in row["constraints"]]
+        for c, ok in zip(row["constraints"], passed):
+            by_type.setdefault(c["type"], []).append(ok)
+        per_item.append({"passed": passed, "all": all(passed)})
+    return ({"n": len(rows),
+             "prompt_accuracy": rate(s["all"] for s in per_item),
+             "instruction_accuracy": rate(ok for s in per_item for ok in s["passed"]),
+             "by_type": {k: rate(v) for k, v in sorted(by_type.items())}}, per_item)
 
 
-def score_judgment(rows, outputs):
+def score_multiturn(rows, outputs):
+    per_item, by_kind = [], {}
+    for row, out in zip(rows, outputs):
+        s = {"pass": check_constraint(row["check"], out)}
+        if "stale" in row["check"]:        # 바뀌기 전 정보를 함께 말했는가 (참고 지표)
+            s["mentions_stale"] = squash(row["check"]["stale"]) in squash(out)
+        per_item.append(s)
+        by_kind.setdefault(row["kind"], []).append(s["pass"])
+    stale = [s["mentions_stale"] for s in per_item if "mentions_stale" in s]
+    return ({"n": len(rows), "accuracy": rate(s["pass"] for s in per_item),
+             "by_kind": {k: rate(v) for k, v in by_kind.items()},
+             "update_mentions_stale_rate": rate(stale)}, per_item)
+
+
+# ── grounding ───────────────────────────────────────────────────────────────
+REFUSAL_RE = re.compile(r"찾을\s*수\s*없|나와\s*있지\s*않|나타나\s*있지\s*않|언급(?:되어\s*있지|되지)\s*않|"
+                        r"포함되어\s*있지\s*않|제시되어\s*있지\s*않|알\s*수\s*없|정보가\s*없|내용이\s*없")
+
+
+def score_grounding(rows, outputs):
     per_item = []
     for row, out in zip(rows, outputs):
-        gold, pred = parse_conditions(row["output"]), parse_conditions(out)
-        per_item.append({
-            "seen": row["seen_in_legacy_train"],
-            "gold_overall": parse_overall(row["output"]),
-            "pred_overall": parse_overall(out),
-            "condition_pairs": [(g, pred.get(k)) for k, g in sorted(gold.items())],
-        })
-    return ({"all": judgment_metrics(per_item),
-             "seen_in_train": judgment_metrics([i for i in per_item if i["seen"]]),
-             "unseen": judgment_metrics([i for i in per_item if not i["seen"]])}, per_item)
+        refused = bool(REFUSAL_RE.search(out))
+        correct = (any(normalize_answer(a) in normalize_answer(out) for a in row["answers"])
+                   if row["answerable"] else refused)
+        per_item.append({"answerable": row["answerable"], "refused": refused, "correct": correct})
+    ans = [s for s in per_item if s["answerable"]]
+    unans = [s for s in per_item if not s["answerable"]]
+    metrics = {
+        "n": len(rows),
+        "answerable_accuracy": rate(s["correct"] for s in ans),      # 자료에서 답을 찾음
+        "false_refusal_rate": rate(s["refused"] for s in ans),       # 답이 있는데 없다고 함
+        "abstain_rate": rate(s["refused"] for s in unans),           # 답이 없을 때 없다고 함
+        "hallucination_rate": rate(not s["refused"] for s in unans), # 답이 없는데 지어냄
+    }
+    if ans and unans:
+        metrics["grounding_score"] = round((metrics["answerable_accuracy"] + metrics["abstain_rate"]) / 2, 4)
+    return metrics, per_item
 
 
 # ── secure ──────────────────────────────────────────────────────────────────
@@ -311,7 +414,9 @@ def parse_secure(text: str):
 def score_secure(rows, outputs):
     pairs = [(parse_secure(r["output"]), parse_secure(o)) for r, o in zip(rows, outputs)]
     pairs = [(g, p) for g, p in pairs if g is not None]
-    mat = confusion(pairs, SECURE_LABELS)
+    mat = {g: {p: 0 for p in SECURE_LABELS + ["미파싱"]} for g in SECURE_LABELS}
+    for gold, pred in pairs:
+        mat[gold][pred if pred in SECURE_LABELS else "미파싱"] += 1
     metrics = {"n": len(pairs), "accuracy": rate(g == p for g, p in pairs),
                "unparsed_rate": rate(p is None for _, p in pairs), "confusion": mat}
     for label in SECURE_LABELS:
@@ -325,46 +430,114 @@ def score_secure(rows, outputs):
     return metrics, [{"gold": g, "pred": p} for g, p in pairs]
 
 
-SCORERS = {"identity": score_identity, "qa": score_qa, "summary": score_summary,
-           "kmmlu": score_kmmlu, "judgment_legacy": score_judgment, "secure": score_secure}
+SCORERS = {"identity": score_identity, "identity_noprompt": score_identity, "qa": score_qa, "summary": score_summary,
+           "kmmlu": score_kmmlu, "instruct": score_instruct, "multiturn": score_multiturn,
+           "grounding": score_grounding, "secure": score_secure}
+
+# 비교표(exp/eval.json)에 옮길 핵심 지표
+HEADLINE = {
+    "identity": ["name_rate"], "identity_noprompt": ["name_rate"], "qa": ["em", "f1"], "summary": ["rouge1", "rouge2", "rougeL"],
+    "kmmlu": ["accuracy"], "instruct": ["prompt_accuracy", "instruction_accuracy"],
+    "multiturn": ["accuracy"], "grounding": ["answerable_accuracy", "abstain_rate", "grounding_score"],
+    "secure": ["accuracy"],
+}
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-def evaluate_model(model_id, alias, args, tasks):
-    print(f"\n=== {alias} ({model_id}) / system={args.system} / {args.precision} ===", flush=True)
+# 결과 파일
+# ═════════════════════════════════════════════════════════════════════════════
+def is_exp(folder: Path) -> bool:
+    return folder.name == "exp"
+
+
+def read_result(folder: Path, alias: str):
+    """folder에 저장된 alias의 결과. 없으면 None."""
+    if is_exp(folder):
+        path = folder / f"{alias}.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    path = folder / "eval.json"
+    if not path.exists() or not path.read_text(encoding="utf-8").strip():
+        return None
+    return json.loads(path.read_text(encoding="utf-8")).get("models", {}).get(alias)
+
+
+def write_result(folder: Path, alias: str, result: dict):
+    folder.mkdir(parents=True, exist_ok=True)
+    dump = lambda obj: json.dumps(obj, ensure_ascii=False, indent=2)  # noqa: E731
+    if is_exp(folder):
+        (folder / f"{alias}.json").write_text(dump(result), encoding="utf-8")
+        write_comparison(folder)
+    else:
+        path = folder / "eval.json"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        data = json.loads(text) if text.strip() else {"version": folder.name, "models": {}}
+        data["models"][alias] = result
+        path.write_text(dump(data), encoding="utf-8")
+    print(f"저장: {folder / (alias + '.json' if is_exp(folder) else 'eval.json')}", flush=True)
+
+
+def write_comparison(folder: Path):
+    """실험 폴더의 모델별 결과에서 핵심 지표만 모아 eval.json(비교표)을 다시 쓴다."""
+    rows = []
+    for path in sorted(folder.glob("*.json")):
+        if path.name == "eval.json":
+            continue
+        res = json.loads(path.read_text(encoding="utf-8"))
+        row = {"model": res["alias"], "source": res["model"], "plugin": res["plugin"],
+               "precision": res["precision"]}
+        for task, m in res["metrics"].items():
+            for key in HEADLINE.get(task, []):
+                row[f"{task}.{key}"] = m.get(key)
+        if any(res.get("limit", {}).values()):
+            row["partial"] = True                # --limit로 일부만 잰 결과
+        rows.append(row)
+    summary = {"updated": time.strftime("%Y-%m-%d %H:%M"), "models": rows}
+    (folder / "eval.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2),
+                                      encoding="utf-8")
+
+
+def check_targets(folders, model_id, alias, args):
+    """같은 이름의 결과가 다른 모델의 것이면, 모델을 올리기 전에 멈춘다."""
+    for folder in folders:
+        old = read_result(folder, alias)
+        if old and any(old.get(k) != v for k, v in
+                       {"model": model_id, "plugin": args.plugin, "precision": args.precision}.items()):
+            raise SystemExit(f"{folder}의 '{alias}' 결과는 다른 모델·플러그인·정밀도의 것입니다. "
+                             "--alias를 바꾸거나 기존 결과를 옮기십시오.")
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+def evaluate_model(model_id, alias, args, tasks, folders):
+    print(f"\n=== {alias} ({model_id}) / {args.precision} ===", flush=True)
     t0 = time.time()
     tokenizer = load_tokenizer(model_id, padding_side="left")
     model = load_model(model_id, precision=args.precision)
     if args.plugin:                        # 플러그인을 병합하지 않고 붙인 상태로 평가
         model = attach_plugins(model, {"plugin": args.plugin})
     model.eval()
-    system = SYSTEM_PROMPTS[args.system]
-    manifest = json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
+    manifest = read_manifest()
 
-    result = {"model": model_id, "plugin": args.plugin, "alias": alias, "system": args.system,
-              "precision": args.precision, "metrics": {},
-              "sets": {t: manifest[t]["sha256"] for t in tasks}}
-    out_dir = REPO / args.out
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"{alias}__{args.system}"
+    # 같은 모델의 기존 결과가 있으면 과제별로 덮어쓰며 합친다.
+    result = read_result(folders[0], alias) or {
+        "alias": alias, "model": model_id, "plugin": args.plugin, "precision": args.precision,
+        "metrics": {}, "outputs": {}, "sets": {}, "limit": {}}
 
-    with open(out_dir / f"{stem}.predictions.jsonl", "w", encoding="utf-8") as pred_file:
-        for task in tasks:
-            rows = load_set(task, args.limit)
-            prompts = [make_prompt(task, r, system) for r in rows]
-            outputs = generate_all(tokenizer, model, prompts, MAX_NEW_TOKENS[task],
-                                   args.batch_size, task)
-            metrics, per_item = SCORERS[task](rows, outputs)
-            result["metrics"][task] = metrics
-            print(json.dumps({task: metrics}, ensure_ascii=False)[:600], flush=True)
-            for row, out, score in zip(rows, outputs, per_item):
-                pred_file.write(json.dumps({"task": task, "id": row["id"], "output": out,
-                                            "score": score}, ensure_ascii=False) + "\n")
+    for task in tasks:
+        rows = load_set(task, args.limit)
+        outputs = generate_all(tokenizer, model, [make_messages(task, r) for r in rows],
+                               MAX_NEW_TOKENS[task], args.batch_size, task)
+        metrics, per_item = SCORERS[task](rows, outputs)
+        result["metrics"][task] = metrics
+        result["outputs"][task] = [{"id": r["id"], "output": o, "score": s}
+                                   for r, o, s in zip(rows, outputs, per_item)]
+        result["sets"][task] = manifest[set_key(task)]["sha256"]
+        result["limit"][task] = args.limit       # 0이 아니면 점검용 부분 실행
+        print(json.dumps({task: metrics}, ensure_ascii=False)[:600], flush=True)
 
+    result["evaluated_at"] = time.strftime("%Y-%m-%d %H:%M")
     result["elapsed_sec"] = round(time.time() - t0, 1)
-    (out_dir / f"{stem}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
-                                          encoding="utf-8")
-    print(f"저장: {out_dir / stem}.json", flush=True)
+    for folder in folders:
+        write_result(folder, alias, result)
 
     del model
     gc.collect()
@@ -374,36 +547,37 @@ def evaluate_model(model_id, alias, args, tasks):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", action="append", required=True, help="여러 번 지정 가능")
-    ap.add_argument("--alias", action="append", required=True, help="--model과 같은 개수")
-    ap.add_argument("--system", choices=list(SYSTEM_PROMPTS), default="aib")
-    ap.add_argument("--tasks", default=None,
-                    help=f"쉼표로 구분. 가능: {','.join(ALL_TASKS)}. "
-                         "생략하면 identity,qa,summary,kmmlu 중 만들어 둔 세트")
-    ap.add_argument("--plugin", default=None,
-                    help="모든 모델에 붙일 플러그인 어댑터 (폴더 또는 허브 ID)")
+    ap.add_argument("--alias", action="append", required=True,
+                    help="--model과 같은 개수. 결과에 쓰는 모델명 (예: AIB-1.1-d25)")
+    ap.add_argument("--out", required=True, help="결과 폴더 (예: results/1.1, results/1.2/exp)")
+    ap.add_argument("--also", default=None,
+                    help="같은 결과를 이 버전 폴더에도 쓴다 (예: --out results/1.2/exp --also results/1.1)")
+    ap.add_argument("--tasks", default=",".join(BASIC_TASKS),
+                    help=f"쉼표로 구분. 가능: {','.join(TASKS)} (기본: 기본 모델 과제 전부)")
+    ap.add_argument("--plugin", default=None, help="모든 모델에 붙일 플러그인 어댑터 (폴더 또는 허브 ID)")
     ap.add_argument("--precision", choices=["bf16", "4bit"], default="bf16")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="과제당 앞에서 N건만 (0이면 전부, 점검용)")
-    ap.add_argument("--out", default=f"results/{AIB_VERSION}")
     args = ap.parse_args()
 
     if len(args.model) != len(args.alias):
         raise SystemExit("--model과 --alias 개수가 다릅니다.")
-    if args.tasks is None:
-        manifest = json.loads((SETS / "manifest.json").read_text(encoding="utf-8"))
-        tasks = [t for t in ["identity", "qa", "summary", "kmmlu"] if t in manifest]
-        if "kmmlu" not in tasks:
-            print("참고: kmmlu 평가셋이 없어 건너뜁니다 (EvalScript01 --with-kmmlu로 만든다).", flush=True)
-    else:
-        tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
-    unknown = set(tasks) - set(ALL_TASKS)
+    folders = [REPO / args.out] + ([REPO / args.also] if args.also else [])
+    if args.also and is_exp(REPO / args.also):
+        raise SystemExit("--also에는 버전 폴더를 지정합니다 (예: results/1.1).")
+    if not is_exp(folders[0]) and len(args.model) > 1:
+        raise SystemExit("버전 폴더에는 그 버전의 모델 하나만 평가합니다. 비교는 exp 폴더에서 합니다.")
+    tasks = [t.strip() for t in args.tasks.split(",") if t.strip()]
+    unknown = set(tasks) - set(TASKS)
     if unknown:
         raise SystemExit(f"알 수 없는 과제: {unknown}")
+
     for t in tasks:
         load_set(t, 1)                     # 모델을 올리기 전에 평가셋부터 확인
-
     for model_id, alias in zip(args.model, args.alias):
-        evaluate_model(model_id, alias, args, tasks)
+        check_targets(folders, model_id, alias, args)
+    for model_id, alias in zip(args.model, args.alias):
+        evaluate_model(model_id, alias, args, tasks, folders)
 
 
 if __name__ == "__main__":

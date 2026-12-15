@@ -62,9 +62,16 @@ class TrainSettings:
     eval_batch_size: int
     max_seq_length: int
     warmup_ratio: float = 0.05
-    eval_steps: int = 500      # save_steps도 같은 값 (load_best_model_at_end 조건)
+    eval_steps: int = 500      # eval_loss 기록과 체크포인트 저장 간격
     eval_subset: int = 1000    # 학습 중 eval_loss는 이 수만큼만 계산 (0이면 전체)
     seed: int = config.SEED
+    # 학습 데이터 중 쓸 행을 고르는 함수 (데이터 규모 실험). None이면 전부 쓴다.
+    select: Callable = None
+    # True면 eval_loss가 가장 낮았던 체크포인트를 최종 어댑터로 쓴다. False면 마지막 스텝.
+    # 기본 모델은 False다. 데이터 규모 실험에서 모든 모델이 자기 데이터를 끝까지 보아야
+    # 비교가 성립하고, eval 간격(500스텝)과 마지막 스텝이 어긋나면 마지막 데이터가
+    # 버려질 수 있기 때문이다.
+    load_best: bool = False
 
 
 # ── 데이터 ──────────────────────────────────────────────────────────────────
@@ -90,8 +97,10 @@ def encode(tokenizer, system, user, answer, max_len):
     }
 
 
-def load_encoded(path, tokenizer, s: TrainSettings):
+def load_encoded(path, tokenizer, s: TrainSettings, select=None):
     rows = [json.loads(line) for line in open(path, encoding="utf-8") if line.strip()]
+    if select:
+        rows = [r for r in rows if select(r)]
     encoded, dropped = [], 0
     for r in rows:
         item = encode(tokenizer, s.system_prompt, s.build_user(r), r["output"],
@@ -147,7 +156,7 @@ def run(s: TrainSettings):
     model = attach_lora(load_model(s.base_model, precision="4bit"))
 
     print("[2/3] 데이터 토큰화")
-    train_ds = load_encoded(s.train_file, tokenizer, s)
+    train_ds = load_encoded(s.train_file, tokenizer, s, s.select)
     valid_ds = load_encoded(s.valid_file, tokenizer, s)
     if s.eval_subset and len(valid_ds) > s.eval_subset:
         valid_ds = valid_ds.shuffle(seed=s.seed).select(range(s.eval_subset))
@@ -167,7 +176,7 @@ def run(s: TrainSettings):
         save_strategy="steps",
         save_steps=s.eval_steps,
         save_total_limit=3,
-        load_best_model_at_end=True,
+        load_best_model_at_end=s.load_best,
         metric_for_best_model="eval_loss",
         logging_steps=10,
         bf16=True,
@@ -190,6 +199,8 @@ def run(s: TrainSettings):
     resume = latest_checkpoint(s.ckpt_dir)
     print(f"[3/3] 학습 시작" + (f" (재개: {resume})" if resume else ""))
     trainer.train(resume_from_checkpoint=resume)
+    final = trainer.evaluate()                   # 마지막 스텝의 eval_loss도 기록한다
+    print(f"  최종 eval_loss: {final['eval_loss']:.4f} (step {trainer.state.global_step})")
 
     trainer.model.save_pretrained(str(s.adapter_dir))
     tokenizer.save_pretrained(str(s.adapter_dir))

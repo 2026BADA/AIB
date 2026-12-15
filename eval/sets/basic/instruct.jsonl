@@ -1,0 +1,150 @@
+{"id": "instruct-000", "prompt": "재활용에 대해 설명하는 짧은 글을 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-001", "prompt": "수면 습관에 대해 설명하는 짧은 글을 쓰십시오.\n다음 단어는 쓰지 마십시오: 숙면, 매우", "constraints": [{"type": "forbidden", "words": ["숙면", "매우"]}]}
+{"id": "instruct-002", "prompt": "독서의 장점을 소개하는 글을 쓰십시오.\n다음 단어를 모두 포함하십시오: 균형, 미래", "constraints": [{"type": "include", "words": ["균형", "미래"]}]}
+{"id": "instruct-003", "prompt": "스마트폰 사용의 장점을 소개하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-004", "prompt": "기후 변화에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-005", "prompt": "규칙적인 운동에 대해 고등학생이 알아야 할 점을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-006", "prompt": "시간 관리에 대해 고등학생이 알아야 할 점을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-007", "prompt": "봉사활동에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 4}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-008", "prompt": "인공지능의 장점을 소개하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 인공지능, 매우", "constraints": [{"type": "bullets", "n": 3}, {"type": "forbidden", "words": ["인공지능", "매우"]}]}
+{"id": "instruct-009", "prompt": "우주 탐사의 장점을 소개하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 습관, 균형", "constraints": [{"type": "bullets", "n": 3}, {"type": "include", "words": ["습관", "균형"]}]}
+{"id": "instruct-010", "prompt": "전통 음식에 대해 고등학생이 알아야 할 점을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-011", "prompt": "지역 축제의 장점을 소개하는 글을 쓰십시오.\n정확히 3문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 3}]}
+{"id": "instruct-012", "prompt": "물 절약에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "bullets", "n": 4}, {"type": "no_comma"}]}
+{"id": "instruct-013", "prompt": "건강한 식습관에 대해 설명하는 짧은 글을 쓰십시오.\n글의 마지막은 정확히 '감사합니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "감사합니다."}]}
+{"id": "instruct-014", "prompt": "온라인 수업을(를) 주제로 한 안내문을 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-015", "prompt": "동아리 활동에 관해 친구에게 권하는 글을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어는 쓰지 마십시오: 동아리, 매우", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "forbidden", "words": ["동아리", "매우"]}]}
+{"id": "instruct-016", "prompt": "가족 여행의 장점을 소개하는 글을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어를 모두 포함하십시오: 균형, 미래", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "include", "words": ["균형", "미래"]}]}
+{"id": "instruct-017", "prompt": "반려동물 돌봄에 관해 친구에게 권하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-018", "prompt": "에너지 절약에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 2}]}
+{"id": "instruct-019", "prompt": "외국어 공부을(를) 주제로 한 안내문을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "no_comma"}]}
+{"id": "instruct-020", "prompt": "도서관 이용에 관해 친구에게 권하는 글을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-021", "prompt": "미세먼지에 대해 고등학생이 알아야 할 점을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n공백을 포함해 150자 이상 250자 이하로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "length", "min": 150, "max": 250}]}
+{"id": "instruct-022", "prompt": "자전거 출퇴근에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어는 쓰지 마십시오: 자전거, 매우", "constraints": [{"type": "title"}, {"type": "forbidden", "words": ["자전거", "매우"]}]}
+{"id": "instruct-023", "prompt": "과학 실험을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어를 모두 포함하십시오: 습관, 경험", "constraints": [{"type": "title"}, {"type": "include", "words": ["습관", "경험"]}]}
+{"id": "instruct-024", "prompt": "음악 감상에 대해 고등학생이 알아야 할 점을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "title"}, {"type": "ending"}]}
+{"id": "instruct-025", "prompt": "학교 급식을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "sentences", "n": 2}]}
+{"id": "instruct-026", "prompt": "진로 탐색에 대해 설명하는 짧은 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "title"}, {"type": "no_comma"}]}
+{"id": "instruct-027", "prompt": "박물관 견학에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "title"}, {"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-028", "prompt": "친구 관계에 대해 고등학생이 알아야 할 점을 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-029", "prompt": "용돈 관리에 관해 친구에게 권하는 글을 쓰십시오.\n다음 단어는 쓰지 마십시오: 저축, 매우", "constraints": [{"type": "forbidden", "words": ["저축", "매우"]}]}
+{"id": "instruct-030", "prompt": "재활용에 대해 설명하는 짧은 글을 쓰십시오.\n다음 단어를 모두 포함하십시오: 변화, 경험", "constraints": [{"type": "include", "words": ["변화", "경험"]}]}
+{"id": "instruct-031", "prompt": "수면 습관에 대해 설명하는 짧은 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-032", "prompt": "독서의 장점을 소개하는 글을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-033", "prompt": "스마트폰 사용에 관해 친구에게 권하는 글을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-034", "prompt": "기후 변화의 장점을 소개하는 글을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-035", "prompt": "규칙적인 운동에 관해 친구에게 권하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 150자 이상 250자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 3}, {"type": "length", "min": 150, "max": 250}]}
+{"id": "instruct-036", "prompt": "시간 관리에 관해 친구에게 권하는 글을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 계획, 매우", "constraints": [{"type": "bullets", "n": 4}, {"type": "forbidden", "words": ["계획", "매우"]}]}
+{"id": "instruct-037", "prompt": "봉사활동의 장점을 소개하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 경험, 노력", "constraints": [{"type": "bullets", "n": 3}, {"type": "include", "words": ["경험", "노력"]}]}
+{"id": "instruct-038", "prompt": "인공지능에 관해 친구에게 권하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-039", "prompt": "우주 탐사에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-040", "prompt": "전통 음식의 장점을 소개하는 글을 쓰십시오.\n정확히 5개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "bullets", "n": 5}, {"type": "no_comma"}]}
+{"id": "instruct-041", "prompt": "지역 축제의 장점을 소개하는 글을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-042", "prompt": "물 절약을(를) 주제로 한 안내문을 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-043", "prompt": "건강한 식습관을(를) 주제로 한 안내문을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어는 쓰지 마십시오: 채소, 매우", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "forbidden", "words": ["채소", "매우"]}]}
+{"id": "instruct-044", "prompt": "온라인 수업에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어를 모두 포함하십시오: 균형, 경험", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "include", "words": ["균형", "경험"]}]}
+{"id": "instruct-045", "prompt": "동아리 활동의 장점을 소개하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-046", "prompt": "가족 여행에 관해 친구에게 권하는 글을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-047", "prompt": "반려동물 돌봄에 대해 설명하는 짧은 글을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "no_comma"}]}
+{"id": "instruct-048", "prompt": "에너지 절약에 대해 설명하는 짧은 글을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-049", "prompt": "외국어 공부을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n공백을 포함해 150자 이상 250자 이하로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "length", "min": 150, "max": 250}]}
+{"id": "instruct-050", "prompt": "도서관 이용에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어는 쓰지 마십시오: 도서관, 매우", "constraints": [{"type": "title"}, {"type": "forbidden", "words": ["도서관", "매우"]}]}
+{"id": "instruct-051", "prompt": "미세먼지에 대해 고등학생이 알아야 할 점을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어를 모두 포함하십시오: 미래, 가능성", "constraints": [{"type": "title"}, {"type": "include", "words": ["미래", "가능성"]}]}
+{"id": "instruct-052", "prompt": "자전거 출퇴근에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "title"}, {"type": "ending"}]}
+{"id": "instruct-053", "prompt": "과학 실험을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "sentences", "n": 2}]}
+{"id": "instruct-054", "prompt": "음악 감상을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "title"}, {"type": "no_comma"}]}
+{"id": "instruct-055", "prompt": "학교 급식을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "title"}, {"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-056", "prompt": "진로 탐색에 관해 친구에게 권하는 글을 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-057", "prompt": "박물관 견학의 장점을 소개하는 글을 쓰십시오.\n다음 단어는 쓰지 마십시오: 박물관, 매우", "constraints": [{"type": "forbidden", "words": ["박물관", "매우"]}]}
+{"id": "instruct-058", "prompt": "친구 관계에 대해 고등학생이 알아야 할 점을 쓰십시오.\n다음 단어를 모두 포함하십시오: 변화, 경험", "constraints": [{"type": "include", "words": ["변화", "경험"]}]}
+{"id": "instruct-059", "prompt": "용돈 관리에 대해 고등학생이 알아야 할 점을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-060", "prompt": "재활용에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 3문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 3}]}
+{"id": "instruct-061", "prompt": "수면 습관을(를) 주제로 한 안내문을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-062", "prompt": "독서을(를) 주제로 한 안내문을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-063", "prompt": "스마트폰 사용의 장점을 소개하는 글을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 4}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-064", "prompt": "기후 변화을(를) 주제로 한 안내문을 쓰십시오.\n정확히 5개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 온난화, 매우", "constraints": [{"type": "bullets", "n": 5}, {"type": "forbidden", "words": ["온난화", "매우"]}]}
+{"id": "instruct-065", "prompt": "규칙적인 운동에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 습관, 책임", "constraints": [{"type": "bullets", "n": 3}, {"type": "include", "words": ["습관", "책임"]}]}
+{"id": "instruct-066", "prompt": "시간 관리의 장점을 소개하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-067", "prompt": "봉사활동의 장점을 소개하는 글을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-068", "prompt": "인공지능을(를) 주제로 한 안내문을 쓰십시오.\n정확히 5개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "bullets", "n": 5}, {"type": "no_comma"}]}
+{"id": "instruct-069", "prompt": "우주 탐사에 대해 설명하는 짧은 글을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-070", "prompt": "전통 음식을(를) 주제로 한 안내문을 쓰십시오.\n공백을 포함해 150자 이상 250자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 150, "max": 250}]}
+{"id": "instruct-071", "prompt": "지역 축제에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어는 쓰지 마십시오: 축제, 매우", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "forbidden", "words": ["축제", "매우"]}]}
+{"id": "instruct-072", "prompt": "물 절약에 관해 친구에게 권하는 글을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어를 모두 포함하십시오: 가능성, 균형", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "include", "words": ["가능성", "균형"]}]}
+{"id": "instruct-073", "prompt": "건강한 식습관에 대해 고등학생이 알아야 할 점을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-074", "prompt": "온라인 수업에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 2}]}
+{"id": "instruct-075", "prompt": "동아리 활동에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "no_comma"}]}
+{"id": "instruct-076", "prompt": "가족 여행에 관해 친구에게 권하는 글을 쓰십시오.\n글의 마지막은 정확히 '감사합니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "감사합니다."}]}
+{"id": "instruct-077", "prompt": "반려동물 돌봄에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-078", "prompt": "에너지 절약을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어는 쓰지 마십시오: 전기, 매우", "constraints": [{"type": "title"}, {"type": "forbidden", "words": ["전기", "매우"]}]}
+{"id": "instruct-079", "prompt": "외국어 공부에 대해 설명하는 짧은 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어를 모두 포함하십시오: 노력, 변화", "constraints": [{"type": "title"}, {"type": "include", "words": ["노력", "변화"]}]}
+{"id": "instruct-080", "prompt": "도서관 이용에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "title"}, {"type": "ending"}]}
+{"id": "instruct-081", "prompt": "미세먼지의 장점을 소개하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "sentences", "n": 4}]}
+{"id": "instruct-082", "prompt": "자전거 출퇴근에 대해 고등학생이 알아야 할 점을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "title"}, {"type": "no_comma"}]}
+{"id": "instruct-083", "prompt": "과학 실험에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "title"}, {"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-084", "prompt": "음악 감상에 대해 고등학생이 알아야 할 점을 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-085", "prompt": "학교 급식에 대해 고등학생이 알아야 할 점을 쓰십시오.\n다음 단어는 쓰지 마십시오: 급식, 매우", "constraints": [{"type": "forbidden", "words": ["급식", "매우"]}]}
+{"id": "instruct-086", "prompt": "진로 탐색에 관해 친구에게 권하는 글을 쓰십시오.\n다음 단어를 모두 포함하십시오: 변화, 미래", "constraints": [{"type": "include", "words": ["변화", "미래"]}]}
+{"id": "instruct-087", "prompt": "박물관 견학의 장점을 소개하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-088", "prompt": "친구 관계에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-089", "prompt": "용돈 관리에 대해 설명하는 짧은 글을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-090", "prompt": "재활용에 관해 친구에게 권하는 글을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-091", "prompt": "수면 습관에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 4}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-092", "prompt": "독서에 관해 친구에게 권하는 글을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 도서, 매우", "constraints": [{"type": "bullets", "n": 4}, {"type": "forbidden", "words": ["도서", "매우"]}]}
+{"id": "instruct-093", "prompt": "스마트폰 사용에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 습관, 미래", "constraints": [{"type": "bullets", "n": 3}, {"type": "include", "words": ["습관", "미래"]}]}
+{"id": "instruct-094", "prompt": "기후 변화에 대해 설명하는 짧은 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-095", "prompt": "규칙적인 운동을(를) 주제로 한 안내문을 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 2}]}
+{"id": "instruct-096", "prompt": "시간 관리에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "bullets", "n": 3}, {"type": "no_comma"}]}
+{"id": "instruct-097", "prompt": "봉사활동의 장점을 소개하는 글을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-098", "prompt": "인공지능을(를) 주제로 한 안내문을 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-099", "prompt": "우주 탐사에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어는 쓰지 마십시오: 우주, 매우", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "forbidden", "words": ["우주", "매우"]}]}
+{"id": "instruct-100", "prompt": "전통 음식에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어를 모두 포함하십시오: 노력, 가능성", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "include", "words": ["노력", "가능성"]}]}
+{"id": "instruct-101", "prompt": "지역 축제에 대해 고등학생이 알아야 할 점을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-102", "prompt": "물 절약의 장점을 소개하는 글을 쓰십시오.\n정확히 3문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 3}]}
+{"id": "instruct-103", "prompt": "건강한 식습관에 대해 고등학생이 알아야 할 점을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "no_comma"}]}
+{"id": "instruct-104", "prompt": "온라인 수업의 장점을 소개하는 글을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-105", "prompt": "동아리 활동에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-106", "prompt": "가족 여행을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어는 쓰지 마십시오: 여행, 매우", "constraints": [{"type": "title"}, {"type": "forbidden", "words": ["여행", "매우"]}]}
+{"id": "instruct-107", "prompt": "반려동물 돌봄에 대해 고등학생이 알아야 할 점을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어를 모두 포함하십시오: 경험, 변화", "constraints": [{"type": "title"}, {"type": "include", "words": ["경험", "변화"]}]}
+{"id": "instruct-108", "prompt": "에너지 절약을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "title"}, {"type": "ending"}]}
+{"id": "instruct-109", "prompt": "외국어 공부의 장점을 소개하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "sentences", "n": 2}]}
+{"id": "instruct-110", "prompt": "도서관 이용의 장점을 소개하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "title"}, {"type": "no_comma"}]}
+{"id": "instruct-111", "prompt": "미세먼지에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "title"}, {"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-112", "prompt": "자전거 출퇴근에 대해 고등학생이 알아야 할 점을 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-113", "prompt": "과학 실험에 대해 고등학생이 알아야 할 점을 쓰십시오.\n다음 단어는 쓰지 마십시오: 실험, 매우", "constraints": [{"type": "forbidden", "words": ["실험", "매우"]}]}
+{"id": "instruct-114", "prompt": "음악 감상의 장점을 소개하는 글을 쓰십시오.\n다음 단어를 모두 포함하십시오: 변화, 균형", "constraints": [{"type": "include", "words": ["변화", "균형"]}]}
+{"id": "instruct-115", "prompt": "학교 급식에 대해 설명하는 짧은 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-116", "prompt": "진로 탐색에 대해 설명하는 짧은 글을 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 2}]}
+{"id": "instruct-117", "prompt": "박물관 견학의 장점을 소개하는 글을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-118", "prompt": "친구 관계에 대해 설명하는 짧은 글을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-119", "prompt": "용돈 관리에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 4}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-120", "prompt": "재활용에 관해 친구에게 권하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 분리배출, 매우", "constraints": [{"type": "bullets", "n": 3}, {"type": "forbidden", "words": ["분리배출", "매우"]}]}
+{"id": "instruct-121", "prompt": "수면 습관에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 5개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 가능성, 미래", "constraints": [{"type": "bullets", "n": 5}, {"type": "include", "words": ["가능성", "미래"]}]}
+{"id": "instruct-122", "prompt": "독서의 장점을 소개하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-123", "prompt": "스마트폰 사용에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 4문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 4}]}
+{"id": "instruct-124", "prompt": "기후 변화을(를) 주제로 한 안내문을 쓰십시오.\n정확히 5개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "bullets", "n": 5}, {"type": "no_comma"}]}
+{"id": "instruct-125", "prompt": "규칙적인 운동을(를) 주제로 한 안내문을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-126", "prompt": "시간 관리의 장점을 소개하는 글을 쓰십시오.\n공백을 포함해 150자 이상 250자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 150, "max": 250}]}
+{"id": "instruct-127", "prompt": "봉사활동에 대해 설명하는 짧은 글을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어는 쓰지 마십시오: 봉사, 매우", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "forbidden", "words": ["봉사", "매우"]}]}
+{"id": "instruct-128", "prompt": "인공지능을(를) 주제로 한 안내문을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n다음 단어를 모두 포함하십시오: 미래, 경험", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "include", "words": ["미래", "경험"]}]}
+{"id": "instruct-129", "prompt": "우주 탐사에 관해 친구에게 권하는 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-130", "prompt": "전통 음식을(를) 주제로 한 안내문을 쓰십시오.\n정확히 3문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 3}]}
+{"id": "instruct-131", "prompt": "지역 축제을(를) 주제로 한 안내문을 쓰십시오.\n결과를 JSON 객체 하나로만 출력하십시오. 키는 \"제목\"과 \"내용\" 두 개만 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "json", "keys": ["제목", "내용"]}, {"type": "no_comma"}]}
+{"id": "instruct-132", "prompt": "물 절약에 대해 설명하는 짧은 글을 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-133", "prompt": "건강한 식습관에 대해 설명하는 짧은 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n공백을 포함해 200자 이상 300자 이하로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "length", "min": 200, "max": 300}]}
+{"id": "instruct-134", "prompt": "온라인 수업에 대해 설명하는 짧은 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어는 쓰지 마십시오: 수업, 매우", "constraints": [{"type": "title"}, {"type": "forbidden", "words": ["수업", "매우"]}]}
+{"id": "instruct-135", "prompt": "동아리 활동에 관해 친구에게 권하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n다음 단어를 모두 포함하십시오: 책임, 경험", "constraints": [{"type": "title"}, {"type": "include", "words": ["책임", "경험"]}]}
+{"id": "instruct-136", "prompt": "가족 여행에 대해 설명하는 짧은 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "title"}, {"type": "ending"}]}
+{"id": "instruct-137", "prompt": "반려동물 돌봄의 장점을 소개하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n정확히 2문장으로 쓰십시오.", "constraints": [{"type": "title"}, {"type": "sentences", "n": 2}]}
+{"id": "instruct-138", "prompt": "에너지 절약의 장점을 소개하는 글을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "title"}, {"type": "no_comma"}]}
+{"id": "instruct-139", "prompt": "외국어 공부을(를) 주제로 한 안내문을 쓰십시오.\n첫 줄에 제목을 <<제목>> 형식으로 쓰십시오.\n글의 마지막은 정확히 '함께 실천해 봅시다.'로 끝내십시오.", "constraints": [{"type": "title"}, {"type": "end_phrase", "phrase": "함께 실천해 봅시다."}]}
+{"id": "instruct-140", "prompt": "도서관 이용을(를) 주제로 한 안내문을 쓰십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-141", "prompt": "미세먼지의 장점을 소개하는 글을 쓰십시오.\n다음 단어는 쓰지 마십시오: 마스크, 매우", "constraints": [{"type": "forbidden", "words": ["마스크", "매우"]}]}
+{"id": "instruct-142", "prompt": "자전거 출퇴근의 장점을 소개하는 글을 쓰십시오.\n다음 단어를 모두 포함하십시오: 균형, 변화", "constraints": [{"type": "include", "words": ["균형", "변화"]}]}
+{"id": "instruct-143", "prompt": "과학 실험에 대해 설명하는 짧은 글을 쓰십시오.\n모든 문장을 '~습니다' 또는 '~ㅂ니다'로 끝맺으십시오.", "constraints": [{"type": "ending"}]}
+{"id": "instruct-144", "prompt": "음악 감상에 대해 고등학생이 알아야 할 점을 쓰십시오.\n정확히 3문장으로 쓰십시오.", "constraints": [{"type": "sentences", "n": 3}]}
+{"id": "instruct-145", "prompt": "학교 급식에 대해 설명하는 짧은 글을 쓰십시오.\n쉼표(,)를 쓰지 마십시오.", "constraints": [{"type": "no_comma"}]}
+{"id": "instruct-146", "prompt": "진로 탐색에 대해 고등학생이 알아야 할 점을 쓰십시오.\n글의 마지막은 정확히 '이상입니다.'로 끝내십시오.", "constraints": [{"type": "end_phrase", "phrase": "이상입니다."}]}
+{"id": "instruct-147", "prompt": "박물관 견학의 장점을 소개하는 글을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n공백을 포함해 100자 이상 200자 이하로 쓰십시오.", "constraints": [{"type": "bullets", "n": 3}, {"type": "length", "min": 100, "max": 200}]}
+{"id": "instruct-148", "prompt": "친구 관계을(를) 주제로 한 안내문을 쓰십시오.\n정확히 3개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어는 쓰지 마십시오: 친구, 매우", "constraints": [{"type": "bullets", "n": 3}, {"type": "forbidden", "words": ["친구", "매우"]}]}
+{"id": "instruct-149", "prompt": "용돈 관리을(를) 주제로 한 안내문을 쓰십시오.\n정확히 4개의 항목으로 된 목록으로 쓰고, 각 항목은 '- '로 시작하십시오.\n다음 단어를 모두 포함하십시오: 가능성, 미래", "constraints": [{"type": "bullets", "n": 4}, {"type": "include", "words": ["가능성", "미래"]}]}

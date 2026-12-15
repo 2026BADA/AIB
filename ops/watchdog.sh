@@ -4,7 +4,8 @@
 #
 # 사용법:
 #   cd /workspace/AIB
-#   nohup bash ops/watchdog.sh secure >/dev/null 2>&1 &
+#   nohup bash ops/watchdog.sh basic d100 >/dev/null 2>&1 &   # 기본 모델 (규모: d25 d50 d100 d200)
+#   nohup bash ops/watchdog.sh secure >/dev/null 2>&1 &       # Secure 플러그인
 #
 # 남기는 기록 (둘 다 /workspace/logs/ops/)
 #   watchdog.log  이벤트 -- 감시 시작, 사망 감지, 재개 시도, 정상 완료
@@ -24,19 +25,29 @@
 set -u
 
 STAGE="${1:-}"
+SCALE="${2:-}"
+cd /workspace/AIB || exit 1
+# 산출물 이름은 aib/config.py에서 받아 온다 (버전이 바뀌어도 여기를 고치지 않는다).
+name_of() { python -c "from aib import config; print($1)"; }
 case "$STAGE" in
     basic)
+        case "$SCALE" in d25|d50|d100|d200) ;; *)
+            echo "사용법: bash ops/watchdog.sh basic {d25|d50|d100|d200}" >&2; exit 2 ;;
+        esac
         SCRIPT="dataset/basic/scripts/BasicScript02.py"
-        DONE_FILE="/workspace/AIB-1.1-7.8B-LoRA/adapter_model.safetensors"
-        LOG="/workspace/logs/basic.log"
+        ARGS="--scale $SCALE"
+        DONE_FILE="/workspace/$(name_of "config.scale_name('$SCALE')")-LoRA/adapter_model.safetensors"
+        LOG="/workspace/logs/basic-$SCALE.log"
+        STAGE="basic-$SCALE"
         ;;
     secure)
         SCRIPT="dataset/secure/scripts/SecureScript04.py"
-        DONE_FILE="/workspace/AIB-1.1-Secure-LoRA/adapter_model.safetensors"
+        ARGS=""
+        DONE_FILE="/workspace/$(name_of "config.plugin_name('secure')")-LoRA/adapter_model.safetensors"
         LOG="/workspace/logs/secure.log"
         ;;
     *)
-        echo "사용법: bash ops/watchdog.sh {basic|secure}" >&2
+        echo "사용법: bash ops/watchdog.sh {basic d25|d50|d100|d200 | secure}" >&2
         exit 2
         ;;
 esac
@@ -49,7 +60,6 @@ OPS_DIR="/workspace/logs/ops"
 EVENT_LOG="$OPS_DIR/watchdog.log"
 CRASH_LOG="$OPS_DIR/crash.log"
 
-cd /workspace/AIB || exit 1
 mkdir -p "$OPS_DIR"
 export HF_HUB_ENABLE_HF_TRANSFER=0
 
@@ -89,6 +99,6 @@ while true; do
         exit 1
     fi
     note "프로세스 사망 감지 -> 재개 시도 #${tries}"
-    nohup python -u "$SCRIPT" >> "$LOG" 2>&1 &
+    nohup python -u "$SCRIPT" $ARGS >> "$LOG" 2>&1 &
     sleep "$BACKOFF_SEC"
 done
