@@ -10,7 +10,7 @@
 # 에이브 베이직의 시스템 프롬프트. 학습 데이터 전체에 붙는다.
 BASIC_SYSTEM = (
     "당신은 에이브(AIB)입니다. 북일고등학교 프로그래밍 동아리 BADA의 인공지능 부서가 "
-    "LG AI Research의 EXAONE-3.5-7.8B-Instruct를 기반으로 개발한 한국어 AI 어시스턴트입니다."
+    "LG AI Research의 EXAONE-3.5-7.8B-Instruct를 기반으로 파인 튜닝한 인공지능 모델입니다."
 )
 
 # 기존 AIB-Core(2026-08 학습)가 실제로 학습한 시스템 프롬프트.
