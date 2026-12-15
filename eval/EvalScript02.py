@@ -42,6 +42,9 @@ results 폴더 구조
         --model LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct --alias EXAONE-3.5-7.8B \
         --model /workspace/AIB-1.1-d25-7.8B --alias AIB-1.1-d25
 
+    # 여러 Pod의 결과(exp/{모델명}.json)를 한 폴더에 모은 뒤 비교표만 다시 만들기 (로컬 가능)
+    python eval/EvalScript02.py --out results/1.2/exp --compare-only
+
     # Secure 플러그인 (기본 모델에 병합하지 않고 붙여서)
     python eval/EvalScript02.py --out results/1.1 --tasks secure \
         --model /workspace/AIB-1.1-7.8B --plugin /workspace/AIB-1.1-Secure-LoRA \
@@ -85,9 +88,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import torch  # noqa: E402
+# torch와 모델 코드는 평가할 때만 필요하다. --compare-only(비교표만 다시 만들기)는
+# GPU·torch가 없는 로컬에서도 돌아가도록 아래에서 조건부로 불러온다.
+try:
+    import torch  # noqa: E402
+    from aib.modeling import attach_plugins, load_model, load_tokenizer  # noqa: E402
+except ImportError:
+    torch = None
 
-from aib.modeling import attach_plugins, load_model, load_tokenizer  # noqa: E402
 from aib.prompts import BASIC_SYSTEM, SECURE_SYSTEM, basic_user, secure_user  # noqa: E402
 
 SETS = REPO / "eval" / "sets"
@@ -160,10 +168,14 @@ def make_messages(task: str, row: dict) -> list:
 # ═════════════════════════════════════════════════════════════════════════════
 # 생성
 # ═════════════════════════════════════════════════════════════════════════════
-@torch.inference_mode()
 def generate_all(tokenizer, model, conversations, max_new_tokens, batch_size, label):
     """conversations: [메시지 목록, ...] → 출력 문자열 목록 (입력 순서 유지).
     길이가 비슷한 것끼리 묶어 패딩 낭비를 줄인다."""
+    with torch.inference_mode():
+        return _generate_all(tokenizer, model, conversations, max_new_tokens, batch_size, label)
+
+
+def _generate_all(tokenizer, model, conversations, max_new_tokens, batch_size, label):
     texts = [tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=True)
              for m in conversations]
     order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
@@ -546,8 +558,8 @@ def evaluate_model(model_id, alias, args, tasks, folders):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", action="append", required=True, help="여러 번 지정 가능")
-    ap.add_argument("--alias", action="append", required=True,
+    ap.add_argument("--model", action="append", default=[], help="여러 번 지정 가능")
+    ap.add_argument("--alias", action="append", default=[],
                     help="--model과 같은 개수. 결과에 쓰는 모델명 (예: AIB-1.1-d25)")
     ap.add_argument("--out", required=True, help="결과 폴더 (예: results/1.1, results/1.2/exp)")
     ap.add_argument("--also", default=None,
@@ -558,8 +570,22 @@ def main():
     ap.add_argument("--precision", choices=["bf16", "4bit"], default="bf16")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="과제당 앞에서 N건만 (0이면 전부, 점검용)")
+    ap.add_argument("--compare-only", action="store_true",
+                    help="모델을 실행하지 않고 --out(exp 폴더)의 모델별 결과로 비교표 eval.json만 다시 만든다. "
+                         "여러 Pod의 결과 파일을 한 폴더에 모은 뒤 쓴다 (torch 불필요)")
     args = ap.parse_args()
 
+    if args.compare_only:
+        folder = REPO / args.out
+        if not is_exp(folder):
+            raise SystemExit("--compare-only는 exp 폴더에만 씁니다 (예: results/1.2/exp).")
+        write_comparison(folder)
+        print(f"비교표 갱신: {folder / 'eval.json'}")
+        return
+    if not args.model:
+        raise SystemExit("--model과 --alias를 지정합니다.")
+    if torch is None:
+        raise SystemExit("평가에는 torch와 GPU 환경이 필요합니다 (ops/train_requirements.txt).")
     if len(args.model) != len(args.alias):
         raise SystemExit("--model과 --alias 개수가 다릅니다.")
     folders = [REPO / args.out] + ([REPO / args.also] if args.also else [])
