@@ -6,6 +6,7 @@ tokenizers<0.20
 peft==0.12.0
 accelerate==0.33.0
 datasets==2.21.0
+pyarrow==17.0.0
 # 컨테이너(CUDA 12.8 / torch 2.8 / triton 3.4)에서 0.43.x는 import부터 실패한다.
 bitsandbytes==0.51.0
 huggingface_hub
