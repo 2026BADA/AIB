@@ -14,9 +14,13 @@ BASE_REVISION = "0ff6b5ec7c13b049b253a16a889aa269e6b79a94"
 # 소문자 구분명으로 부른다. 저장소 이름은 아래 함수로만 만든다.
 AIB_VERSION = "1.1"
 PARAMS = "7.8B"
-# 허깅페이스 조직 ID (화면 이름: BADA). 주소와 코드에는 화면 이름이 아니라 이 ID를 쓴다.
+
+# 허깅페이스 저장소 소유자 ID (조직 또는 개인 계정). 주소와 코드에는 화면 이름이 아니라 이 ID를 쓴다.
 # AIB 1.0 저장소는 처음에 2026BADA 조직에 올렸고, BADA-AI 조직으로 옮긴다.
-HF_NAMESPACE = os.environ.get("AIB_HF_NAMESPACE", "BADA-AI")
+# AIB 1.1은 토큰에 BADA-AI 조직의 저장소 생성 권한이 없어 개인 계정 km012489에 비공개로 올렸다.
+# AIB 1.2부터는 BADA-AI 조직에 올리며, 그때 기본값을 "BADA-AI"로 바꾼다.
+# 다른 위치에 올릴 때는 환경변수 AIB_HF_NAMESPACE로 덮어쓴다.
+HF_NAMESPACE = os.environ.get("AIB_HF_NAMESPACE", "km012489")
 
 # 기본 모델: AIB-1.1-7.8B (병합 완성 모델), AIB-1.1-7.8B-LoRA (학습 원본 어댑터)
 BASIC_NAME = f"AIB-{AIB_VERSION}-{PARAMS}"
